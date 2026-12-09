@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Englisch-Lückentexte</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #fff; --ink: #1f2933; --muted: #6b7785; --line: #dde2ea;
+    --accent: #2f6fdb; --accent-soft: #e7efff; --ok: #1e8e4e; --ok-soft: #e3f6ea;
+    --bad: #c8382d; --bad-soft: #fde9e7; --warn: #b7791f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { border: 0; background: none; padding: 8px 14px; border-radius: 8px; font: inherit; color: var(--muted); cursor: pointer; }
+  nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  main { max-width: 920px; margin: 0 auto; padding: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  .card h3 { margin: 16px 0 6px; font-size: 1rem; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 16px; }
+  .topics label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; cursor: pointer; }
+  .topics small { color: var(--muted); }
+  button.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 9px 16px; border-radius: 8px; font: inherit; cursor: pointer; }
+  button.btn:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.danger { color: var(--bad); }
+  input[type=number] { width: 70px; }
+  input[type=text], input[type=number], select, textarea { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  textarea { width: 100%; min-height: 260px; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+  ol.ex { padding-left: 28px; margin: 0; }
+  ol.ex li { padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 1.08rem; }
+  ol.ex li:last-child { border-bottom: 0; }
+  ol.ex li .tag { font-size: .72rem; color: var(--muted); background: var(--bg); border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
+  .story p { font-size: 1.1rem; line-height: 2.1; }
+  .wordbox { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; margin-bottom: 8px; border: 1px dashed var(--warn); border-radius: 8px; background: #fffbea; }
+  .wordbox span { background: #ffe58a; border-radius: 4px; padding: 2px 8px; font-size: .95rem; }
+  input.gap { font: inherit; border: 0; border-bottom: 2px solid var(--accent); border-radius: 0; padding: 0 4px; background: var(--accent-soft); min-width: 60px; }
+  input.gap:focus { outline: 2px solid var(--accent); }
+  input.gap.ok { border-color: var(--ok); background: var(--ok-soft); }
+  input.gap.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .hint { color: var(--muted); font-size: .92em; }
+  .sol { color: var(--ok); font-weight: 600; margin-left: 4px; }
+  .score { font-size: 1.15rem; font-weight: 600; }
+  .unitlist { display: flex; flex-direction: column; gap: 6px; }
+  .unit { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .unit.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .unit .name { flex: 1; }
+  .badge { font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); }
+  .badge.cur { background: #fff4dd; color: var(--warn); font-weight: 600; }
+  .badge.done { background: var(--ok-soft); color: var(--ok); }
+  .grid2 { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  table.stats { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  table.stats td, table.stats th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .hidden { display: none !important; }
+  #printArea { display: none; }
+  @media print {
+    body.printing > *:not(#printArea) { display: none !important; }
+    body.printing #printArea { display: block; font-family: Georgia, serif; color: #000; }
+    #printArea h1 { font-size: 18pt; margin: 0 0 4pt; }
+    #printArea .meta { margin-bottom: 14pt; }
+    #printArea ol li { margin: 0 0 11pt; font-size: 12.5pt; line-height: 1.6; }
+    #printArea .blank { display: inline-block; border-bottom: 1px solid #000; }
+    #printArea .pb { page-break-before: always; }
+    #printArea .story p { font-size: 12.5pt; line-height: 2.2; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📝 Englisch-Lückentexte <span class="muted">· Klasse 6</span></h1>
+  <nav id="nav">
+    <button data-tab="ueben" class="active">Üben</button>
+    <button data-tab="vokabeln">Vokabeln</button>
+    <button data-tab="ki">Geschichten</button>
+    <button data-tab="statistik">Fortschritt</button>
+    <button data-tab="hilfe">Anleitung</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ÜBEN -->
+  <section id="tab-ueben">
+    <div class="card" id="setup">
+      <h2>Neue Übung zusammenstellen</h2>
+      <div class="topics" id="topicList"></div>
+      <h3>Einstellungen</h3>
+      <div class="row">
+        <label>Anzahl Sätze <input type="number" id="count" min="4" max="40"></label>
+        <label>Anteil Vokabel-Lücken
+          <select id="vocabShare">
+            <option value="0">keine</option><option value="25">wenig (25 %)</option>
+            <option value="40">mittel (40 %)</option><option value="60">viel (60 %)</option><option value="100">nur Vokabeln</option>
+          </select></label>
+        <label>Hinweis bei Vokabeln
+          <select id="hintMode">
+            <option value="both">deutsches Wort + Anfangsbuchstabe</option>
+            <option value="de">nur deutsches Wort</option>
+            <option value="letter">nur Anfangsbuchstabe</option>
+            <option value="none">kein Hinweis (schwer)</option>
+          </select></label>
+        <label>Hinweis bei Grammatik
+          <select id="gramHint">
+            <option value="en">englische Grundform – (write)</option>
+            <option value="de">deutsches Verb – (schreiben)</option>
+            <option value="none">kein Hinweis (nur bei Geschichten)</option>
+          </select></label>
+        <label><input type="checkbox" id="wordBox"> Wörterkasten bei Geschichten (wie in der Schulaufgabe)</label>
+      </div>
+      <p class="muted" style="margin:6px 0 0">„Kein Hinweis“ bei Grammatik wirkt nur in Geschichten, weil man dort das Verb aus dem Zusammenhang erschließen kann. In einzelnen Sätzen wird dann das deutsche Verb gezeigt.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="btnGen">Übung erstellen</button>
+        <button class="btn" id="btnPrint">Als Arbeitsblatt drucken</button>
+        <button class="btn" id="btnTest" title="2 Sätze aus jedem Grammatik-Thema, ohne Vokabeln">🔍 Schwächen-Test (alle Themen)</button>
+      </div>
+      <p class="muted" id="vocabInfo"></p>
+    </div>
+
+    <div class="card hidden" id="exercise">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="exTitle">Übung</h2>
+        <span class="score" id="score"></span>
+      </div>
+      <p class="muted">Fülle die Lücken aus. Der Hinweis in Klammern hilft dir (Grundform oder deutsches Wort). Mit <b>Enter</b> springst du zur nächsten Lücke.</p>
+      <div id="exBody"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="btnCheck">Prüfen</button>
+        <button class="btn hidden" id="btnRetry">Fehler nochmal üben</button>
+        <button class="btn" id="btnNew">Neue Übung</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOKABELN -->
+  <section id="tab-vokabeln" class="hidden">
+    <div class="card">
+      <h2>Vokabeln nach Units</h2>
+      <p class="muted">Für jede Unit festlegen: <b>gelernt</b> (wird ab und zu abgefragt), <b>aktuell</b> (wird viel häufiger abgefragt) oder <b>noch nicht</b> (wird nie verwendet).
+      Eine Zeile pro Vokabel: <code>english = deutsch | Beispielsatz</code>. Der Beispielsatz ist freiwillig, macht die Übung aber viel besser.</p>
+      <div class="grid2">
+        <div>
+          <div class="unitlist" id="unitList"></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="btnAddUnit">+ Unit</button>
+          </div>
+        </div>
+        <div id="unitEditor">
+          <div class="row">
+            <input type="text" id="unitName" style="flex:1" placeholder="Name, z. B. Unit 3">
+            <select id="unitStatus">
+              <option value="done">gelernt</option><option value="current">aktuell</option><option value="todo">noch nicht</option>
+            </select>
+          </div>
+          <textarea id="unitText" style="margin-top:10px" spellcheck="false" placeholder="journey = Reise | The journey to London took three hours.&#10;to arrive = ankommen | Our train arrived at ten o'clock."></textarea>
+          <div class="row" style="justify-content:space-between">
+            <span class="muted" id="unitCount"></span>
+            <button class="btn danger" id="btnDelUnit">Unit löschen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Sichern &amp; übertragen</h2>
+      <p class="muted">Alles wird nur in diesem Browser gespeichert. Mit einer Sicherungsdatei kannst du Vokabeln und Fortschritt auf ein anderes Gerät bringen (z. B. vom PC aufs Tablet).</p>
+      <div class="row">
+        <button class="btn" id="btnExport">Sicherung herunterladen</button>
+        <label class="btn" style="cursor:pointer">Sicherung einlesen <input type="file" id="fileImport" accept=".json,application/json" class="hidden"></label>
+      </div>
+      <p class="muted">Beim Einlesen wird <b>zusammengeführt</b>, nicht ersetzt: Neue Vokabeln und Units kommen dazu, der Fortschritt beider Geräte wird zusammengezählt (ohne doppelt zu zählen). Bei unterschiedlichen Fassungen derselben Unit gewinnt die zuletzt bearbeitete. Man kann also bei jedem Wechsel einfach die neueste Datei einlesen, auch mehrmals.</p>
+    </div>
+  </section>
+
+  <!-- KI -->
+  <section id="tab-ki" class="hidden">
+    <div class="card">
+      <h2>Gespeicherte Geschichten</h2>
+      <p class="muted">Zusammenhängende Texte, in denen man die Vokabeln auch ohne deutschen Hinweis aus dem Zusammenhang erraten kann. Den Hinweis stellst du im Tab „Üben“ unter <b>Hinweis bei Vokabeln</b> ein.</p>
+      <div id="storyList" class="unitlist"></div>
+    </div>
+    <div class="card">
+      <h2>Neue Geschichte: 1. Auftrag für die KI erstellen</h2>
+      <p class="muted">Für eine zusammenhängende Geschichte statt einzelner Sätze: Der Auftrag enthält ihre Vokabeln (aktuelle Unit + gelernte) und die im Tab „Üben“ angehakten Grammatik-Themen. Kopieren, in Claude.ai oder ChatGPT einfügen, die Antwort unten wieder einfügen.</p>
+      <div class="row">
+        <label>Thema der Geschichte <input type="text" id="kiTheme" placeholder="z. B. Klassenfahrt nach London" style="width:280px"></label>
+        <label>Lücken <input type="number" id="kiGaps" value="15" min="5" max="40"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="btnPrompt">Auftrag erstellen &amp; kopieren</button>
+        <span class="muted" id="promptMsg"></span>
+      </div>
+      <textarea id="kiPrompt" class="hidden" style="min-height:180px;margin-top:10px" readonly></textarea>
+    </div>
+    <div class="card">
+      <h2>2. Antwort der KI einfügen</h2>
+      <textarea id="kiAnswer" style="min-height:180px" placeholder="# A trip to London&#10;Last week our class {went|go} on a {journey|DE: Reise} to London. ..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="btnKiOpen">Als Übung öffnen</button>
+        <button class="btn" id="btnKiSave">In „Gespeicherte Geschichten“ ablegen</button>
+        <button class="btn" id="btnKiPrint">Drucken</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATISTIK -->
+  <section id="tab-statistik" class="hidden">
+    <div class="card">
+      <h2>Fortschritt</h2>
+      <div id="statSummary"></div>
+      <h3>Das klappt noch nicht so gut</h3>
+      <p class="muted">Diese Sätze und Vokabeln kommen automatisch öfter dran, bis sie sitzen.</p>
+      <div id="statTable"></div>
+      <div class="row" style="margin-top:14px"><button class="btn danger" id="btnResetStats">Fortschritt zurücksetzen</button></div>
+    </div>
+  </section>
+
+  <!-- HILFE -->
+  <section id="tab-hilfe" class="hidden">
+    <div class="card">
+      <h2>So funktioniert's</h2>
+      <h3>Für Eltern: einmal einrichten</h3>
+      <ol>
+        <li>Im Tab <b>Vokabeln</b> sind Vorlagen für <b>Unit 1, Focus 1 und Unit 2</b> schon eingetragen (Wörter aus dem Schulaufgabentrainer). Mit dem Vokabelteil des Schülerbuchs ergänzen; für jede neue Unit eine eigene Liste anlegen.</li>
+        <li>Die Unit, die gerade in der Schule dran ist, auf <b>aktuell</b> stellen; die vorherigen auf <b>gelernt</b>; spätere auf <b>noch nicht</b>.</li>
+        <li><b>Abtipp-Abkürzung:</b> Die Vokabelseite fotografieren, das Foto Claude oder ChatGPT geben und schreiben: <i>„Schreib diese Vokabeln im Format <code>english = deutsch | Beispielsatz</code>, eine pro Zeile.“</i> Das Ergebnis hier einfügen.</li>
+        <li>Unter <b>Sichern &amp; übertragen</b> eine Sicherungsdatei herunterladen und damit auf das Gerät der Tochter übertragen.</li>
+      </ol>
+      <h3>Schwächen herausfinden</h3>
+      <p>Im Tab <b>Üben</b> zwei- oder dreimal den <b>Schwächen-Test</b> machen (an verschiedenen Tagen). Danach zeigt der Tab <b>Fortschritt</b> unter „Nach Thema“, was sitzt und was nicht. Die roten Themen dann gezielt anhaken.</p>
+      <h3>Was die Seite macht</h3>
+      <ul>
+        <li><b>Grammatik-Lücken</b> kommen aus fertigen Übungssätzen zu den angehakten Themen. Sätze mit Wörtern der aktuellen Unit werden bevorzugt.</li>
+        <li><b>Vokabel-Lücken</b> kommen aus euren Beispielsätzen. Wörter der aktuellen Unit kommen etwa viermal so oft dran wie ältere.</li>
+        <li>Was falsch war, kommt beim nächsten Mal häufiger, was mehrmals richtig war, seltener.</li>
+        <li><b>Antworten:</b> Groß-/Kleinschreibung ist egal, Kurzformen wie <i>didn't</i> und Langformen wie <i>did not</i> zählen beide.</li>
+      </ul>
+      <h3>Hinweis zu Urheberrecht</h3>
+      <p class="muted">Die Seite selbst enthält nur selbst geschriebene Übungssätze und Beispielvokabeln. Eure Vokabeln aus dem Schulbuch bleiben in eurem Browser und werden nirgends hochgeladen.</p>
+    </div>
+  </section>
+</main>
+
+<div id="printArea"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   GRAMMATIK-SÄTZE   Format: {Lösung|Hinweis}
+   Mehrere richtige Lösungen mit / trennen.
+   ============================================================ */
+const TOPICS = [
+ { id: "pres", name: "Simple present / present progressive", note: "Wiederholung Kl. 5", s: [
+  "Look! The baby {is sleeping|sleep}.",
+  "Tom usually {goes|go@fahren} to school by bus.",
+  "I {am reading|read} a great book at the moment.",
+  "My sister {doesn't like|like, verneint} spinach.",
+  "Listen! Somebody {is playing|play} the piano.",
+  "We {play|play} football every Saturday.",
+  "{Does|do} your dad {work|work} in an office?",
+  "Emma {is wearing|wear} a red dress today.",
+  "The sun {rises|rise} in the east.",
+  "What {are|be} you {doing|do} right now?",
+  "He never {watches|watch} TV in the morning.",
+  "Be quiet! I {am talking|talk} on the phone.",
+  "My grandparents {live|live} in a small village.",
+  "Why {are|be} you {laughing|laugh}?",
+  "Lucy {doesn't go|go, verneint} to school on Saturdays.",
+  "{Do|do} you often {visit|visit} your cousins?" ]},
+ { id: "sp", name: "Simple past", note: "Aussagesätze", s: [
+  "Yesterday we {played|play} football in the park.",
+  "Last weekend my family {went|go@fahren} to the seaside.",
+  "I {bought|buy} a new pencil case on Saturday.",
+  "Emma {saw|see} a big dog in the street.",
+  "We {had|have@essen} pizza for dinner last night.",
+  "My brother {was|be} ill last week.",
+  "The children {were|be} very tired after the trip.",
+  "Tom {came|come} home late from school.",
+  "She {wrote|write} a long letter to her grandma.",
+  "Dad {made|make} pancakes for breakfast.",
+  "I {found|find} my keys under the sofa.",
+  "The film {started|start} at eight o'clock.",
+  "We {stayed|stay} at home because it {rained|rain}.",
+  "Jack {lost|lose} his mobile phone on the bus.",
+  "The teacher {gave|give} us a lot of homework.",
+  "Last summer we {flew|fly} to London.",
+  "Sophie {stopped|stop} at the corner and {looked|look} left and right.",
+  "My cat {caught|catch} a mouse yesterday.",
+  "I {took|take@machen (Fotos)} a lot of photos on our holiday.",
+  "Grandpa {told|tell} us a funny story.",
+  "We {ate|eat} fish and chips in Brighton.",
+  "Lucy {tried|try} to open the door, but it was locked.",
+  "The boys {ran|run} to the bus stop.",
+  "I {forgot|forget} my sports bag at home." ]},
+ { id: "spq", name: "Simple past: Verneinung & Fragen", note: "did / didn't", s: [
+  "I {didn't go/did not go|go, verneint} to school yesterday because I was ill.",
+  "{Did|do} you {watch|watch} the match on TV last night?",
+  "We {didn't have/did not have|have, verneint} time for lunch.",
+  "Where {did|do} you {buy|buy} that T-shirt?",
+  "She {didn't like/did not like|like, verneint} the film.",
+  "{Did|do} Tom {call|call} you yesterday?",
+  "They {didn't find/did not find|find, verneint} the way to the museum.",
+  "What {did|do} you {do|do} at the weekend?",
+  "My dad {didn't know/did not know|know, verneint} the answer.",
+  "When {did|do} the party {start|start}?",
+  "Ben {wasn't/was not|be, verneint} at home.",
+  "The shops {weren't/were not|be, verneint} open on Sunday.",
+  "{Was|be} the test difficult?",
+  "{Were|be} your friends at the party?",
+  "I {didn't understand/did not understand|understand, verneint} the question.",
+  "How {did|do} you {get|get@kommen} to school today?",
+  "We {didn't win/did not win|win, verneint} the game, but it was fun.",
+  "Why {didn't|do, verneint} you {tell|tell@sagen} me?" ]},
+ { id: "pprog", name: "Past progressive", note: "was/were + -ing, when/while", s: [
+  "At eight o'clock yesterday I {was having|have@frühstücken} breakfast.",
+  "When the phone rang, we {were watching|watch} TV.",
+  "Emma {was reading|read} a book when her friend came in.",
+  "While Dad {was cooking|cook}, Mum {was cleaning|clean} the car.",
+  "It {was raining|rain} when we left the house.",
+  "The children {were playing|play} in the garden at four o'clock.",
+  "I {was sitting|sit} on the bus when I saw my teacher.",
+  "What {were|be} you {doing|do} at nine o'clock last night?",
+  "Tom {wasn't listening/was not listening|listen, verneint} when the teacher explained the homework.",
+  "While we {were walking|walk} home, it started to snow.",
+  "My sister {was talking|talk} on the phone all evening.",
+  "When I {arrived|arrive}, the others {were waiting|wait} for me.",
+  "Jack {fell|fall} off his bike while he {was riding|ride} to school.",
+  "The dog {was sleeping|sleep} when the postman {knocked|knock} on the door.",
+  "We {were having|have@zu Mittag essen} lunch when the lights {went|go@ausgehen} out.",
+  "While Lucy {was running|run} to the bus stop, she {lost|lose} her hat." ]},
+ { id: "goingto", name: "going to-future", note: "Pläne & Vorhersagen", s: [
+  "Look at those clouds! It {is going to rain|rain}.",
+  "Next summer we {are going to visit|visit} our cousins in Scotland.",
+  "I {am going to buy|buy} a present for my mum.",
+  "Tom {is going to play|play} in the school band.",
+  "My parents {are going to paint|paint} the kitchen at the weekend.",
+  "What {are|be} you {going to do|do} after school?",
+  "She {isn't going to come/is not going to come|come, verneint} to the party.",
+  "We {are going to watch|watch} a film tonight.",
+  "Be careful! You {are going to fall|fall}!",
+  "{Are|be} you {going to help|help} me with my homework?",
+  "I {am not going to eat|eat, verneint} that green soup!",
+  "Emma {is going to learn|learn} the guitar.",
+  "They {are going to take|take} the train to London.",
+  "{Are|be} you {going to watch|watch} the barrel race tomorrow?",
+  "We {aren't going to go/are not going to go|go, verneint} by bus. We're going to take our bikes.",
+  "Tim {is going to buy|buy} a new computer game at the mall.",
+  "The weather {is going to be|be} great this weekend.",
+  "My big sister {isn't going to be/is not going to be|be, verneint} at the picnic.",
+  "{Is|be} your brother {going to eat|eat} lots of pizza again?",
+  "I {am going to call|call} Aunt Lizzy because it's her birthday.",
+  "Where {are|be} you {going to stay|stay} in Chicago?",
+  "Tina is sure that she {isn't going to win/is not going to win|win, verneint} the race.",
+  "We {are going to have|have} a picnic at the lake." ]},
+ { id: "will", name: "will-future", note: "Vermutungen & spontane Entscheidungen", s: [
+  "I think it {will be|be} sunny tomorrow.",
+  "Don't worry, I {will help|help} you.",
+  "In the future, robots {will do|do} our homework.",
+  "Maybe we {will win|win} the match on Saturday.",
+  "I'm sure you {will like|like} the new teacher.",
+  "My brother {won't come/will not come|come, verneint} with us. He's ill.",
+  "Where {will|will} we {meet|meet} tomorrow?",
+  "The film {will start|start} in ten minutes.",
+  "I'm thirsty. – Wait, I {will get|get@holen} you a glass of water.",
+  "People {will live|live} on the moon one day.",
+  "You {won't need/will not need|need, verneint} your umbrella today.",
+  "{Will|will} you {be|be} at home this afternoon?",
+  "Perhaps Grandma {will visit|visit} us at Christmas." ]},
+ { id: "comp", name: "Steigerung von Adjektiven", note: "-er/-est, more/most", s: [
+  "My bag is {bigger|big} than your bag.",
+  "Ben is {taller|tall} than his brother.",
+  "This is the {best|good} pizza in town.",
+  "Maths is {more difficult|difficult} than English.",
+  "Who is the {youngest|young} pupil in your class?",
+  "Today is {hotter|hot} than yesterday.",
+  "This is the {most exciting|exciting} film I know.",
+  "My test was {worse|bad} than Tom's test.",
+  "Our new flat is {more comfortable|comfortable} than the old one.",
+  "It's the {happiest|happy} day of my life!",
+  "A cheetah is {faster|fast} than a horse.",
+  "The blue T-shirt is {cheaper|cheap} than the red one.",
+  "Emma is {as old as|old, genauso} Lucy.",
+  "This is the {most beautiful|beautiful} beach in Cornwall.",
+  "My room is {tidier|tidy} than my sister's room.",
+  "Which is the {most popular|popular} sport in Britain?",
+  "That was the {worst|bad} day of the holidays.",
+  "Mount Everest is the {highest|high} mountain in the world.",
+  "My bike isn't {as fast as|fast, genauso} your bike.",
+  "I have got {more|many} books than my brother.",
+  "An elephant is {heavier|heavy} than a horse.",
+  "A bat isn't {as big as|big, nicht so … wie} an eagle.",
+  "An alligator is much {more dangerous|dangerous} than a chicken.",
+  "A dog is {more exciting|exciting} than a fish.",
+  "A lamb isn't {as tall as|tall, nicht so … wie} a cow.",
+  "A rabbit is {slower|slow} than a panther.",
+  "John runs {faster|fast} than all the other boys at his school.",
+  "He's the {fastest|fast} boy in our class.",
+  "I trained much {longer|long} than last year.",
+  "The pirate room is even {more exciting|exciting} than the other rooms.",
+  "It was the {worst|bad} film in the whole world!",
+  "Our high school is the {biggest|big} school in Florida.",
+  "My hamster is {as fast as|fast, genauso … wie} your squirrel.",
+  "Florida is {warmer|warm} than Germany in the winter.",
+  "Biology is {more interesting|interesting} than history, I think.",
+  "The Seven Mile Bridge is the {longest|long} bridge in the Florida Keys." ]},
+ { id: "adv", name: "Adverbien der Art und Weise", note: "-ly, Adjektiv oder Adverb?", s: [
+  "Emma sings {beautifully|beautiful}.",
+  "Please speak {slowly|slow}.",
+  "The children played {quietly|quiet} in their room.",
+  "She did her homework {carefully|careful}.",
+  "He speaks English very {well|good}.",
+  "The dog barked {loudly|loud}.",
+  "We waited {patiently|patient} for the bus.",
+  "Lucy answered the question {easily|easy}.",
+  "My brother works {hard|hard@fleißig} for his tests.",
+  "Tom ran very {fast|fast} to catch the bus.",
+  "Open the door {quietly|quiet}, the baby is sleeping.",
+  "The test was {easy|easy / easily}.",
+  "Ben is a {careful|careful / carefully} driver.",
+  "Ben drives {carefully|careful / carefully}.",
+  "You look {happy|happy / happily} today.",
+  "The girls laughed {happily|happy / happily}.",
+  "Our team played {badly|bad} yesterday." ]},
+ { id: "pperf", name: "Present perfect", note: "have/has + 3. Form", s: [
+  "I {have finished|finish} my homework.",
+  "She {has never been|never, be} to London.",
+  "We {have just eaten|just, eat} lunch.",
+  "{Have|have} you ever {seen|see} a whale?",
+  "Tom {has lost|lose} his keys again.",
+  "My parents {have bought|buy} a new car.",
+  "I {haven't done/have not done|do, verneint} the washing-up yet.",
+  "Emma {has already read|already, read} the book.",
+  "{Has|have} the film {started|start} yet?",
+  "I {have known|know} Lucy for five years.",
+  "Oh no! I {have broken|break@kaputt machen} my glasses!",
+  "He {hasn't called/has not called|call, verneint} me yet.",
+  "We {have been|be} friends since the first class.",
+  "My sister {has won|win} a prize!",
+  "{Have|have} you {written|write} the email to Grandma yet?",
+  "The cat {has drunk|drink} all the milk." ]},
+ { id: "ppsp", name: "Present perfect oder simple past?", note: "Signalwörter!", s: [
+  "I {have been|be} to Paris twice. Last year I {went|go} there with my school.",
+  "Yesterday we {played|play} tennis.",
+  "{Have|have} you ever {eaten|eat} sushi?",
+  "Tom {has just arrived|just, arrive}.",
+  "In 2020 my family {moved|move} to Hamburg.",
+  "I {haven't seen/have not seen|see, verneint} the new film yet.",
+  "Two days ago, Emma {broke|break} her arm.",
+  "Look! Somebody {has opened|open} the window.",
+  "When {did|do} you {meet|meet} your best friend?",
+  "We {have already done|already, do} our homework.",
+  "Last Saturday I {got|get@aufstehen} up very late.",
+  "Shakespeare {wrote|write} lots of plays.",
+  "My dad {has never flown|never, fly} in a plane.",
+  "I {lost|lose} my bike last week, but now I {have found|find} it again.",
+  "{Did|do} you {go|go} to the cinema last weekend?",
+  "She {has lived|live} here since 2019. Before that she {lived|live} in London." ]},
+ { id: "some", name: "some / any & Zusammensetzungen", note: "somebody, anything …", s: [
+  "There are {some|some / any} apples in the fridge.",
+  "Have you got {any|some / any} brothers or sisters?",
+  "I haven't got {any|some / any} money.",
+  "Would you like {some|some / any} tea?",
+  "Is there {anything|something / anything} to eat?",
+  "I can hear {somebody/someone|somebody / anybody} at the door.",
+  "There isn't {anybody/anyone|somebody / anybody} in the classroom.",
+  "Can I have {some|some / any} chips, please?",
+  "We didn't buy {anything|something / anything} at the market.",
+  "Let's go {somewhere|somewhere / anywhere} nice this weekend.",
+  "I can't find my phone {anywhere|somewhere / anywhere}.",
+  "Are there {any|some / any} questions?",
+  "{Somebody/Someone|somebody / anybody} has eaten my cake!",
+  "I'm bored. There's {nothing|nichts} to do." ]},
+ { id: "if1", name: "if-Sätze Typ 1", note: "If + present, … will", s: [
+  "If it {rains|rain}, we {will stay|stay} at home.",
+  "If you {study|study} hard, you {will pass|pass} the test.",
+  "We {will miss|miss} the bus if we {don't hurry/do not hurry|hurry, verneint}.",
+  "If Tom {comes|come} to the party, I {will be|be} happy.",
+  "If you {eat|eat} too much chocolate, you {will feel|feel} sick.",
+  "What {will|will} you {do|do} if you {win|win} the prize?",
+  "If I {have|have} time, I {will help|help} you.",
+  "Mum {will be|be} angry if I {forget|forget} my keys again.",
+  "If the weather {is|be} nice, we {will go|go} to the beach.",
+  "If you {don't take/do not take|take, verneint@mitnehmen, verneint} your coat, you {will get|get@werden} cold.",
+  "If Emma {calls|call}, I {will tell|tell} her the news." ]},
+ { id: "modal", name: "Modalverben", note: "can, must, mustn't, needn't, have to", s: [
+  "You {mustn't/must not|nicht dürfen} run in the corridor.",
+  "I {can|können} swim very well.",
+  "We {must/have to|müssen} be at school at eight o'clock.",
+  "You {needn't/need not/don't have to|nicht müssen} bring a pen. I've got one.",
+  "{Can|können} you help me, please?",
+  "Tom {has to|müssen} do the washing-up every day.",
+  "I {couldn't/could not|nicht können, Vergangenheit} sleep last night.",
+  "Children {mustn't/must not|nicht dürfen} play with matches.",
+  "You {don't have to/needn't/need not|nicht müssen} wear a uniform at our school.",
+  "{May/Can|dürfen} I open the window, please?",
+  "When I was five, I {could|können, Vergangenheit} ride a bike.",
+  "She {had to|müssen, Vergangenheit} stay at home yesterday.",
+  "You {should|sollte} go to bed early before a test." ]},
+ { id: "rel", name: "Relativsätze", note: "who, which, whose, that – oder keins (–)", s: [
+  "Ryan has got a friend {who/that|who / which / whose} lives in Miami.",
+  "This is the alligator {which/that|who / which / whose} was in Mrs Larch's living room.",
+  "Do you know the girl {whose|who / which / whose} brother plays in the school band?",
+  "Our Spanish teacher is a woman {who/that|who / which / whose} loves Cuban music.",
+  "The boy {whose|who / which / whose} bike was stolen called the police.",
+  "Florida is a state {which/that|who / which / whose} has lots of beaches.",
+  "I like people {who/that|who / which / whose} are funny.",
+  "That's the club {which/that|who / which / whose} welcomes new members.",
+  "Emily is the girl {whose|who / which / whose} grandparents have got a metal detector.",
+  "The students {who/that|who / which / whose} want to join the club must come on Monday.",
+  "Mitch is an expert {who/that|who / which / whose} helps people in an emergency.",
+  "Carlos has got a neighbour {whose|who / which / whose} parents have got a dance school.",
+  "We need a fence {which/that|who / which / whose} an alligator can't get through.",
+  "The coin {which/that/-|who / which / whose / –} Ryan found on the beach is very old.",
+  "Is this the book {which/that/-|who / which / whose / –} you told me about?",
+  "The puzzle room {which/that/-|who / which / whose / –} we visited was really exciting.",
+  "She can tell you everything {that/which/-|who / which / that / –} you want to know.",
+  "The girl {who/that/-|who / which / whose / –} I met at the beach is from Miami.",
+  "The film {which/that/-|who / which / whose / –} we watched yesterday was boring.",
+  "There's Rachel, the student {whose|who / which / whose} parents are both teachers here." ]},
+ { id: "tags", name: "Question tags & Kurzantworten", note: "…, isn't it? – Yes, it is.", s: [
+  "It's a great day today, {isn't it|Frageanhängsel}?",
+  "You're really sad, {aren't you|Frageanhängsel}?",
+  "You had a Maths test today, {didn't you|Frageanhängsel}?",
+  "I told you that I'm not good at Maths, {didn't I|Frageanhängsel}?",
+  "We've got football training later, {haven't we|Frageanhängsel}?",
+  "The coach thinks that you're great, {doesn't he|Frageanhängsel}?",
+  "We're going to practise on Saturday, {aren't we|Frageanhängsel}?",
+  "Tom can swim, {can't he|Frageanhängsel}?",
+  "Emma isn't at home, {is she|Frageanhängsel}?",
+  "You didn't see the race, {did you|Frageanhängsel}?",
+  "Liam was nervous, {wasn't he|Frageanhängsel}?",
+  "The kids weren't bored, {were they|Frageanhängsel}?",
+  "I'm late, {aren't I|Frageanhängsel}?",
+  "You won't tell anybody, {will you|Frageanhängsel}?",
+  "Your sister likes horses, {doesn't she|Frageanhängsel}?",
+  "Are you proud of your poster? – Yes, {I am|Kurzantwort}.",
+  "Did you watch the barrel race? – No, {I didn't/I did not|Kurzantwort}.",
+  "Is your home town big? – Yes, {it is|Kurzantwort}.",
+  "Can Tina ride a horse? – Yes, {she can|Kurzantwort}.",
+  "Has Noah got a new bike? – No, {he hasn't/he has not|Kurzantwort}.",
+  "Are they going to visit Chicago? – Yes, {they are|Kurzantwort}.",
+  "Does the coach like you? – Yes, {he does|Kurzantwort}." ]},
+ { id: "prep", name: "Präpositionen", note: "worried about, proud of, look at …", s: [
+  "Tina is thinking {about|about / of / for} the race tomorrow.",
+  "What are you worried {about|on / for / about}?",
+  "What are you looking {at|at / after / for}, Tina?",
+  "I was really proud {of|of / on / about} my model.",
+  "Alligators aren't really interested {in|in / on / for} people.",
+  "Noah isn't good {at|at / in / on} Maths.",
+  "My sister is afraid {of|of / from / before} spiders.",
+  "Carlos doesn't know much {about|over / about / for} Latin music.",
+  "Thanks {for|for / to / of} showing me your yearbook, Dad.",
+  "Can you look {after|after / at / for} my dog this weekend?",
+  "We're waiting {for|on / for / at} the bus.",
+  "Are you excited {about|about / for / of} your birthday party?",
+  "I'm sorry {about/for|about / for / of} the mistake.",
+  "She's really nice {to|to / for / with} her little brother." ]},
+ { id: "irr", name: "Unregelmäßige Verben", note: "Tabelle: 2. und 3. Form", s: [] },
+];
+
+/* Unregelmäßige Verben: Grundform, simple past, past participle, deutsch */
+const IRREGULAR = `be|was/were|been|sein
+become|became|become|werden
+begin|began|begun|beginnen
+break|broke|broken|(zer)brechen
+bring|brought|brought|bringen
+build|built|built|bauen
+buy|bought|bought|kaufen
+catch|caught|caught|fangen
+choose|chose|chosen|(aus)wählen
+come|came|come|kommen
+cost|cost|cost|kosten
+cut|cut|cut|schneiden
+do|did|done|tun, machen
+draw|drew|drawn|zeichnen
+drink|drank|drunk|trinken
+drive|drove|driven|(Auto) fahren
+eat|ate|eaten|essen
+fall|fell|fallen|fallen
+feel|felt|felt|(sich) fühlen
+find|found|found|finden
+fly|flew|flown|fliegen
+forget|forgot|forgotten|vergessen
+get|got|got|bekommen
+give|gave|given|geben
+go|went|gone|gehen
+grow|grew|grown|wachsen
+have|had|had|haben
+hear|heard|heard|hören
+hit|hit|hit|schlagen
+hold|held|held|halten
+hurt|hurt|hurt|verletzen
+keep|kept|kept|behalten
+know|knew|known|wissen, kennen
+leave|left|left|verlassen
+lend|lent|lent|(ver)leihen
+let|let|let|lassen
+lose|lost|lost|verlieren
+make|made|made|machen
+meet|met|met|treffen
+pay|paid|paid|bezahlen
+put|put|put|legen, stellen
+read|read|read|lesen
+ride|rode|ridden|reiten, (Rad) fahren
+ring|rang|rung|klingeln, anrufen
+run|ran|run|rennen
+say|said|said|sagen
+see|saw|seen|sehen
+sell|sold|sold|verkaufen
+send|sent|sent|schicken
+shut|shut|shut|schließen
+sing|sang|sung|singen
+sit|sat|sat|sitzen
+sleep|slept|slept|schlafen
+speak|spoke|spoken|sprechen
+spend|spent|spent|ausgeben, verbringen
+stand|stood|stood|stehen
+steal|stole|stolen|stehlen
+swim|swam|swum|schwimmen
+take|took|taken|nehmen
+teach|taught|taught|unterrichten
+tell|told|told|erzählen
+think|thought|thought|denken
+throw|threw|thrown|werfen
+understand|understood|understood|verstehen
+wake|woke|woken|aufwachen
+wear|wore|worn|tragen (Kleidung)
+win|won|won|gewinnen
+write|wrote|written|schreiben`.split("\n").map(l => { const [b, p, pp, de] = l.split("|"); return { b, p, pp, de }; });
+
+/* Vorlage-Vokabeln zu Green Line 2, Unit 1, Focus 1 und Unit 2.
+   Wortauswahl nach den Themen der Units; Übersetzungen und Beispielsätze selbst geschrieben.
+   Im Tab „Vokabeln“ beliebig ergänzen oder korrigieren. */
+const SAMPLE_UNITS = [
+ { id: "u-gl2-1", name: "Unit 1 – My friends and I", status: "done", text:
+`show-off = Angeber, Angeberin | My cousin is a real show-off. He always talks about his new phone.
+embarrassed = verlegen, peinlich berührt | I was so embarrassed when I fell off my chair.
+proud = stolz | Mum was really proud of my poster.
+yearbook = Jahrbuch | There's a funny photo of my dad in his old yearbook.
+report = Bericht | Lisa wrote a report about her town.
+home town = Heimatstadt | My home town is small, but I love it.
+likes and dislikes = Vorlieben und Abneigungen | We talked about our likes and dislikes.
+hill = Hügel | We climbed the hill behind our school.
+mall = Einkaufszentrum | Let's meet at the mall on Saturday.
+huge = riesig | The new cinema is huge!
+eagle = Adler | An eagle is a big bird.
+nervous = nervös | Tina was nervous before the race.
+excited = aufgeregt | The kids were excited about the class trip.
+bored = gelangweilt | We were bored because it rained all day.
+whole = ganz | It rained the whole day.
+building = Gebäude | The school building is very old.
+difficult = schwierig | The history test wasn't very difficult.
+to train = trainieren | Tina trained every day for the race.
+race = Rennen | Who won the race?
+competition = Wettbewerb | Our class won the poster competition.
+judge = Schiedsrichter, Preisrichterin | The judges gave Tina lots of points.
+point = Punkt | Our team got ten points.
+turn = Kurve, Wende | The horse made a fast turn.
+almost = fast, beinahe | I almost missed the bus.
+to fall off = herunterfallen | Be careful, don't fall off your bike!
+second = Sekunde | The race was over in thirty seconds.
+poor = arm | Poor Tim! He fell into the lake.
+to tease = necken, aufziehen | My big brother always teases me.
+to grow up = aufwachsen | My mum grew up in a small village.
+to move = umziehen | We moved to a new flat last year.
+bench = Bank | Dave is sitting on a bench in the park.
+jealous = eifersüchtig, neidisch | I'm jealous of your trip to Chicago!
+upset = aufgebracht, verärgert | My friend was upset because I forgot her birthday.
+fight = Streit | After a fight you should say sorry.
+amazing = erstaunlich, toll | We had an amazing day at the fun park.
+wonderful = wunderbar | Friends are wonderful.
+to promise = versprechen | I promise I'm never going to do that again.
+mistake = Fehler | Everybody makes mistakes.
+picnic = Picknick | Let's have a picnic in the park.
+lake = See | We went swimming in the lake.
+coach = Reisebus | We went to the lake by coach.
+silly = albern, dumm | Don't be silly!
+to celebrate = feiern | We celebrated my birthday at a restaurant.` },
+ { id: "u-gl2-f1", name: "Focus 1 – Regions of the US", status: "done", text:
+`region = Region, Gebiet | The Northeast is a region of the US.
+dangerous = gefährlich | Alligators can be dangerous.
+natural disaster = Naturkatastrophe | A hurricane is a natural disaster.
+blizzard = Schneesturm | Schools close when there's a blizzard.
+storm = Sturm | The storm destroyed lots of trees.
+hurricane = Hurrikan, Wirbelsturm | The hurricane brought lots of rain.
+to destroy = zerstören | The fire destroyed a big forest.
+to kill = töten | Alligators can hurt or even kill people.
+fire = Feuer | A small fire can turn into a huge one.
+forest = Wald | We went for a walk in the forest.
+careful = vorsichtig | Be careful when you're camping!
+outdoors = draußen, im Freien | I love everything outdoors.
+dry = trocken | The summer was hot and dry.
+ice = Eis | There was ice on the streets.
+temperature = Temperatur | The temperature was below zero.` },
+ { id: "u-gl2-2", name: "Unit 2 – Florida", status: "current", text:
+`high school = weiterführende Schule (USA) | Andrew goes to a high school in Florida.
+subject = Schulfach | Biology is my favourite subject.
+biology = Biologie | We learned about alligators in biology.
+favourite = Lieblings- | Pizza is my favourite food.
+common = üblich, häufig | It's common for students to join a club.
+member = Mitglied | Are you a member of the school band?
+to join = beitreten, mitmachen | Do you want to join our club?
+instrument = Instrument | Josh can play an instrument.
+important = wichtig | Spanish is really important here.
+heavy = schwer | My school bag is really heavy.
+prize = Preis, Gewinn | John won the first prize.
+interview = Interview | In an interview he talked about his school.
+surprised = überrascht | I was surprised when I won.
+medal = Medaille | He wants to win a gold medal.
+to become = werden | I want to become a famous singer.
+few = wenige | In a few years I want to live in Florida.
+island = Insel | Most of the islands in the Keys are very small.
+usually = normalerweise | We usually have breakfast at seven.
+tradition = Tradition | My family has lots of traditions.
+to stay = bleiben, übernachten | Jacob stayed in a forest in the mountains.
+to worry = sich Sorgen machen | Don't worry! Everything is OK.
+to wear = tragen (Kleidung) | We must wear blue T-shirts at school.
+sign = Schild | There's a sign on the door.
+presentation = Präsentation, Referat | Carlos has to give a presentation.
+topic = Thema | What's the topic of your presentation?
+immigrant = Einwanderer, Einwanderin | Many immigrants came to America.
+neighbour = Nachbar, Nachbarin | Our neighbour has got a dog.
+alligator = Alligator | Mrs Larch found an alligator behind her sofa.
+strange = seltsam | She heard a strange noise.
+sound = Geräusch, Klang | What's that sound?
+expert = Experte, Expertin | Mitch is an expert for alligators.
+emergency = Notfall | Call for help in an emergency.
+to happen = passieren | It doesn't happen very often.
+to choose = (aus)wählen | Alligators choose houses near water.
+clever = schlau | Alligators aren't very clever.
+fence = Zaun | We need a strong fence.
+to cover = abdecken | You can cover your swimming pool.
+to hurt = verletzen, wehtun | Alligators can hurt people.
+close = nah | Don't get too close to an alligator.
+shock = Schock | Mr and Mrs Larch got a huge shock.
+scared = verängstigt | The little dog was scared.
+solution = Lösung | We found the solution to the puzzle.
+treasure = Schatz | The pirates hid their treasure.
+ship = Schiff | The ship sailed to the next island.
+wave = Welle | Big waves crashed over our feet.
+tunnel = Tunnel | We found a way through the tunnel.
+metal detector = Metalldetektor | Grandpa brought his metal detector to the beach.
+treasure hunting = Schatzsuche | Let's go treasure hunting!
+embarrassing = peinlich | That was really embarrassing!
+object = Gegenstand | We didn't find any objects.
+to fall asleep = einschlafen | Grandma fell asleep on the sofa.
+usual = üblich, gewöhnlich | It was the usual time for their nap.
+nap = Nickerchen | Grandpa has a nap every afternoon.
+to turn on = einschalten | Ryan turned on the detector.
+slowly = langsam | We walked slowly to the water.
+to crash = krachen | Big waves crashed over our feet.
+to be afraid = Angst haben | For a second I was afraid.
+actually = tatsächlich, eigentlich | Ryan actually found a coin!
+shovel = Schaufel | We forgot the shovel.
+that's why = deshalb | It rained. That's why we stayed at home.
+to dig = graben | He had to dig with his hands.
+to wake up = aufwachen | I usually wake up at seven.
+valuable = wertvoll | Maybe the coin is valuable!
+coin = Münze | Ryan found a coin in the sand.
+club = Club, AG | Matthew wants to join a new club.
+culture = Kultur | We learn about the culture of other countries.
+foreign = fremd, ausländisch | Do you want to learn a foreign language?
+musician = Musiker, Musikerin | My uncle is a musician.
+to mention = erwähnen | My friend mentioned the club last week.
+to welcome = willkommen heißen | The club welcomes everyone.
+origin = Herkunft | People of different origins live in Miami.
+to find out = herausfinden | I want to find out more about Florida.
+to organise = organisieren | The students organised a festival.
+several = mehrere | There are several clubs at our school.
+wooden = hölzern, aus Holz | We sat on a wooden bench.
+puzzle = Rätsel | The puzzle was really difficult.
+pirate = Pirat, Piratin | The pirate room is the best room.
+cabin = Kabine | You are in a small, dark cabin.
+vacation = Urlaub (AE) | We had a great vacation in Florida.
+to surf = surfen | Jacob learned how to surf.
+similar = ähnlich | Her days are very similar.` },
+];
+
+/* Eingebaute Geschichten (selbst geschrieben, angelehnt an die Themen der Units).
+   Vokabel-Lücken: {Wort|DE: deutsch}, Grammatik-Lücken: {Lösung|Grundform} */
+const BUILTIN_STORIES = [
+ { id: "b-u2-club", unit: "Unit 2", title: "Unit 2: The right club for Andrew", paras: [
+  "Andrew is new at his {high school|DE: weiterführende Schule (USA)} in Florida. On his first day he {met|meet} a girl {who/that|who / which / whose} sat next to him in {biology|DE: Biologie}. Her name was Sofia. “There are {several|DE: mehrere} clubs at our school,” she said. “Do you want to {join|DE: beitreten, mitmachen} one?”",
+  "“Maybe,” said Andrew. “I can play the guitar, but I'm not a very good {musician|DE: Musiker, Musikerin}.” Sofia laughed. “Don't {worry|DE: sich Sorgen machen}! My club {welcomes|DE: willkommen heißen} everybody. It's called ‘Students International’. We learn about the {culture|DE: Kultur} of people {who/that|who / which / whose} came to America from other countries.”",
+  "On Monday Andrew {went|go} to the club. There were twenty {members|DE: Mitglied}. A boy {whose|who / which / whose} parents came from Cuba {showed|show} them how to dance the salsa. It was {more difficult|difficult} than football, but it was also {funnier|funny}!",
+  "At the end Mrs Rodriguez, the Spanish teacher, said: “Next month we're going to {organise|DE: organisieren} a festival {which/that|who / which / whose} shows all our {traditions|DE: Tradition}.” Andrew was {excited|DE: aufgeregt}. This was the right club for him!" ] },
+ { id: "b-u2-coin", unit: "Unit 2", title: "Unit 2: Treasure on the beach", paras: [
+  "Last summer Ryan and his sister Mia {stayed|stay} with their grandparents in Florida. One day Grandpa {brought|bring} his {metal detector|DE: Metalldetektor} to the beach. “Let's go {treasure hunting|DE: Schatzsuche}!” he said. Mia thought it was a bit {embarrassing|DE: peinlich}, because lots of people {were watching|watch} them.",
+  "After lunch Grandpa and Grandma {fell asleep|DE: einschlafen} under their umbrella. It was the {usual|DE: üblich, gewöhnlich} time for their {nap|DE: Nickerchen}. So Ryan {turned on|DE: einschalten} the detector and the children walked {slowly|DE: langsam} along the beach.",
+  "Suddenly the detector made a strange {sound|DE: Geräusch, Klang}. Ryan didn't have a {shovel|DE: Schaufel}, so he had to {dig|DE: graben} with his hands. And then he {actually|DE: tatsächlich} found something – an old {coin|DE: Münze}!",
+  "They ran back and woke up their grandparents. Grandpa looked at the coin. “I think it's {older|old} than this whole town,” he said. “Maybe it's {valuable|DE: wertvoll}!” It was the {best|good} day of the holidays." ] },
+ { id: "b-u2-gator", unit: "Unit 2", title: "Unit 2: An alligator in the pool", paras: [
+  "Mr and Mrs Baker live in a small town {which/that|who / which / whose} is near a big lake. Last Sunday they {came|come} home from the beach and {heard|hear} a {strange|DE: seltsam} noise in the garden. Something was in their swimming pool – an {alligator|DE: Alligator}! It was {longer|long} than their sofa!",
+  "Mrs Baker was {scared|DE: verängstigt} and called for help. Twenty minutes later a man {arrived|arrive}. He was an {expert|DE: Experte, Expertin} {who/that|who / which / whose} helps people in an {emergency|DE: Notfall} like this.",
+  "“It doesn't {happen|DE: passieren} very often,” he said. “But alligators like houses {which/that|who / which / whose} are near water. They aren't very {clever|DE: schlau}, but they can learn. And they're {more dangerous|dangerous} than most people think, so never get too {close|DE: nah} to them.”",
+  "The expert took the alligator back to the lake. Now the Bakers are going to build a strong {fence|DE: Zaun}, and they always {cover|DE: abdecken} their pool at night. What a {shock|DE: Schock}!" ] },
+ { id: "b-u1-race", unit: "Unit 1", title: "Unit 1: Tina's big day", paras: [
+  "Tomorrow is a very important day for Tina. There's a barrel {race|DE: Rennen} and she {is going to ride|ride} her horse, Mr Fury. Tina is really {nervous|DE: nervös}. She {trained|train} every day for six weeks, but some of the other riders are very good.",
+  "In the evening her friend Sean calls her. “You're thinking about the race, {aren't you|Frageanhängsel}?” he asks. “Yes,” says Tina. “The {judges|DE: Schiedsrichter, Preisrichterin} have to give me lots of {points|DE: Punkt}, or I'm not going to win.”",
+  "“Don't worry,” says Sean. “You {aren't going to fall/are not going to fall|fall, verneint} off. You're the best rider in our town, {aren't you|Frageanhängsel}?” Tina laughs. “OK. I {am going to try|try} my best.”",
+  "The next day Tina {almost|DE: fast, beinahe} falls off at a fast {turn|DE: Kurve, Wende}, but she finishes the race in forty-two {seconds|DE: Sekunde}. She wins! Her parents are so {proud|DE: stolz} of her. In the evening they all go to a restaurant to {celebrate|DE: feiern}." ] },
+ { id: "b-u1-weekend", unit: "Unit 1", title: "Unit 1: Liam's weekend plans", paras: [
+  "Liam is talking to his grandma on the phone. “What {are|be} you {going to do|do} at the weekend, Liam?” she asks. “Tomorrow my friend and I {are going to go|go} into the city. We {aren't going to take/are not going to take|take, verneint} the bus, we're going by bike.”",
+  "“That's a long way, {isn't it|Frageanhängsel}?” says Grandma. “Yes, {it is|Kurzantwort}. But it's going to be fun. Tim {is going to buy|buy} a new computer game at the {mall|DE: Einkaufszentrum}. It's {huge|DE: riesig}!”",
+  "“And on Sunday?” – “We're going to have a {picnic|DE: Picknick} at the {lake|DE: See}. My sister isn't going to come. She's {upset|DE: aufgebracht, verärgert} because I {teased|tease} her yesterday.”",
+  "“Oh Liam! You said sorry, {didn't you|Frageanhängsel}?” – “No, {I didn't/I did not|Kurzantwort}. But I {am going to say|say} sorry today, I {promise|DE: versprechen}!”" ] },
+];
+
+/* Welche Grammatik-Themen gehören zu welcher Unit (für die Schnellauswahl) */
+const UNIT_TOPICS = {
+  "Unit 1": ["goingto", "tags", "prep", "sp", "spq"],
+  "Unit 2": ["comp", "rel", "goingto"],
+};
+
+/* ============================================================
+   SPEICHER
+   ============================================================ */
+const KEY = "gl-lueckentext-v1";
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+let state = load();
+function load() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!s || !s.units) s = {
+    units: [],
+    settings: { topics: ["comp", "rel", "goingto", "tags"], count: 12, vocabShare: 40, hintMode: "both" },
+    stats: {}, stories: [],
+  };
+  s = migrate(s, true);
+  // Alte, nie bearbeitete Beispiel-Units entfernen; fehlende Vorlage-Units (Unit 1, Focus 1, Unit 2) ergänzen
+  s.units = s.units.filter(u => !(u.name.startsWith("Beispiel:") && !u.updatedAt));
+  for (const u of SAMPLE_UNITS) {
+    if (!s.units.some(x => x.id === u.id) && !s.deleted.includes(u.id)) s.units.push({ ...u, updatedAt: 0 });
+  }
+  return s;
+}
+/* Fortschritt wird pro Gerät gezählt: stats[key] = { text, tag, d: { geraet: { r, w, lw, t } } }.
+   So kann man Sicherungen beliebig oft hin- und herschicken, ohne doppelt zu zählen. */
+function migrate(s, own) {
+  if (own && !s.device) s.device = newId("dev-");
+  s.settings = s.settings || {};
+  if (!s.settings.hintMode) s.settings.hintMode = s.settings.firstLetter === false ? "de" : "both";
+  if (!s.settings.gramHint) s.settings.gramHint = "en";
+  s.stats = s.stats || {}; s.stories = s.stories || []; s.deleted = s.deleted || [];
+  const dev = s.device || "alt";
+  for (const [k, v] of Object.entries(s.stats)) {
+    if (!v.d) s.stats[k] = { text: v.text, tag: v.tag, d: { [dev]: { r: v.r || 0, w: v.w || 0, lw: !!v.lastWrong, t: v.t || 0 } } };
+  }
+  for (const u of s.units) { if (!u.id) u.id = newId("u-"); if (u.updatedAt == null) u.updatedAt = 0; }
+  delete s.round;
+  return s;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* Speicher gesperrt (z. B. privater Modus) */ } }
+/* Gesamtstand eines Satzes / einer Vokabel über alle Geräte */
+function statOf(key) {
+  const s = state.stats[key]; if (!s) return null;
+  let r = 0, w = 0, t = 0, lw = false;
+  for (const d of Object.values(s.d)) { r += d.r; w += d.w; if (d.t > t) { t = d.t; lw = d.lw; } }
+  return { r, w, t, lastWrong: lw, text: s.text, tag: s.tag };
+}
+function recordStat(item, right) {
+  const s = state.stats[item.key] || (state.stats[item.key] = { d: {} });
+  s.text = item.text; s.tag = item.tag;
+  const d = s.d[state.device] || (s.d[state.device] = { r: 0, w: 0, lw: false, t: 0 });
+  right ? d.r++ : d.w++; d.lw = !right; d.t = Date.now();
+}
+/* Sicherung eines anderen Geräts einmischen */
+function mergeState(inc) {
+  inc = migrate(inc, false);
+  const info = { units: 0, words: 0, stats: 0, stories: 0 };
+  // Fortschritt: pro Gerät den höheren Stand nehmen
+  for (const [k, s] of Object.entries(inc.stats)) {
+    const mine = state.stats[k] || (state.stats[k] = { text: s.text, tag: s.tag, d: {} });
+    for (const [dev, d] of Object.entries(s.d)) {
+      const m = mine.d[dev];
+      if (!m || d.r + d.w > m.r + m.w) { mine.d[dev] = { ...d }; info.stats++; }
+    }
+  }
+  // Units: gleiche Unit (gleiche ID oder gleicher Name) zusammenlegen, sonst hinzufügen
+  const deleted = new Set([...state.deleted, ...inc.deleted]);
+  state.deleted = [...deleted];
+  for (const u of inc.units) {
+    if (deleted.has(u.id)) continue;
+    const mine = state.units.find(x => x.id === u.id) || state.units.find(x => x.name.trim().toLowerCase() === u.name.trim().toLowerCase());
+    if (!mine) { state.units.push({ ...u }); info.units++; continue; }
+    const newer = (u.updatedAt || 0) > (mine.updatedAt || 0);
+    const enOf = line => line.split("|")[0].split(/=|\t|;/)[0].trim().toLowerCase();
+    const lines = mine.text.split("\n"); const have = new Map(lines.map((l, i) => [enOf(l), i]));
+    for (const l of u.text.split("\n")) {
+      const k = enOf(l); if (!k) continue;
+      if (!have.has(k)) { lines.push(l); have.set(k, lines.length - 1); info.words++; }
+      else if (newer && lines[have.get(k)] !== l) lines[have.get(k)] = l;   // neuere Fassung gewinnt
+    }
+    mine.text = lines.join("\n").replace(/\n{3,}/g, "\n\n");
+    if (newer) { mine.status = u.status; mine.name = u.name; mine.updatedAt = u.updatedAt; }
+  }
+  state.units = state.units.filter(u => !deleted.has(u.id));
+  // Geschichten
+  for (const st of inc.stories) if (!state.stories.some(x => x.id === st.id)) { state.stories.push(st); info.stories++; }
+  save();
+  return info;
+}
+
+/* ============================================================
+   HILFSFUNKTIONEN
+   ============================================================ */
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pickWeighted(items, wfn) {
+  const ws = items.map(wfn); const total = ws.reduce((a, b) => a + b, 0);
+  if (!total) return -1;
+  let r = Math.random() * total;
+  for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return i; }
+  return items.length - 1;
+}
+const CONTR = [[/\bcan't\b/g, "cannot"], [/\bcan not\b/g, "cannot"], [/\bwon't\b/g, "will not"], [/\bshan't\b/g, "shall not"],
+  [/n't\b/g, " not"], [/'re\b/g, " are"], [/'ve\b/g, " have"], [/'ll\b/g, " will"], [/'m\b/g, " am"], [/\b(it|he|she|that|there|what)'s\b/g, "$1 is"]];
+function norm(s) {
+  s = (s || "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[–—]/g, "-").replace(/[.!?,;:]+$/, "").trim();
+  for (const [re, rep] of CONTR) s = s.replace(re, rep);
+  return s.replace(/\s+/g, " ").trim();
+}
+function isCorrect(input, answer) {
+  const n = norm(input); if (!n) return false;
+  const alts = answer.split("/").map(norm);
+  if (alts.includes(n)) return true;
+  return n.replace(/\s*[\/,]\s*/g, "/") === alts.join("/");
+}
+const GAP_RE = /\{([^{}|]*)\|([^{}]*)\}/g;
+function parseGaps(text) {
+  const parts = []; let last = 0; let m; GAP_RE.lastIndex = 0;
+  while ((m = GAP_RE.exec(text))) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    parts.push({ answer: m[1].trim(), hint: m[2].trim() });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
+
+/* ============================================================
+   VOKABELN
+   ============================================================ */
+function parseUnit(u) {
+  const out = [];
+  for (const raw of (u.text || "").split("\n")) {
+    const line = raw.trim(); if (!line || line.startsWith("#")) continue;
+    let [main, ex] = line.split("|"); let en, de;
+    if (main.includes(" = ")) [en, de] = main.split(" = ");
+    else if (main.includes("\t")) [en, de] = main.split("\t");
+    else if (main.includes(";")) [en, de] = main.split(";");
+    else if (main.includes("=")) [en, de] = main.split("=");
+    else continue;
+    en = (en || "").trim(); de = (de || "").trim(); ex = (ex || "").trim();
+    if (en && de) out.push({ en, de, ex, unit: u.name, current: u.status === "current" });
+  }
+  return out;
+}
+function activeVocab() { return state.units.filter(u => u.status !== "todo").flatMap(parseUnit); }
+function stemWords(en) {
+  return en.replace(/\(.*?\)/g, " ").replace(/^to\s+/i, "").toLowerCase().split(/[^a-z']+/).filter(w => w.length > 2 && !["the", "and", "something", "somebody", "sth", "sb"].includes(w));
+}
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+/* Wort im Beispielsatz finden (auch mit -s, -ed, -ing) und zur Lücke machen */
+function vocabItem(v) {
+  const head = v.en.replace(/\(.*?\)/g, "").replace(/^to\s+/i, "").trim();
+  // "DE:" markiert einen Vokabel-Hinweis; wie viel davon angezeigt wird, entscheidet die Einstellung
+  const hintFor = () => "DE: " + v.de;
+  if (v.ex) {
+    const words = head.split(/\s+/);
+    const base = words.map(escRe).join("\\s+");
+    const lastStem = escRe(words[words.length - 1].replace(/e$/, ""));
+    const re1 = new RegExp(`\\b${base}(s|es|d|ed)?\\b`, "i");
+    const re2 = new RegExp(`\\b${words.slice(0, -1).map(w => escRe(w) + "\\s+").join("")}${lastStem}[a-z]{0,4}\\b`, "i");
+    let m = v.ex.match(re1) || v.ex.match(re2);
+    // Verben wie "to get lost": konjugierte Form ("got lost") über das letzte Wort finden
+    if (!m && words.length > 1) m = v.ex.match(new RegExp(`\\b[a-z']+\\s+${words.slice(1).map(escRe).join("\\s+")}\\b`, "i"));
+    if (m) return { key: "v:" + v.en, kind: "vocab", tag: v.unit, text: v.ex.slice(0, m.index) + `{${m[0]}|${hintFor(m[0])}}` + v.ex.slice(m.index + m[0].length) };
+  }
+  const alts = [head, v.en.replace(/[()]/g, "").trim(), v.en.trim()].filter((x, i, a) => x && a.indexOf(x) === i);
+  return { key: "v:" + v.en, kind: "vocab", tag: v.unit, text: `„${v.de}“ heißt auf Englisch: {${alts.join("/")}|englisch}` };
+}
+
+/* ============================================================
+   ÜBUNG ERZEUGEN
+   ============================================================ */
+function weightFor(key) {
+  const s = statOf(key);
+  if (!s) return 1.3;                                   // neu: leicht bevorzugt
+  let w = 1 + 2.5 * s.w / (s.r + s.w) + (s.lastWrong ? 1.5 : 0);
+  if (s.r >= 3 && !s.lastWrong) w *= 0.6;               // sitzt: seltener
+  if (Date.now() - s.t < 20 * 60 * 1000) w *= 0.25;     // gerade erst dran gewesen
+  return w;
+}
+function buildExercise() {
+  const set = state.settings;
+  const n = Math.max(4, Math.min(40, +set.count || 12));
+  const vocab = activeVocab();
+  const topics = TOPICS.filter(t => set.topics.includes(t.id));
+  let nv = vocab.length ? Math.round(n * set.vocabShare / 100) : 0;
+  if (!topics.length) nv = vocab.length ? n : 0;
+  let ng = n - nv;
+  const items = [];
+
+  // Grammatik
+  const curWords = new Set(vocab.filter(v => v.current).flatMap(v => stemWords(v.en)));
+  const used = new Set();
+  let order = [];   // Themen gleichmäßig verteilen, Reihenfolge zufällig
+  for (let i = 0; i < ng && topics.length; i++) {
+    if (!order.length) order = shuffle(topics.slice());
+    const t = order.pop();
+    let cands;
+    if (t.id === "irr") {
+      cands = IRREGULAR.map(v => ({ key: "i:" + v.b, kind: "irr", tag: t.name,
+        text: `${v.b} (${v.de}) → simple past: {${v.p}|} → past participle: {${v.pp}|}` }));
+    } else {
+      cands = t.s.map((s, idx) => ({ key: `g:${t.id}:${idx}`, kind: "grammar", tag: t.name, text: s }));
+    }
+    cands = cands.filter(c => !used.has(c.key));
+    const k = pickWeighted(cands, c => {
+      let w = weightFor(c.key);
+      const words = c.text.replace(GAP_RE, "$1").toLowerCase().split(/[^a-z']+/);
+      if (curWords.size && words.some(w2 => curWords.has(w2) || curWords.has(w2.replace(/(s|es|ed|ing)$/, "")))) w *= 2.5;
+      return w;
+    });
+    if (k < 0) { nv++; continue; }
+    used.add(cands[k].key); items.push(cands[k]);
+  }
+  // Vokabeln: aktuelle Unit 4x so oft
+  const pool = vocab.slice();
+  for (let i = 0; i < nv && pool.length; i++) {
+    const k = pickWeighted(pool, v => (v.current ? 4 : 1) * weightFor("v:" + v.en));
+    items.push(vocabItem(pool[k])); pool.splice(k, 1);
+  }
+  return shuffle(items);
+}
+
+/* ============================================================
+   ÜBUNG ANZEIGEN & PRÜFEN
+   ============================================================ */
+let current = null;   // { items, story, inputs: [] }
+function gapInput(gap, inputs) {
+  const w = Math.max(5, Math.max(...gap.answer.split("/").map(a => a.length)) + 2);
+  const inp = el("input", { class: "gap", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", style: `width:${w}ch` });
+  inp._gap = gap; inputs.push(inp);
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); const i = inputs.indexOf(inp); if (inputs[i + 1]) inputs[i + 1].focus(); else check(); }
+  });
+  return inp;
+}
+/* Hinweis anzeigen: Vokabel-Hinweise ("DE: …") je nach Einstellung */
+function displayHint(p, inStory) {
+  if (!p.hint) return "";
+  if (/^DE:/i.test(p.hint)) {
+    const de = p.hint.replace(/^DE:\s*/i, ""), letter = p.answer.trim()[0].toLowerCase() + "…";
+    return { both: `${de}, ${letter}`, de, letter, none: "" }[state.settings.hintMode] ?? de;
+  }
+  return grammarHint(p, inStory);
+}
+/* Deutsche Bedeutung der Hinweis-Wörter (für "Hinweis bei Grammatik: deutsches Verb") */
+const DE_HINTS = {
+  arrive: "ankommen", be: "sein", break: "brechen", buy: "kaufen", call: "anrufen", catch: "fangen", clean: "putzen",
+  come: "kommen", cook: "kochen", do: "tun, machen", drink: "trinken", eat: "essen", fall: "fallen", feel: "sich fühlen",
+  find: "finden", finish: "beenden, fertig machen", fly: "fliegen", forget: "vergessen", get: "bekommen", give: "geben",
+  go: "gehen", have: "haben", help: "helfen", hurry: "sich beeilen", knock: "klopfen", know: "wissen, kennen",
+  laugh: "lachen", learn: "lernen", like: "mögen", listen: "zuhören", live: "wohnen, leben", look: "schauen",
+  lose: "verlieren", make: "machen", meet: "treffen", miss: "verpassen", move: "umziehen", need: "brauchen",
+  open: "öffnen", paint: "streichen", pass: "bestehen", play: "spielen", rain: "regnen", read: "lesen",
+  ride: "Rad fahren, reiten", rise: "aufgehen", run: "rennen", see: "sehen", sit: "sitzen", sleep: "schlafen",
+  start: "anfangen", stay: "bleiben", stop: "anhalten", study: "lernen", take: "nehmen", talk: "reden, sprechen",
+  tell: "erzählen", try: "versuchen", understand: "verstehen", visit: "besuchen", wait: "warten",
+  walk: "zu Fuß gehen", watch: "anschauen", wear: "tragen", win: "gewinnen", work: "arbeiten",
+  write: "schreiben", drive: "Auto fahren", send: "schicken", sing: "singen", swim: "schwimmen", speak: "sprechen",
+  think: "denken", throw: "werfen", bring: "bringen", leave: "verlassen", put: "legen, stellen", say: "sagen",
+  sell: "verkaufen", show: "zeigen", travel: "reisen", want: "wollen", wash: "waschen", enjoy: "genießen",
+  // Adjektive
+  bad: "schlecht", beautiful: "schön", big: "groß", careful: "vorsichtig, sorgfältig", cheap: "billig",
+  comfortable: "bequem", difficult: "schwierig", easy: "leicht, einfach", exciting: "spannend", fast: "schnell",
+  good: "gut", happy: "glücklich", hard: "hart", high: "hoch", hot: "heiß", loud: "laut", many: "viele",
+  old: "alt", patient: "geduldig", popular: "beliebt", quiet: "leise", slow: "langsam", tall: "groß",
+  tidy: "ordentlich", young: "jung", interesting: "interessant", small: "klein", nice: "nett, schön",
+  // Signalwörter
+  never: "nie", already: "schon", just: "gerade eben",
+};
+/* Hilfsverben als Lösung: hier bleibt der englische Hinweis (do, be, have, will), das ist Grammatik, keine Vokabel */
+const AUX = new Set(["do", "does", "did", "do not", "does not", "did not", "am", "is", "are", "was", "were", "is not",
+  "are not", "was not", "were not", "have", "has", "had", "will", "will not"]);
+function grammarHint(p, inStory) {
+  let mode = state.settings.gramHint || "en";
+  if (mode === "none" && !inStory) mode = "de";
+  if (mode === "none") return "";
+  const [en, override] = p.hint.split("@");
+  if (mode === "en") return en.trim();
+  if (override) return override.trim();
+  if (en.includes("/")) return en.trim();                  // Auswahl wie "some / any" bleibt
+  if (AUX.has(norm(p.answer.split("/")[0]))) return en.trim();
+  const vocab = {};
+  for (const v of activeVocab()) vocab[v.en.replace(/\(.*?\)/g, "").replace(/^to\s+/i, "").trim().toLowerCase()] = v.de;
+  // mehrere Bedeutungen mit "/" trennen, damit "verneint" klar abgesetzt bleibt
+  return en.split(",").map(x => x.trim()).map(x => (DE_HINTS[x.toLowerCase()] || vocab[x.toLowerCase()] || x).replace(/, /g, "/")).join(", ");
+}
+/* Vokabel-Lücke in einer Geschichte der passenden Vokabel zuordnen (für den Fortschritt) */
+function vocabForAnswer(answer) {
+  const a = norm(answer.split("/")[0]);
+  for (const v of activeVocab()) {
+    const head = norm(v.en.replace(/\(.*?\)/g, "").replace(/^to\s+/i, ""));
+    const stem = head.replace(/e$/, "");
+    if (a === head || (stem.length >= 4 && a.startsWith(stem) && a.length - stem.length <= 4)) return v;
+    // Mehrwort-Verben: "fell asleep" ↔ "fall asleep", "turned on" ↔ "turn on"
+    const hw = head.split(" "), aw = a.split(" ");
+    if (hw.length > 1 && hw.length === aw.length && hw.slice(1).join(" ") === aw.slice(1).join(" ") && aw[0][0] === hw[0][0]) return v;
+  }
+  return null;
+}
+function renderLine(text, inputs, item, inStory) {
+  const frag = document.createDocumentFragment();
+  for (const p of parseGaps(text)) {
+    if (typeof p === "string") { frag.append(p); continue; }
+    const inp = gapInput(p, inputs); inp._item = item;
+    if (!item && /^DE:/i.test(p.hint)) {
+      const v = vocabForAnswer(p.answer);
+      if (v) inp._item = { key: "v:" + v.en, kind: "vocab", tag: v.unit, text: vocabItem(v).text };
+    }
+    frag.append(inp);
+    const h = displayHint(p, inStory);
+    if (h) frag.append(el("span", { class: "hint" }, ` (${h})`));
+  }
+  return frag;
+}
+/* Wörterkasten wie im Schulaufgabentrainer: alle Vokabel-Lösungen der Geschichte + 3 Extra-Wörter */
+function wordBoxFor(story) {
+  if (!state.settings.wordBox) return null;
+  const answers = [];
+  for (const para of story) for (const p of parseGaps(para)) if (typeof p !== "string" && /^DE:/i.test(p.hint)) answers.push(p.answer.split("/")[0]);
+  if (!answers.length) return null;
+  const have = new Set(answers.map(a => a.toLowerCase()));
+  const extras = shuffle(activeVocab().filter(v => v.current).map(v => v.en.replace(/\(.*?\)/g, "").replace(/^to\s+/i, "").trim())
+    .filter(w => !have.has(w.toLowerCase()))).slice(0, 3);
+  return shuffle([...new Set([...answers, ...extras])]).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+}
+function showExercise(items, title, story) {
+  current = { items, story, inputs: [] };
+  $("exTitle").textContent = title;
+  const body = $("exBody"); body.innerHTML = "";
+  if (story) {
+    const words = wordBoxFor(story);
+    if (words) body.append(el("div", { class: "wordbox" }, ...words.map(w => el("span", {}, w))));
+    const wrap = el("div", { class: "story" });
+    for (const para of story) wrap.append(el("p", {}, renderLine(para, current.inputs, null, true)));
+    body.append(wrap);
+  } else {
+    const ol = el("ol", { class: "ex" });
+    for (const it of items) ol.append(el("li", {}, renderLine(it.text, current.inputs, it), el("span", { class: "tag" }, it.tag)));
+    body.append(ol);
+  }
+  $("score").textContent = ""; $("btnRetry").classList.add("hidden"); $("btnCheck").disabled = false;
+  $("exercise").classList.remove("hidden");
+  showTab("ueben");
+  $("exercise").scrollIntoView({ behavior: "smooth" });
+  setTimeout(() => current.inputs[0] && current.inputs[0].focus({ preventScroll: true }), 300);
+}
+function check() {
+  if (!current) return;
+  let ok = 0; const itemOk = new Map();
+  for (const inp of current.inputs) {
+    const right = isCorrect(inp.value, inp._gap.answer);
+    inp.classList.toggle("ok", right); inp.classList.toggle("bad", !right);
+    const next = inp.nextSibling;
+    if (next && next.classList && next.classList.contains("sol")) next.remove();
+    if (right) ok++; else inp.after(el("span", { class: "sol" }, "→ " + inp._gap.answer.split("/")[0]));
+    if (inp._item) itemOk.set(inp._item, (itemOk.get(inp._item) ?? true) && right);
+  }
+  if (!current.checked) {      // Statistik nur beim ersten Prüfen zählen
+    for (const [it, right] of itemOk) recordStat(it, right);
+    save(); current.checked = true;
+  }
+  const total = current.inputs.length;
+  const pct = total ? Math.round(100 * ok / total) : 0;
+  $("score").textContent = `${ok} von ${total} richtig ${pct === 100 ? "🎉" : pct >= 75 ? "👍" : "💪"}`;
+  current.wrongItems = [...itemOk].filter(([, r]) => !r).map(([it]) => it);
+  $("btnRetry").classList.toggle("hidden", !current.wrongItems.length);
+}
+
+/* ============================================================
+   DRUCKEN
+   ============================================================ */
+function printSheet(items, title, story) {
+  const pa = $("printArea"); pa.innerHTML = "";
+  const blankLine = gap => { const s = el("span", { class: "blank" }); s.style.width = Math.max(6, gap.answer.split("/")[0].length * 1.3) + "ch"; return s; };
+  const lineFrag = (text, solution) => {
+    const f = document.createDocumentFragment();
+    for (const p of parseGaps(text)) {
+      if (typeof p === "string") f.append(p);
+      else if (solution) f.append(el("b", {}, p.answer.split("/")[0]));
+      else { f.append(blankLine(p)); const h = displayHint(p, !!story); if (h) f.append(` (${h})`); }
+    }
+    return f;
+  };
+  const part = solution => {
+    const d = el("div", solution ? { class: "pb" } : {});
+    d.append(el("h1", {}, solution ? "Lösungen – " + title : title));
+    if (!solution) d.append(el("div", { class: "meta" }, "Name: ______________________    Datum: ____________"));
+    if (story && !solution) { const wb = wordBoxFor(story); if (wb) d.append(el("p", { style: "border:1px dashed #000;padding:6pt;line-height:1.8" }, wb.join("   ·   "))); }
+    if (story) { const w = el("div", { class: "story" }); story.forEach(p => w.append(el("p", {}, lineFrag(p, solution)))); d.append(w); }
+    else { const ol = el("ol"); items.forEach(it => ol.append(el("li", {}, lineFrag(it.text, solution)))); d.append(ol); }
+    return d;
+  };
+  pa.append(part(false), part(true));
+  document.body.classList.add("printing");
+  window.print();
+}
+window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
+
+/* ============================================================
+   KI-GESCHICHTE
+   ============================================================ */
+function buildPrompt() {
+  const vocab = activeVocab();
+  const cur = vocab.filter(v => v.current), known = shuffle(vocab.filter(v => !v.current)).slice(0, 250);
+  const topics = TOPICS.filter(t => state.settings.topics.includes(t.id)).map(t => t.name);
+  const gaps = +$("kiGaps").value || 15;
+  const theme = $("kiTheme").value.trim() || "frei wählbar, passend für 11- bis 12-Jährige";
+  return `Du bist Englischlehrer/in an einem deutschen Gymnasium, Klasse 6 (Lehrwerk Green Line 2).
+Schreibe eine kurze, zusammenhängende englische Geschichte als Lückentext für eine Schülerin.
+
+Thema: ${theme}
+Grammatik-Schwerpunkt: ${topics.length ? topics.join("; ") : "gemischte Wiederholung"}
+Anzahl Lücken: genau ${gaps}
+
+Regeln:
+- Etwa die Hälfte der Lücken sind Wörter aus der Liste AKTUELLE VOKABELN, die andere Hälfte übt den Grammatik-Schwerpunkt.
+- Verwende ansonsten nur Wörter aus BEKANNTE VOKABELN oder sehr einfache Grundwörter der 5. Klasse. Keine schwierigen unbekannten Wörter.
+- Schreibe jede Lücke im Format {Lösung|Hinweis}.
+  Grammatik-Lücke: Hinweis = Grundform, z. B. {went|go} oder {didn't go/did not go|go, verneint}.
+  Vokabel-Lücke: Hinweis = "DE: " + deutsches Wort, z. B. {journey|DE: Reise}.
+- Die Geschichte muss so klar sein, dass man die Vokabel-Lücken auch OHNE deutschen Hinweis aus dem Zusammenhang erraten kann.
+  Sind mehrere Lösungen richtig, trenne sie mit /.
+- Gib NUR den Text aus: erste Zeile "# Titel", danach die Geschichte in kurzen Absätzen. Keine Erklärungen, keine Lösungsliste.
+
+AKTUELLE VOKABELN:
+${cur.map(v => `${v.en} = ${v.de}`).join("\n") || "(keine angegeben)"}
+
+BEKANNTE VOKABELN:
+${known.map(v => v.en).join(", ") || "(keine angegeben)"}`;
+}
+function parseStory(txt) {
+  const lines = txt.split(/\r?\n/);
+  let title = "Geschichte"; const paras = []; let buf = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^#+\s/.test(t) && title === "Geschichte" && !paras.length && !buf.length) { title = t.replace(/^#+\s*/, ""); continue; }
+    if (!t) { if (buf.length) { paras.push(buf.join(" ")); buf = []; } continue; }
+    buf.push(t.replace(/\*\*/g, ""));
+  }
+  if (buf.length) paras.push(buf.join(" "));
+  return { title, paras };
+}
+
+/* ============================================================
+   OBERFLÄCHE
+   ============================================================ */
+function showTab(name) {
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
+  if (name === "statistik") renderStats();
+  if (name === "ueben") renderVocabInfo();
+}
+$("nav").addEventListener("click", e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
+
+function renderTopics() {
+  const box = $("topicList"); box.innerHTML = "";
+  // Schnellauswahl nach Unit
+  const pick = ids => { state.settings.topics = TOPICS.map(x => x.id).filter(id => ids.includes(id)); save(); renderTopics(); };
+  const quick = el("div", { class: "row", style: "grid-column:1/-1;margin-bottom:6px" }, el("span", { class: "muted" }, "Schnellauswahl:"));
+  for (const [u, ids] of Object.entries(UNIT_TOPICS)) quick.append(el("button", { class: "btn", onclick: () => pick(ids) }, u));
+  quick.append(el("button", { class: "btn", onclick: () => pick(TOPICS.map(t => t.id)) }, "Alle"),
+               el("button", { class: "btn", onclick: () => pick([]) }, "Keine"));
+  box.append(quick);
+  for (const t of TOPICS) {
+    const units = Object.entries(UNIT_TOPICS).filter(([, ids]) => ids.includes(t.id)).map(([u]) => u);
+    const cb = el("input", { type: "checkbox" }); cb.checked = state.settings.topics.includes(t.id);
+    cb.addEventListener("change", () => {
+      const s = new Set(state.settings.topics); cb.checked ? s.add(t.id) : s.delete(t.id);
+      state.settings.topics = TOPICS.map(x => x.id).filter(id => s.has(id)); save();
+    });
+    box.append(el("label", {}, cb, el("span", {}, t.name, ...units.map(u => el("span", { class: "badge cur", style: "margin-left:6px" }, u)), el("br"), el("small", {}, t.note))));
+  }
+}
+function renderVocabInfo() {
+  const v = activeVocab(); const cur = v.filter(x => x.current);
+  const curUnits = state.units.filter(u => u.status === "current").map(u => u.name);
+  $("vocabInfo").textContent = v.length
+    ? `Vokabeln im Einsatz: ${v.length}, davon ${cur.length} aus der aktuellen Unit (${curUnits.join(", ") || "keine als aktuell markiert"}).`
+    : "Noch keine Vokabeln eingetragen – es gibt nur Grammatik-Lücken. Vokabeln im Tab „Vokabeln“ eintragen.";
+}
+function initSettings() {
+  const s = state.settings;
+  $("count").value = s.count; $("vocabShare").value = s.vocabShare; $("hintMode").value = s.hintMode; $("gramHint").value = s.gramHint || "en";
+  $("count").addEventListener("change", () => { state.settings.count = +$("count").value; save(); });
+  $("vocabShare").addEventListener("change", () => { state.settings.vocabShare = +$("vocabShare").value; save(); });
+  $("hintMode").addEventListener("change", () => { state.settings.hintMode = $("hintMode").value; save(); });
+  $("gramHint").addEventListener("change", () => { state.settings.gramHint = $("gramHint").value; save(); });
+  $("wordBox").checked = !!s.wordBox;
+  $("wordBox").addEventListener("change", () => { state.settings.wordBox = $("wordBox").checked; save(); });
+}
+let lastBuilt = null;
+$("btnGen").addEventListener("click", () => {
+  const items = buildExercise();
+  if (!items.length) return alert("Bitte mindestens ein Grammatik-Thema anhaken oder Vokabeln eintragen.");
+  lastBuilt = items; showExercise(items, "Übung vom " + new Date().toLocaleDateString("de-DE"));
+});
+$("btnPrint").addEventListener("click", () => {
+  const items = buildExercise();
+  if (!items.length) return alert("Bitte mindestens ein Grammatik-Thema anhaken oder Vokabeln eintragen.");
+  printSheet(items, "Englisch-Übung");
+});
+$("btnTest").addEventListener("click", () => {
+  const keep = state.settings;
+  state.settings = { ...keep, topics: TOPICS.map(t => t.id), count: TOPICS.length * 2, vocabShare: 0 };
+  const items = buildExercise(); state.settings = keep;
+  showExercise(items, "Schwächen-Test: alle Themen");
+});
+$("btnCheck").addEventListener("click", check);
+$("btnNew").addEventListener("click", () => $("btnGen").click());
+$("btnRetry").addEventListener("click", () => current && current.wrongItems && showExercise(shuffle(current.wrongItems.slice()), "Fehler nochmal üben"));
+
+/* Vokabel-Editor */
+let selUnit = state.units[0] && state.units[0].id;
+function renderUnits() {
+  const list = $("unitList"); list.innerHTML = "";
+  for (const u of state.units) {
+    const label = { done: "gelernt", current: "aktuell", todo: "noch nicht" }[u.status];
+    const cls = { done: "badge done", current: "badge cur", todo: "badge" }[u.status];
+    list.append(el("div", { class: "unit" + (u.id === selUnit ? " sel" : ""), onclick: () => { selUnit = u.id; renderUnits(); } },
+      el("span", { class: "name" }, u.name || "(ohne Namen)"), el("span", { class: cls }, label)));
+  }
+  const u = state.units.find(x => x.id === selUnit);
+  $("unitEditor").classList.toggle("hidden", !u);
+  if (u) {
+    $("unitName").value = u.name; $("unitStatus").value = u.status; $("unitText").value = u.text;
+    $("unitCount").textContent = parseUnit(u).length + " Vokabeln erkannt";
+  }
+}
+function curUnit() { return state.units.find(x => x.id === selUnit); }
+$("unitName").addEventListener("input", () => { const u = curUnit(); u.name = $("unitName").value; u.updatedAt = Date.now(); save(); renderUnitsListOnly(); });
+$("unitStatus").addEventListener("change", () => { const u = curUnit(); u.status = $("unitStatus").value; u.updatedAt = Date.now(); save(); renderUnits(); });
+$("unitText").addEventListener("input", () => { const u = curUnit(); u.text = $("unitText").value; u.updatedAt = Date.now(); save(); $("unitCount").textContent = parseUnit(u).length + " Vokabeln erkannt"; });
+function renderUnitsListOnly() { const t = $("unitText").value; renderUnits(); $("unitText").value = t; }
+$("btnAddUnit").addEventListener("click", () => {
+  const u = { id: newId("u-"), name: "Unit " + (state.units.length + 1), status: "todo", text: "", updatedAt: Date.now() };
+  state.units.push(u); selUnit = u.id; save(); renderUnits(); $("unitName").focus();
+});
+$("btnDelUnit").addEventListener("click", () => {
+  const u = curUnit(); if (!u || !confirm(`„${u.name}“ mit allen Vokabeln löschen?`)) return;
+  state.deleted.push(u.id);   // damit sie beim Zusammenführen nicht zurückkommt
+  state.units = state.units.filter(x => x !== u); selUnit = state.units[0] && state.units[0].id; save(); renderUnits();
+});
+$("btnExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: `englisch-sicherung-${new Date().toISOString().slice(0, 10)}.json` });
+  document.body.append(a); a.click(); a.remove();
+});
+$("fileImport").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const s = JSON.parse(await f.text());
+    if (!s.units) throw new Error();
+    const info = mergeState(s);
+    selUnit = state.units[0] && state.units[0].id;
+    renderUnits(); renderVocabInfo(); renderStoryList();
+    alert(`Sicherung zusammengeführt ✔\n\n• ${info.units} neue Units, ${info.words} neue Vokabeln\n• ${info.stats} Fortschritts-Einträge übernommen\n• ${info.stories} neue Geschichten\n\nNichts von diesem Gerät ging verloren.`);
+  } catch (err) { console.error(err); alert("Diese Datei ist keine gültige Sicherung."); }
+  e.target.value = "";
+});
+
+/* KI */
+$("btnPrompt").addEventListener("click", async () => {
+  const p = buildPrompt(); const ta = $("kiPrompt");
+  ta.value = p; ta.classList.remove("hidden");
+  try { await navigator.clipboard.writeText(p); $("promptMsg").textContent = "✔ Kopiert – jetzt bei Claude.ai oder ChatGPT einfügen."; }
+  catch (e) { ta.select(); $("promptMsg").textContent = "Bitte den Text unten markieren und kopieren."; }
+});
+function storyFromInput() {
+  const { title, paras } = parseStory($("kiAnswer").value);
+  if (!paras.some(p => /\{[^{}|]*\|[^{}]*\}/.test(p))) { alert("Im Text wurden keine Lücken im Format {Lösung|Hinweis} gefunden."); return null; }
+  return { title, paras };
+}
+$("btnKiOpen").addEventListener("click", () => { const s = storyFromInput(); if (s) showExercise([], s.title, s.paras); });
+$("btnKiSave").addEventListener("click", () => {
+  const s = storyFromInput(); if (!s) return;
+  state.stories.push({ id: newId("s-"), title: s.title, paras: s.paras, createdAt: Date.now() });
+  save(); renderStoryList(); $("kiAnswer").value = "";
+  $("storyList").scrollIntoView({ behavior: "smooth" });
+});
+function renderStoryList() {
+  const box = $("storyList"); box.innerHTML = "";
+  const all = [...BUILTIN_STORIES.map(s => ({ ...s, builtin: true })), ...state.stories];
+  if (!all.length) { box.append(el("p", { class: "muted" }, "Noch keine Geschichten gespeichert.")); return; }
+  for (const s of all) {
+    const gaps = s.paras.join(" ").match(/\{[^{}|]*\|[^{}]*\}/g) || [];
+    box.append(el("div", { class: "unit" },
+      el("span", { class: "name" }, s.title, " ", el("small", { class: "muted" }, `· ${gaps.length} Lücken${s.builtin ? " · eingebaut" : ""}`)),
+      el("button", { class: "btn", onclick: () => showExercise([], s.title, s.paras) }, "Üben"),
+      el("button", { class: "btn", onclick: () => printSheet([], s.title, s.paras) }, "Drucken"),
+      s.builtin ? null : el("button", { class: "btn danger", onclick: () => {
+        if (!confirm(`Geschichte „${s.title}“ löschen?`)) return;
+        state.stories = state.stories.filter(x => x.id !== s.id); save(); renderStoryList();
+      } }, "✕")));
+  }
+}
+$("btnKiPrint").addEventListener("click", () => { const s = storyFromInput(); if (s) printSheet([], s.title, s.paras); });
+
+/* Statistik */
+function renderStats() {
+  const entries = Object.keys(state.stats).map(k => [k, statOf(k)]);
+  const r = entries.reduce((a, [, s]) => a + s.r, 0), w = entries.reduce((a, [, s]) => a + s.w, 0);
+  $("statSummary").innerHTML = "";
+  $("statSummary").append(entries.length
+    ? el("p", {}, `${entries.length} verschiedene Sätze/Vokabeln geübt · ${r + w} Antworten · ${r + w ? Math.round(100 * r / (r + w)) : 0} % richtig`)
+    : el("p", { class: "muted" }, "Noch keine Übungen gemacht."));
+  // Auswertung pro Thema: schwächstes Thema zuerst
+  const byTopic = {};
+  for (const [, s] of entries) { const t = byTopic[s.tag || "?"] || (byTopic[s.tag || "?"] = { r: 0, w: 0 }); t.r += s.r; t.w += s.w; }
+  const rows = Object.entries(byTopic).map(([tag, t]) => ({ tag, n: t.r + t.w, pct: Math.round(100 * t.r / (t.r + t.w)) })).sort((a, b) => a.pct - b.pct);
+  if (rows.length) {
+    const tb2 = el("tbody");
+    for (const r of rows) {
+      const verdict = r.n < 4 ? "noch zu wenig geübt" : r.pct < 60 ? "🔴 üben!" : r.pct < 85 ? "🟡 geht so" : "🟢 sitzt";
+      tb2.append(el("tr", {}, el("td", {}, r.tag), el("td", {}, String(r.n)), el("td", {}, r.pct + " %"), el("td", {}, verdict)));
+    }
+    $("statSummary").append(el("h3", {}, "Nach Thema"),
+      el("table", { class: "stats" }, el("thead", {}, el("tr", {}, el("th", {}, "Thema / Unit"), el("th", {}, "Sätze"), el("th", {}, "richtig"), el("th", {}, ""))), tb2));
+  }
+  const weak = entries.filter(([, s]) => s.w > 0).sort((a, b) => (b[1].w - b[1].r * 0.5 + (b[1].lastWrong ? 1 : 0)) - (a[1].w - a[1].r * 0.5 + (a[1].lastWrong ? 1 : 0))).slice(0, 20);
+  const box = $("statTable"); box.innerHTML = "";
+  if (!weak.length) { box.append(el("p", { class: "muted" }, "Bisher keine Fehler. 👏")); return; }
+  const tb = el("tbody");
+  for (const [, s] of weak) {
+    const plain = (s.text || "").replace(GAP_RE, (m, a) => `[${a.split("/")[0]}]`);
+    tb.append(el("tr", {}, el("td", {}, plain), el("td", {}, s.tag || ""), el("td", {}, `✔ ${s.r}  ✘ ${s.w}`)));
+  }
+  box.append(el("table", { class: "stats" }, el("thead", {}, el("tr", {}, el("th", {}, "Satz / Vokabel"), el("th", {}, "Thema"), el("th", {}, "Bilanz"))), tb));
+}
+$("btnResetStats").addEventListener("click", () => { if (confirm("Den gesamten Fortschritt auf diesem Gerät löschen?\n\nHinweis: Liest du danach eine ältere Sicherung ein, kommt deren Fortschritt wieder dazu.")) { state.stats = {}; state.round = 0; save(); renderStats(); } });
+
+renderTopics(); initSettings(); renderUnits(); renderVocabInfo(); renderStoryList();
+</script>
+</body>
+</html>
