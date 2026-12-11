@@ -61,6 +61,15 @@
   .tgroup > label { font-weight: 700; display: flex; gap: 8px; align-items: center; padding: 4px 8px; background: var(--bg); border-radius: 6px; cursor: pointer; }
   .tgroup .titem { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0 3px 26px; cursor: pointer; }
   .tgroup .titem small { color: var(--muted); }
+  .sent { border-radius: 6px; transition: background .15s; }
+  .sent:focus-within { background: #f1f6ff; box-shadow: inset 3px 0 0 var(--accent); }
+  .story p.sent { padding: 2px 6px; }
+  mark.sig { background: none; color: inherit; font-weight: 600; border-bottom: 2px solid #f0b429; padding: 0 1px; cursor: help; }
+  .speak { border: 0; background: none; cursor: pointer; font-size: 1rem; margin-left: 6px; opacity: .65; }
+  .speak:hover { opacity: 1; }
+  button.btn:disabled { opacity: .55; cursor: default; }
+  .rv { margin-left: 8px; font-size: .85rem; color: var(--warn); white-space: nowrap; cursor: pointer; }
+  .reviewbox { background: #fff4dd; border: 1px solid #f0d58a; border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
   .timer { font-weight: 700; color: var(--warn); margin-right: 10px; }
   input.gap.near { border-color: var(--warn); background: #fff4dd; }
   .sol.solnear { color: var(--warn); }
@@ -173,6 +182,13 @@
           </select>
           <small class="muted">stellt Grammatik-Themen und Vokabel-Units passend ein</small></div></div>
         <div class="setrow"><b>Hinweise</b><div class="hintbar" data-hintbar></div></div>
+        <div class="setrow"><b>Lesehilfen</b>
+          <div><div class="row">
+            <label><input type="checkbox" id="aidSignal"> Signalwörter markieren</label>
+            <label><input type="checkbox" id="aidReview"> Kontrollrunde vor dem Prüfen</label>
+            <label><input type="checkbox" id="aidSpeak"> Satz vorlesen 🔊</label>
+          </div>
+          <small class="muted">gegen „Lücke ausfüllen, ohne den Satz zu lesen“. In der Probe-Schulaufgabe gilt nur die Kontrollrunde.</small></div></div>
         <div class="setrow"><b>Übungslänge</b>
           <div><select id="count"><option value="8">kurz (8 Aufgaben)</option><option value="12">normal (12 Aufgaben)</option><option value="16">lang (16 Aufgaben)</option><option value="20">sehr lang (20 Aufgaben)</option></select></div></div>
         <div class="setrow"><b>Probe-Schulaufgabe</b>
@@ -317,6 +333,7 @@
         <li><b>Für die Tochter:</b> Startseite <b>🏠 Üben</b> – „Heute üben“, „Geschichte“, „Fehler wiederholen“ oder „Probe-Schulaufgabe“. Mehr muss sie nicht einstellen.</li>
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
+        <li><b>Lesehilfen</b> (abschaltbar): Signalwörter wie <i>yesterday, already, at the moment</i> sind unterstrichen; 🔊 liest den Satz mit der eigenen Antwort vor; vor dem Prüfen kommt eine <b>Kontrollrunde</b>, in der jeder Satz noch einmal ganz gelesen und abgehakt wird.</li>
         <li><b>Gelb</b> markierte Antworten sind „fast richtig“ (ein Buchstabe anders) und zählen als Fehler, zeigen aber: Rechtschreibung üben.</li>
       </ul>
     </div>
@@ -1270,10 +1287,87 @@ function vocabForAnswer(answer) {
   }
   return null;
 }
+/* ---------- Lesehilfen: Signalwörter, Vorlesen, Kontrollrunde ---------- */
+function aid(name) {
+  const a = state.settings.aids || {};
+  if (a[name] === false) return false;
+  if (state.settings.examMode && name !== "review") return false;   // in der Probe-Schulaufgabe nur die Kontrollrunde
+  return true;
+}
+// Wörter, an denen man die Zeitform (oder if/while/than) erkennt
+const SIGNAL_RE = new RegExp("\\b(" + [
+  "yesterday", "tomorrow", "tonight", "ago", "already", "just", "yet", "ever", "never", "since", "so far", "at the moment", "right now", "now",
+  "usually", "always", "often", "sometimes", "every (?:day|week|weekend|morning|evening|night|year|summer|winter|monday|tuesday|wednesday|thursday|friday|saturday|sunday)",
+  "(?:last|next) (?:night|week|weekend|month|year|summer|winter|spring|autumn|monday|tuesday|wednesday|thursday|friday|saturday|sunday)",
+  "on (?:mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays)", "in \\d{4}", "(?:look|listen)(?=!)", "if", "while", "when", "than"
+].join("|") + ")\\b", "gi");
+function markSignals(text) {
+  const frag = document.createDocumentFragment(); let last = 0;
+  for (const m of text.matchAll(SIGNAL_RE)) {
+    if (m.index > last) frag.append(text.slice(last, m.index));
+    frag.append(el("mark", { class: "sig", title: "Signalwort – achte auf die Zeitform!" }, m[0]));
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) frag.append(text.slice(last));
+  return frag;
+}
+// Satz mit den eigenen Antworten vorlesen
+function sentenceText(unit) {
+  let s = "";
+  const walk = node => {
+    for (const c of node.childNodes) {
+      if (c.nodeType === 3) s += c.textContent;
+      else if (c.tagName === "INPUT") s += c.classList.contains("gap") ? (c.value.trim() || " … ") : "";
+      else if (c.classList && (c.classList.contains("hint") || c.classList.contains("tag") || c.classList.contains("sol") || c.classList.contains("rv") || c.classList.contains("speak"))) continue;
+      else walk(c);
+    }
+  };
+  walk(unit);
+  return s.replace(/\s+/g, " ").trim();
+}
+function speak(unit) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(sentenceText(unit));
+  u.lang = "en-GB"; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(v => /^en(-|_)GB/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+// Jeder Satz (bzw. Absatz) bekommt die Hilfen
+function decorate(unit) {
+  unit.classList.add("sent");
+  if (aid("speak") && "speechSynthesis" in window) unit.append(el("button", { class: "speak", type: "button", title: "Satz mit deiner Antwort vorlesen", onclick: () => speak(unit) }, "🔊"));
+  return unit;
+}
+// Kontrollrunde: vor dem Prüfen jeden Satz mit der eigenen Antwort lesen und abhaken
+function startReview() {
+  current.reviewing = true;
+  const units = [...$("exBody").querySelectorAll(".sent")];
+  const update = () => {
+    const open = units.filter(u => !u.querySelector(".rv input").checked).length;
+    $("btnCheck").disabled = open > 0;
+    $("btnCheck").textContent = open ? `Noch ${open} ${open === 1 ? "Satz" : "Sätze"} abhaken` : "Jetzt prüfen";
+  };
+  for (const u of units) {
+    const cb = el("input", { type: "checkbox" });
+    cb.addEventListener("change", update);
+    u.append(el("label", { class: "rv", title: "Satz noch einmal ganz gelesen" }, cb, " ✓ gelesen"));
+    u.querySelectorAll("input.gap").forEach(g => g.addEventListener("input", () => { if (current.reviewing) { cb.checked = false; update(); } }));
+  }
+  const empty = current.inputs.filter(i => !i.value.trim()).length;
+  $("feedback").innerHTML = "";
+  $("feedback").append(el("div", { class: "reviewbox" },
+    el("b", {}, "🔍 Kontrollrunde: "), "Lies jetzt jeden Satz noch einmal ganz – mit deiner Antwort. Passt die Zeitform zu den Signalwörtern? Passt das Wort in den Satz? Dann hake den Satz ab.",
+    empty ? el("div", { style: "margin-top:6px" }, `⚠ ${empty} ${empty === 1 ? "Lücke ist" : "Lücken sind"} noch leer.`) : null));
+  update();
+  const first = units[0]; if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 function renderLine(text, inputs, item, inStory) {
   const frag = document.createDocumentFragment();
   for (const p of parseGaps(text)) {
-    if (typeof p === "string") { frag.append(p); continue; }
+    if (typeof p === "string") { frag.append(aid("signal") ? markSignals(p) : p); continue; }
     const inp = gapInput(p, inputs); inp._item = item;
     if (!item && /^DE:/i.test(p.hint)) {
       const v = vocabForAnswer(p.answer);
@@ -1309,25 +1403,25 @@ function showExercise(items, title, story, sections) {
       body.append(el("h3", {}, sec.title));
       if (sec.story) {
         const wrap = el("div", { class: "story" });
-        for (const para of sec.story) wrap.append(el("p", {}, renderLine(para, current.inputs, null, true)));
+        for (const para of sec.story) wrap.append(decorate(el("p", {}, renderLine(para, current.inputs, null, true))));
         body.append(wrap);
       } else {
         const ol = el("ol", { class: "ex" });
-        for (const it of sec.items) ol.append(el("li", {}, renderLine(it.text, current.inputs, it)));
+        for (const it of sec.items) ol.append(decorate(el("li", {}, renderLine(it.text, current.inputs, it))));
         body.append(ol);
       }
     }
   } else if (story) {
     current.boxEl = el("div", { class: "wordbox" }); fillWordBox(current.boxEl, story); body.append(current.boxEl);
     const wrap = el("div", { class: "story" });
-    for (const para of story) wrap.append(el("p", {}, renderLine(para, current.inputs, null, true)));
+    for (const para of story) wrap.append(decorate(el("p", {}, renderLine(para, current.inputs, null, true))));
     body.append(wrap);
   } else {
     const ol = el("ol", { class: "ex" });
-    for (const it of items) ol.append(el("li", {}, renderLine(it.text, current.inputs, it), el("span", { class: "tag" }, it.tag)));
+    for (const it of items) ol.append(decorate(el("li", {}, renderLine(it.text, current.inputs, it), el("span", { class: "tag" }, it.tag))));
     body.append(ol);
   }
-  $("score").textContent = ""; $("btnRetry").classList.add("hidden"); $("btnCheck").disabled = false;
+  $("score").textContent = ""; $("btnRetry").classList.add("hidden"); $("btnCheck").disabled = false; $("btnCheck").textContent = "Prüfen";
   $("exercise").classList.remove("hidden");
   showTab("ueben");
   $("exercise").scrollIntoView({ behavior: "smooth" });
@@ -1347,8 +1441,12 @@ function isNear(input, answer) {
   const n = norm(input); if (!n) return false;
   return answer.split("/").map(norm).some(a => a.length >= 4 && editDistance(a, n) === 1);
 }
-function check() {
+function check(force) {
   if (!current) return;
+  // Kontrollrunde: beim ersten Klick auf „Prüfen“ erst alle Sätze noch einmal lesen und abhaken lassen
+  if (!force && !current.checked && !current.reviewing && aid("review") && current.inputs.length) return startReview();
+  current.reviewing = false; $("btnCheck").textContent = "Prüfen"; $("btnCheck").disabled = false;
+  document.querySelectorAll("#exBody .rv").forEach(r => r.remove());
   let ok = 0, near = 0; const itemOk = new Map(); const wrongByTag = {};
   for (const inp of current.inputs) {
     const right = isCorrect(inp.value, inp._gap.answer);
@@ -1547,6 +1645,11 @@ function initSettings() {
   if (![...$("count").options].some(o => +o.value === +s.count)) $("count").append(el("option", { value: s.count }, `${s.count} Aufgaben`));
   $("count").value = String(s.count || 12);
   $("count").addEventListener("change", () => { state.settings.count = +$("count").value; save(); renderStart(); });
+  const aids = s.aids || {};
+  for (const [id, key] of [["aidSignal", "signal"], ["aidReview", "review"], ["aidSpeak", "speak"]]) {
+    $(id).checked = aids[key] !== false;
+    $(id).addEventListener("change", () => { state.settings.aids = { ...(state.settings.aids || {}), [key]: $(id).checked }; save(); });
+  }
   $("examTime").value = String(s.examTime ?? 45);
   $("examSize").value = String(s.examSize || 40);
   $("examSize").addEventListener("change", () => { state.settings.examSize = +$("examSize").value; save(); renderStart(); });
@@ -1633,7 +1736,7 @@ let timerId = null;
 function startExam() {
   // Aufbau wie eine Schulaufgabe: A Vokabeln, B Grammatik, C zusammenhängender Text – alles aus der aktuellen Unit
   const keep = state.settings; const n = keep.curUnit || 2; const size = keep.examSize || 40;
-  const base = { ...keep, topics: UNIT_TOPICS[n] || keep.topics, vocabMix: "only", hintMode: "none", gramHint: "en", wordBox: false };
+  const base = { ...keep, examMode: true, topics: UNIT_TOPICS[n] || keep.topics, vocabMix: "only", hintMode: "none", gramHint: "en", wordBox: false };
   const stories = allStories().filter(s => s.unit === `Unit ${n}`);
   const story = stories.length ? stories[Math.floor(Math.random() * stories.length)] : null;
   const storyGaps = story ? (story.paras.join(" ").match(/\{[^{}|]*\|[^{}]*\}/g) || []).length : 0;
@@ -1662,7 +1765,7 @@ function tick() {
   if (current.exam.minutes) {
     const left = current.exam.minutes * 60 - used;
     $("timer").textContent = "⏱ " + fmt(Math.max(0, left));
-    if (left <= 0) { alert("Die Zeit ist um!"); check(); }
+    if (left <= 0) { alert("Die Zeit ist um!"); check(true); }
   } else $("timer").textContent = "⏱ " + fmt(used);
 }
 function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
@@ -1686,7 +1789,7 @@ $("btnTest").addEventListener("click", () => {
   const items = buildExercise(); state.settings = keep;
   showExercise(items, "Schwächen-Test: alle Themen");
 });
-$("btnCheck").addEventListener("click", check);
+$("btnCheck").addEventListener("click", () => check(false));
 $("btnNew").addEventListener("click", () => {
   if (current && current.exam && !current.checked && !confirm("Die Probe-Schulaufgabe ist noch nicht abgegeben. Wirklich abbrechen? Sie wird dann als abgebrochen gezählt.")) return;
   startToday();
