@@ -593,6 +593,10 @@ const TOPICS = [
  { id: "irr", name: "Unregelmäßige Verben", note: "Tabelle: 2. und 3. Form", s: [] },
 ];
 
+/* Reihenfolge wie im Buch: zuerst Klasse 5 (Green Line 1), dann Klasse 6 (Green Line 2) Unit 1–6 */
+const TOPIC_ORDER = ["basics", "pres", "some", "sp", "spq", "irr", "modal", "goingto", "tags", "prep", "comp", "rel", "pprog", "pperf", "ppsp", "will", "if1"];
+TOPICS.sort((a, b) => (TOPIC_ORDER.indexOf(a.id) + 1 || 99) - (TOPIC_ORDER.indexOf(b.id) + 1 || 99));
+
 /* Unregelmäßige Verben: Grundform, simple past, past participle, deutsch */
 const IRREGULAR = `be|was/were|been|sein
 become|became|become|werden
