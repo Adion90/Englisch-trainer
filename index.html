@@ -266,7 +266,36 @@
    Mehrere richtige Lösungen mit / trennen.
    ============================================================ */
 const TOPICS = [
- { id: "pres", name: "Simple present / present progressive", note: "Wiederholung Kl. 5", s: [
+ { id: "basics", name: "Grundlagen", note: "Plural, a/an, have got, 's, Pronomen · Kl. 5 Unit 1–4", s: [
+  "There {is|be, Einzahl} a cat in the garden.",
+  "There {are|be, Mehrzahl} two beds in my room.",
+  "I've got two {brothers|brother, Mehrzahl}.",
+  "Look at those {mice|mouse, Mehrzahl}!",
+  "Three {children|child, Mehrzahl} are playing in the park.",
+  "Two {women|woman, Mehrzahl} are talking.",
+  "I'd like {an|a / an} apple, please.",
+  "She's {a|a / an} nice girl.",
+  "That's {an|a / an} interesting book.",
+  "My sister {has got|have got} a new bike.",
+  "{Have you got|have got, Frage} a pet?",
+  "Tom {hasn't got/has not got|have got, verneint} a computer.",
+  "This is {Emma's|Emma, Besitz} bag.",
+  "The {children's|children, Besitz} room is upstairs.",
+  "My {parents'|parents, Besitz} car is red.",
+  "I like Tom. I play football with {him|he}.",
+  "Where are my keys? I can't find {them|they}.",
+  "This is Lucy. Do you know {her|she}?",
+  "Can you help {me|I}, please?",
+  "{These|this, Mehrzahl} shoes are new.",
+  "Look at {those|that, Mehrzahl} birds over there!",
+  "{Whose|wessen} bag is this?",
+  "{Who|wer} is your best friend?",
+  "I {am not/'m not|be, verneint} hungry.",
+  "We {aren't/are not|be, verneint} at home.",
+  "{Does|do} your sister {like|like} horses?",
+  "My dad {doesn't work/does not work|work, verneint} on Saturdays.",
+  "Where {do|do} you {live|live}?" ]},
+ { id: "pres", name: "Simple present / present progressive", note: "Kl. 5: Unit 3 und 5", s: [
   "Look! The baby {is sleeping|sleep}.",
   "Tom usually {goes|go@fahren} to school by bus.",
   "I {am reading|read} a great book at the moment.",
@@ -283,7 +312,7 @@ const TOPICS = [
   "Why {are|be} you {laughing|laugh}?",
   "Lucy {doesn't go|go, verneint} to school on Saturdays.",
   "{Do|do} you often {visit|visit} your cousins?" ]},
- { id: "sp", name: "Simple past", note: "Aussagesätze", s: [
+ { id: "sp", name: "Simple past", note: "Aussagesätze · Kl. 5 Unit 6, Wiederholung Kl. 6", s: [
   "Yesterday we {played|play} football in the park.",
   "Last weekend my family {went|go@fahren} to the seaside.",
   "I {bought|buy} a new pencil case on Saturday.",
@@ -308,7 +337,7 @@ const TOPICS = [
   "Lucy {tried|try} to open the door, but it was locked.",
   "The boys {ran|run} to the bus stop.",
   "I {forgot|forget} my sports bag at home." ]},
- { id: "spq", name: "Simple past: Verneinung & Fragen", note: "did / didn't", s: [
+ { id: "spq", name: "Simple past: Verneinung & Fragen", note: "did / didn't · Kl. 5 Unit 6", s: [
   "I {didn't go/did not go|go, verneint} to school yesterday because I was ill.",
   "{Did|do} you {watch|watch} the match on TV last night?",
   "We {didn't have/did not have|have, verneint} time for lunch.",
@@ -471,7 +500,7 @@ const TOPICS = [
   "I {lost|lose} my bike last week, but now I {have found|find} it again.",
   "{Did|do} you {go|go} to the cinema last weekend?",
   "She {has lived|live} here since 2019. Before that she {lived|live} in London." ]},
- { id: "some", name: "some / any & Zusammensetzungen", note: "somebody, anything …", s: [
+ { id: "some", name: "some / any & Zusammensetzungen", note: "somebody, anything … · Kl. 5 Unit 5", s: [
   "There are {some|some / any} apples in the fridge.",
   "Have you got {any|some / any} brothers or sisters?",
   "I haven't got {any|some / any} money.",
@@ -498,7 +527,7 @@ const TOPICS = [
   "If the weather {is|be} nice, we {will go|go} to the beach.",
   "If you {don't take/do not take|take, verneint@mitnehmen, verneint} your coat, you {will get|get@werden} cold.",
   "If Emma {calls|call}, I {will tell|tell} her the news." ]},
- { id: "modal", name: "Modalverben", note: "can, must, mustn't, needn't, have to", s: [
+ { id: "modal", name: "Modalverben", note: "can, must, mustn't, needn't, have to · Kl. 5 Unit 6", s: [
   "You {mustn't/must not|nicht dürfen} run in the corridor.",
   "I {can|können} swim very well.",
   "We {must/have to|müssen} be at school at eight o'clock.",
@@ -836,8 +865,10 @@ function renderVault() {
 
 /* Welche Grammatik-Themen gehören zu welcher Unit (für die Schnellauswahl) */
 const UNIT_TOPICS = {
+  "Klasse 5": ["basics", "pres", "sp", "spq", "some", "modal"],
   "Unit 1": ["goingto", "tags", "prep", "sp", "spq"],
   "Unit 2": ["comp", "rel", "goingto"],
+  "Unit 4": ["pperf", "ppsp"],
 };
 
 /* ============================================================
