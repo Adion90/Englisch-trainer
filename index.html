@@ -176,8 +176,9 @@
         <div class="setrow"><b>Übungslänge</b>
           <div><select id="count"><option value="8">kurz (8 Aufgaben)</option><option value="12">normal (12 Aufgaben)</option><option value="16">lang (16 Aufgaben)</option><option value="20">sehr lang (20 Aufgaben)</option></select></div></div>
         <div class="setrow"><b>Probe-Schulaufgabe</b>
-          <div><select id="examTime"><option value="0">ohne Zeitlimit</option><option value="15">15 Minuten</option><option value="20">20 Minuten</option><option value="30">30 Minuten</option><option value="45">45 Minuten</option></select>
-          <small class="muted">20 Aufgaben aus der aktuellen Unit, ohne Vokabel-Hinweise, mit Note</small></div></div>
+          <div><select id="examSize"><option value="30">30 Aufgaben</option><option value="40">40 Aufgaben</option><option value="50">50 Aufgaben</option></select>
+          <select id="examTime"><option value="0">ohne Zeitlimit</option><option value="30">30 Minuten</option><option value="45">45 Minuten</option><option value="60">60 Minuten</option></select>
+          <small class="muted">wie eine Schulaufgabe: A Vokabeln (mit deutschem Wort), B Grammatik, C zusammenhängender Text ohne Hinweise – alles aus der aktuellen Unit, mit Note</small></div></div>
       </div>
       <p class="muted" id="vocabInfo"></p>
       <details id="fine">
@@ -315,7 +316,7 @@
       <ul>
         <li><b>Für die Tochter:</b> Startseite <b>🏠 Üben</b> – „Heute üben“, „Geschichte“, „Fehler wiederholen“ oder „Probe-Schulaufgabe“. Mehr muss sie nicht einstellen.</li>
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
-        <li><b>Probe-Schulaufgabe:</b> 20 Aufgaben aus der aktuellen Unit, ohne Vokabel-Hinweise, Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
+        <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Gelb</b> markierte Antworten sind „fast richtig“ (ein Buchstabe anders) und zählen als Fehler, zeigen aber: Rechtschreibung üben.</li>
       </ul>
     </div>
@@ -1296,12 +1297,27 @@ function wordBoxFor(story) {
     .filter(w => !have.has(w.toLowerCase()))).slice(0, 3);
   return shuffle([...new Set([...answers, ...extras])]).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 }
-function showExercise(items, title, story) {
+function showExercise(items, title, story, sections) {
   leaveRunningExam();
   current = { items, story, inputs: [] };
   $("exTitle").textContent = title;
   const body = $("exBody"); body.innerHTML = ""; $("feedback").innerHTML = "";
-  if (story) {
+  if (sections) {
+    // Probe-Schulaufgabe: Teile A, B, C mit eigener Überschrift
+    for (const sec of sections) {
+      if (sec.hintMode) state.settings.hintMode = sec.hintMode;   // Hinweis-Stufe je Teil (Teil A: deutsches Wort, Teil C: keiner)
+      body.append(el("h3", {}, sec.title));
+      if (sec.story) {
+        const wrap = el("div", { class: "story" });
+        for (const para of sec.story) wrap.append(el("p", {}, renderLine(para, current.inputs, null, true)));
+        body.append(wrap);
+      } else {
+        const ol = el("ol", { class: "ex" });
+        for (const it of sec.items) ol.append(el("li", {}, renderLine(it.text, current.inputs, it)));
+        body.append(ol);
+      }
+    }
+  } else if (story) {
     current.boxEl = el("div", { class: "wordbox" }); fillWordBox(current.boxEl, story); body.append(current.boxEl);
     const wrap = el("div", { class: "story" });
     for (const para of story) wrap.append(el("p", {}, renderLine(para, current.inputs, null, true)));
@@ -1531,7 +1547,9 @@ function initSettings() {
   if (![...$("count").options].some(o => +o.value === +s.count)) $("count").append(el("option", { value: s.count }, `${s.count} Aufgaben`));
   $("count").value = String(s.count || 12);
   $("count").addEventListener("change", () => { state.settings.count = +$("count").value; save(); renderStart(); });
-  $("examTime").value = String(s.examTime || 0);
+  $("examTime").value = String(s.examTime ?? 45);
+  $("examSize").value = String(s.examSize || 40);
+  $("examSize").addEventListener("change", () => { state.settings.examSize = +$("examSize").value; save(); renderStart(); });
   $("examTime").addEventListener("change", () => { state.settings.examTime = +$("examTime").value; save(); renderStart(); });
   $("vocabShare").value = s.vocabShare;
   $("vocabShare").addEventListener("change", () => { state.settings.vocabShare = +$("vocabShare").value; save(); });
@@ -1587,7 +1605,8 @@ function renderStart() {
   const m = mistakeItems(999).length;
   $("mistakeInfo").textContent = m ? `${m} Sätze/Wörter, die noch nicht sitzen` : "gerade keine offenen Fehler 👏";
   $("goMistakes").disabled = !m;
-  $("examInfo").textContent = `20 Aufgaben${s.examTime ? ` · ${s.examTime} Minuten` : ""} · mit Note`;
+  const et = s.examTime ?? 45;
+  $("examInfo").textContent = `${s.examSize || 40} Aufgaben${et ? ` · ${et} Minuten` : ""} · mit Note`;
 }
 function startToday() {
   const items = buildExercise();
@@ -1612,12 +1631,27 @@ const GRADE_KEY = [[90, 1], [77, 2], [63, 3], [50, 4], [30, 5], [0, 6]];
 function gradeFor(pct) { return GRADE_KEY.find(([min]) => pct >= min)[1]; }
 let timerId = null;
 function startExam() {
-  const keep = state.settings; const n = keep.curUnit || 2;
-  state.settings = { ...keep, topics: UNIT_TOPICS[n] || keep.topics, count: 20, vocabShare: 40, vocabMix: "only", hintMode: "none", gramHint: "en", wordBox: false };
-  const items = buildExercise();
-  showExercise(items, `📝 Probe-Schulaufgabe · Unit ${n}`);   // rendert mit den Prüfungs-Hinweisen
+  // Aufbau wie eine Schulaufgabe: A Vokabeln, B Grammatik, C zusammenhängender Text – alles aus der aktuellen Unit
+  const keep = state.settings; const n = keep.curUnit || 2; const size = keep.examSize || 40;
+  const base = { ...keep, topics: UNIT_TOPICS[n] || keep.topics, vocabMix: "only", hintMode: "none", gramHint: "en", wordBox: false };
+  const stories = allStories().filter(s => s.unit === `Unit ${n}`);
+  const story = stories.length ? stories[Math.floor(Math.random() * stories.length)] : null;
+  const storyGaps = story ? (story.paras.join(" ").match(/\{[^{}|]*\|[^{}]*\}/g) || []).length : 0;
+  const rest = Math.max(10, size - storyGaps);
+  state.settings = base;
+  const hasVocab = activeVocab().some(v => v.current);
+  state.settings = { ...base, count: Math.round(rest * 0.45), vocabShare: 100 };
+  const vocabItems = hasVocab ? buildExercise() : [];
+  state.settings = { ...base, count: rest - vocabItems.length, vocabShare: 0 };
+  const gramItems = buildExercise();
+  const sections = [];
+  const letter = () => "ABC"[sections.length];
+  if (vocabItems.length) sections.push({ title: `${letter()} · Vokabeln`, items: vocabItems, hintMode: "de" });
+  if (gramItems.length) sections.push({ title: `${letter()} · Grammatik`, items: gramItems });
+  if (story) sections.push({ title: `${letter()} · Text: ${story.title.replace(/^Unit \d+:\s*/, "")}`, story: story.paras, hintMode: "none" });
+  showExercise([...vocabItems, ...gramItems], `📝 Probe-Schulaufgabe · Unit ${n}`, null, sections);   // rendert mit den Prüfungs-Hinweisen
   state.settings = keep;
-  current.exam = { start: Date.now(), minutes: +(keep.examTime || 0), unit: n };
+  current.exam = { start: Date.now(), minutes: +(keep.examTime ?? 45), unit: n };
   $("timer").classList.remove("hidden"); tick();
   timerId = setInterval(tick, 1000);
 }
