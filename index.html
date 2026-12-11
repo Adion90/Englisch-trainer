@@ -58,6 +58,7 @@
   .badge.cur { background: #fff4dd; color: var(--warn); font-weight: 600; }
   .badge.done { background: var(--ok-soft); color: var(--ok); }
   .grid2 { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
+  .gradehead { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 8px 2px 0; }
   .vlist { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
   .vsec { display: block; font-weight: 600; margin: 10px 0 4px; padding: 4px 6px; background: var(--bg); border-radius: 6px; cursor: pointer; }
   .vitem { display: block; padding: 2px 0 2px 24px; cursor: pointer; }
@@ -150,6 +151,9 @@
         <div id="unitEditor">
           <div class="row">
             <input type="text" id="unitName" style="flex:1" placeholder="Name, z. B. Unit 3">
+            <select id="unitGrade" title="Schuljahr">
+              <option value="5">Klasse 5</option><option value="6">Klasse 6</option>
+            </select>
             <select id="unitStatus">
               <option value="done">gelernt</option><option value="current">aktuell</option><option value="todo">noch nicht</option>
             </select>
@@ -926,7 +930,7 @@ function migrate(s, own) {
   for (const [k, v] of Object.entries(s.stats)) {
     if (!v.d) s.stats[k] = { text: v.text, tag: v.tag, d: { [dev]: { r: v.r || 0, w: v.w || 0, lw: !!v.lastWrong, t: v.t || 0 } } };
   }
-  for (const u of s.units) { if (!u.id) u.id = newId("u-"); if (u.updatedAt == null) u.updatedAt = 0; }
+  for (const u of s.units) { if (!u.id) u.id = newId("u-"); if (u.updatedAt == null) u.updatedAt = 0; if (!u.grade) u.grade = 6; }
   delete s.round;
   return s;
 }
@@ -1031,6 +1035,7 @@ function parseGaps(text) {
 /* ============================================================
    VOKABELN
    ============================================================ */
+function unitLabel(u) { return (u.grade || 6) === 5 ? "5. Klasse" : u.name; }
 function parseUnit(u) {
   const out = []; let section = "";
   for (const raw of (u.text || "").split("\n")) {
@@ -1043,7 +1048,8 @@ function parseUnit(u) {
     else if (main.includes("=")) [en, de] = main.split("=");
     else continue;
     en = (en || "").trim(); de = (de || "").trim(); ex = (ex || "").trim();
-    if (en && de) out.push({ en, de, ex, unit: u.name, current: u.status === "current", section, key: u.id + "|" + en.toLowerCase() });
+    // In Übungen und im Fortschritt: bei Klasse 5 nur „5. Klasse“, damit „Unit 2“ eindeutig die 6. Klasse meint
+    if (en && de) out.push({ en, de, ex, unit: unitLabel(u), current: u.status === "current", section, key: u.id + "|" + en.toLowerCase() });
   }
   return out;
 }
@@ -1463,14 +1469,20 @@ $("btnRetry").addEventListener("click", () => current && current.wrongItems && s
 let selUnit = state.units[0] && state.units[0].id;
 function renderUnits() {
   const list = $("unitList"); list.innerHTML = "";
-  for (const u of state.units) {
-    const label = { done: "gelernt", current: "aktuell", todo: "noch nicht" }[u.status];
-    const cls = { done: "badge done", current: "badge cur", todo: "badge" }[u.status];
-    list.append(el("div", { class: "unit" + (u.id === selUnit ? " sel" : ""), onclick: () => { selUnit = u.id; renderUnits(); } },
-      el("span", { class: "name" }, u.name || "(ohne Namen)"), el("span", { class: cls }, label)));
+  for (const grade of [5, 6]) {
+    const units = state.units.filter(u => (u.grade || 6) === grade);
+    if (!units.length) continue;
+    list.append(el("div", { class: "gradehead" }, `Klasse ${grade}`));
+    for (const u of units) {
+      const label = { done: "gelernt", current: "aktuell", todo: "noch nicht" }[u.status];
+      const cls = { done: "badge done", current: "badge cur", todo: "badge" }[u.status];
+      list.append(el("div", { class: "unit" + (u.id === selUnit ? " sel" : ""), onclick: () => { selUnit = u.id; renderUnits(); } },
+        el("span", { class: "name" }, u.name || "(ohne Namen)"), el("span", { class: cls }, label)));
+    }
   }
   const u = state.units.find(x => x.id === selUnit);
   $("unitEditor").classList.toggle("hidden", !u);
+  if (u) $("unitGrade").value = String(u.grade || 6);
   if (u) {
     $("unitName").value = u.name; $("unitStatus").value = u.status; $("unitText").value = u.text;
     $("unitText").classList.toggle("hidden", unitMode !== "edit");
@@ -1516,11 +1528,12 @@ $("modeSelect").addEventListener("click", () => { unitMode = "select"; renderUni
 $("modeEdit").addEventListener("click", () => { unitMode = "edit"; renderUnits(); });
 function curUnit() { return state.units.find(x => x.id === selUnit); }
 $("unitName").addEventListener("input", () => { const u = curUnit(); u.name = $("unitName").value; u.updatedAt = Date.now(); save(); renderUnitsListOnly(); });
+$("unitGrade").addEventListener("change", () => { const u = curUnit(); u.grade = +$("unitGrade").value; u.updatedAt = Date.now(); save(); renderUnits(); renderVocabInfo(); });
 $("unitStatus").addEventListener("change", () => { const u = curUnit(); u.status = $("unitStatus").value; u.updatedAt = Date.now(); save(); renderUnits(); });
 $("unitText").addEventListener("input", () => { const u = curUnit(); u.text = $("unitText").value; u.updatedAt = Date.now(); save(); $("unitCount").textContent = parseUnit(u).length + " Vokabeln erkannt"; });
 function renderUnitsListOnly() { const t = $("unitText").value; renderUnits(); $("unitText").value = t; }
 $("btnAddUnit").addEventListener("click", () => {
-  const u = { id: newId("u-"), name: "Unit " + (state.units.length + 1), status: "todo", text: "", updatedAt: Date.now() };
+  const u = { id: newId("u-"), name: "Neue Unit", grade: 6, status: "todo", text: "", updatedAt: Date.now() };
   state.units.push(u); selUnit = u.id; save(); renderUnits(); $("unitName").focus();
 });
 $("btnDelUnit").addEventListener("click", () => {
