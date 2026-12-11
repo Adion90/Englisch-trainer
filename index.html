@@ -67,6 +67,7 @@
   mark.sig { background: none; color: inherit; font-weight: 600; border-bottom: 2px solid #f0b429; padding: 0 1px; cursor: help; }
   button.btn:disabled { opacity: .55; cursor: default; }
   .rv { margin-left: 8px; font-size: .85rem; color: var(--warn); white-space: nowrap; cursor: pointer; }
+  #exBody.reviewing .hint { display: none; }
   .reviewbox { background: #fff4dd; border: 1px solid #f0d58a; border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
   .timer { font-weight: 700; color: var(--warn); margin-right: 10px; }
   input.gap.near { border-color: var(--warn); background: #fff4dd; }
@@ -1316,6 +1317,7 @@ function decorate(unit) {
 // Kontrollrunde: vor dem Prüfen jeden Satz mit der eigenen Antwort lesen und abhaken
 function startReview() {
   current.reviewing = true;
+  $("exBody").classList.add("reviewing");   // Hinweise in Klammern während der Kontrollrunde ausblenden
   const units = [...$("exBody").querySelectorAll(".sent")];
   const update = () => {
     const open = units.filter(u => !u.querySelector(".rv input").checked).length;
@@ -1331,7 +1333,7 @@ function startReview() {
   const empty = current.inputs.filter(i => !i.value.trim()).length;
   $("feedback").innerHTML = "";
   $("feedback").append(el("div", { class: "reviewbox" },
-    el("b", {}, "🔍 Kontrollrunde: "), "Lies jetzt jeden Satz noch einmal ganz – mit deiner Antwort. Passt die Zeitform zu den Signalwörtern? Passt das Wort in den Satz? Dann hake den Satz ab.",
+    el("b", {}, "🔍 Kontrollrunde: "), "Lies jetzt jeden Satz noch einmal ganz – mit deiner Antwort, diesmal ohne Hinweise in Klammern. Passt die Zeitform zu den Signalwörtern? Passt das Wort in den Satz? Dann hake den Satz ab.",
     empty ? el("div", { style: "margin-top:6px" }, `⚠ ${empty} ${empty === 1 ? "Lücke ist" : "Lücken sind"} noch leer.`) : null));
   update();
   const first = units[0]; if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1368,7 +1370,7 @@ function showExercise(items, title, story, sections) {
   leaveRunningExam();
   current = { items, story, inputs: [] };
   $("exTitle").textContent = title;
-  const body = $("exBody"); body.innerHTML = ""; $("feedback").innerHTML = "";
+  const body = $("exBody"); body.innerHTML = ""; body.classList.remove("reviewing"); $("feedback").innerHTML = "";
   if (sections) {
     // Probe-Schulaufgabe: Teile A, B, C mit eigener Überschrift
     for (const sec of sections) {
@@ -1419,6 +1421,7 @@ function check(force) {
   // Kontrollrunde: beim ersten Klick auf „Prüfen“ erst alle Sätze noch einmal lesen und abhaken lassen
   if (!force && !current.checked && !current.reviewing && aid("review") && current.inputs.length) return startReview();
   current.reviewing = false; $("btnCheck").textContent = "Prüfen"; $("btnCheck").disabled = false;
+  $("exBody").classList.remove("reviewing");
   document.querySelectorAll("#exBody .rv").forEach(r => r.remove());
   let ok = 0, near = 0; const itemOk = new Map(); const wrongByTag = {};
   for (const inp of current.inputs) {
