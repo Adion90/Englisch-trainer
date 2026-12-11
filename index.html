@@ -56,6 +56,11 @@
   .badge.cur { background: #fff4dd; color: var(--warn); font-weight: 600; }
   .badge.done { background: var(--ok-soft); color: var(--ok); }
   .grid2 { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
+  .vlist { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
+  .vsec { display: block; font-weight: 600; margin: 10px 0 4px; padding: 4px 6px; background: var(--bg); border-radius: 6px; cursor: pointer; }
+  .vitem { display: block; padding: 2px 0 2px 24px; cursor: pointer; }
+  .vitem.off { color: var(--muted); }
+  .vitem.off b { font-weight: normal; text-decoration: line-through; }
   @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
   table.stats { border-collapse: collapse; width: 100%; font-size: .92rem; }
   table.stats td, table.stats th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
@@ -144,7 +149,8 @@
     <div class="card">
       <h2>Vokabeln nach Units</h2>
       <p class="muted">Für jede Unit festlegen: <b>gelernt</b> (wird ab und zu abgefragt), <b>aktuell</b> (wird viel häufiger abgefragt) oder <b>noch nicht</b> (wird nie verwendet).
-      Eine Zeile pro Vokabel: <code>english = deutsch | Beispielsatz</code>. Der Beispielsatz ist freiwillig, macht die Übung aber viel besser.</p>
+      Unter <b>☑ Auswahl</b> lassen sich einzelne Vokabeln oder ganze Abschnitte (z. B. „Station 1“) an- und abwählen, damit nur abgefragt wird, was schon gelernt wurde.
+      Unter <b>✎ Liste bearbeiten</b>: eine Zeile pro Vokabel, <code>english = deutsch | Beispielsatz</code>; Zeilen mit <code>#</code> beginnen einen neuen Abschnitt.</p>
       <div class="grid2">
         <div>
           <div class="unitlist" id="unitList"></div>
@@ -159,6 +165,11 @@
               <option value="done">gelernt</option><option value="current">aktuell</option><option value="todo">noch nicht</option>
             </select>
           </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="modeSelect">☑ Auswahl</button>
+            <button class="btn" id="modeEdit">✎ Liste bearbeiten</button>
+          </div>
+          <div id="unitSelect" style="margin-top:10px"></div>
           <textarea id="unitText" style="margin-top:10px" spellcheck="false" placeholder="journey = Reise | The journey to London took three hours.&#10;to arrive = ankommen | Our train arrived at ten o'clock."></textarea>
           <div class="row" style="justify-content:space-between">
             <span class="muted" id="unitCount"></span>
@@ -166,6 +177,10 @@
           </div>
         </div>
       </div>
+    </div>
+    <div class="card hidden" id="vaultCard">
+      <h2>🔒 Buch-Vokabeln freischalten</h2>
+      <div id="vaultBody"></div>
     </div>
     <div class="card">
       <h2>Sichern &amp; übertragen</h2>
@@ -229,6 +244,7 @@
       <ol>
         <li>Im Tab <b>Vokabeln</b> sind Vorlagen für <b>Unit 1, Focus 1 und Unit 2</b> schon eingetragen (Wörter aus dem Schulaufgabentrainer). Mit dem Vokabelteil des Schülerbuchs ergänzen; für jede neue Unit eine eigene Liste anlegen.</li>
         <li>Die Unit, die gerade in der Schule dran ist, auf <b>aktuell</b> stellen; die vorherigen auf <b>gelernt</b>; spätere auf <b>noch nicht</b>.</li>
+        <li><b>Neue Unit schrittweise:</b> Unit auf <b>aktuell</b> stellen, unter <b>☑ Auswahl</b> auf „Alle aus“ klicken und dann nur die Abschnitte oder Wörter anhaken, die schon im Unterricht dran waren. Nach und nach weitere dazunehmen.</li>
         <li><b>Abtipp-Abkürzung:</b> Die Vokabelseite fotografieren, das Foto Claude oder ChatGPT geben und schreiben: <i>„Schreib diese Vokabeln im Format <code>english = deutsch | Beispielsatz</code>, eine pro Zeile.“</i> Das Ergebnis hier einfügen.</li>
         <li>Unter <b>Sichern &amp; übertragen</b> eine Sicherungsdatei herunterladen und damit auf das Gerät der Tochter übertragen.</li>
       </ol>
@@ -812,6 +828,71 @@ const BUILTIN_STORIES = [
   "“Oh Liam! You said sorry, {didn't you|Frageanhängsel}?” – “No, {I didn't/I did not|Kurzantwort}. But I {am going to say|say} sorry today, I {promise|DE: versprechen}!”" ] },
 ];
 
+/* ============================================================
+   VERSCHLÜSSELTE BUCH-VOKABELN
+   Die Vokabeln aus dem Schülerbuch liegen nur verschlüsselt in dieser Seite (AES-GCM 256,
+   Schlüssel per PBKDF2 aus dem Passwort). Erzeugt wird der Block mit verschluesseln.html.
+   Ohne Passwort ist er nicht lesbar.
+   ============================================================ */
+const VAULT = /*VAULT*/null/*/VAULT*/;
+const VAULT_SALT = "englisch-trainer-gl2";   // fest, damit neue Versionen mit demselben Passwort automatisch aufgehen
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = buf => { let s = ""; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
+async function vaultKeyFrom(pw) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: new TextEncoder().encode(VAULT_SALT), iterations: VAULT.iter, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+}
+async function openVault(key) {
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(VAULT.iv) }, key, b64d(VAULT.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function applyVault(content) {
+  for (const u of content.units) {
+    const mine = state.units.find(x => x.id === u.id);
+    if (!mine) state.units.push({ ...u, updatedAt: 0, vault: true });
+    else if (!mine.updatedAt) { mine.text = u.text; mine.name = u.name; mine.vault = true; }
+  }
+  state.vaultVersion = VAULT.v; save();
+}
+async function unlockVault(pw) {
+  const key = await vaultKeyFrom(pw);
+  const content = await openVault(key);            // wirft einen Fehler bei falschem Passwort
+  state.vaultKey = b64e(await crypto.subtle.exportKey("raw", key));
+  applyVault(content);
+}
+/* Neue Version (z. B. Unit 3) mit gespeichertem Schlüssel automatisch übernehmen */
+async function autoUnlockVault() {
+  if (!VAULT || !state.vaultKey || state.vaultVersion === VAULT.v || !window.crypto?.subtle) return;
+  try {
+    const key = await crypto.subtle.importKey("raw", b64d(state.vaultKey), "AES-GCM", false, ["decrypt"]);
+    applyVault(await openVault(key));
+    renderUnits(); renderVocabInfo();
+  } catch (e) { state.vaultKey = null; save(); }   // Passwort wurde geändert → neu eingeben
+  renderVault();
+}
+function renderVault() {
+  const card = $("vaultCard"); card.classList.toggle("hidden", !VAULT);
+  if (!VAULT) return;
+  const body = $("vaultBody"); body.innerHTML = "";
+  if (state.vaultVersion === VAULT.v) {
+    const names = state.units.filter(u => u.vault).map(u => u.name).join(", ");
+    body.append(el("p", {}, "✔ Freigeschaltet: " + names + ". Neue Units werden ab jetzt automatisch übernommen."));
+    return;
+  }
+  if (!window.crypto?.subtle) { body.append(el("p", { class: "muted" }, "Das Freischalten geht nur über die Internet-Adresse (https://…), nicht bei einer lokal geöffneten Datei.")); return; }
+  const pw = el("input", { type: "password", placeholder: "Passwort", autocomplete: "current-password", style: "width:220px" });
+  const msg = el("span", { class: "muted" });
+  const go = async () => {
+    msg.textContent = "Prüfe …";
+    try { await unlockVault(pw.value); renderUnits(); renderVocabInfo(); renderVault(); }
+    catch (e) { msg.textContent = "✘ Passwort falsch."; }
+  };
+  pw.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  body.append(el("p", { class: "muted" }, "Die Vokabeln aus dem Schülerbuch sind verschlüsselt. Einmal pro Rechner das Passwort eingeben, danach bleiben sie in diesem Browser gespeichert."),
+    el("div", { class: "row" }, pw, el("button", { class: "btn primary", onclick: go }, "Freischalten"), msg));
+}
+
 /* Welche Grammatik-Themen gehören zu welcher Unit (für die Schnellauswahl) */
 const UNIT_TOPICS = {
   "Unit 1": ["goingto", "tags", "prep", "sp", "spq"],
@@ -836,7 +917,10 @@ function load() {
   // Alte, nie bearbeitete Beispiel-Units entfernen; fehlende Vorlage-Units (Unit 1, Focus 1, Unit 2) ergänzen
   s.units = s.units.filter(u => !(u.name.startsWith("Beispiel:") && !u.updatedAt));
   for (const u of SAMPLE_UNITS) {
-    if (!s.units.some(x => x.id === u.id) && !s.deleted.includes(u.id)) s.units.push({ ...u, updatedAt: 0 });
+    const mine = s.units.find(x => x.id === u.id);
+    if (!mine && !s.deleted.includes(u.id)) s.units.push({ ...u, updatedAt: 0 });
+    // Nie selbst bearbeitete Vorlage-Units auf den neuesten Stand der Seite bringen (Status bleibt)
+    else if (mine && !mine.updatedAt) { mine.text = u.text; mine.name = u.name; }
   }
   return s;
 }
@@ -847,7 +931,7 @@ function migrate(s, own) {
   s.settings = s.settings || {};
   if (!s.settings.hintMode) s.settings.hintMode = s.settings.firstLetter === false ? "de" : "both";
   if (!s.settings.gramHint) s.settings.gramHint = "en";
-  s.stats = s.stats || {}; s.stories = s.stories || []; s.deleted = s.deleted || [];
+  s.stats = s.stats || {}; s.stories = s.stories || []; s.deleted = s.deleted || []; s.toggles = s.toggles || {};
   const dev = s.device || "alt";
   for (const [k, v] of Object.entries(s.stats)) {
     if (!v.d) s.stats[k] = { text: v.text, tag: v.tag, d: { [dev]: { r: v.r || 0, w: v.w || 0, lw: !!v.lastWrong, t: v.t || 0 } } };
@@ -901,6 +985,8 @@ function mergeState(inc) {
     if (newer) { mine.status = u.status; mine.name = u.name; mine.updatedAt = u.updatedAt; }
   }
   state.units = state.units.filter(u => !deleted.has(u.id));
+  // An/Aus-Auswahl: die zuletzt geänderte Einstellung gewinnt
+  for (const [k, t] of Object.entries(inc.toggles)) if (!state.toggles[k] || t.t > state.toggles[k].t) state.toggles[k] = t;
   // Geschichten
   for (const st of inc.stories) if (!state.stories.some(x => x.id === st.id)) { state.stories.push(st); info.stories++; }
   save();
@@ -956,9 +1042,10 @@ function parseGaps(text) {
    VOKABELN
    ============================================================ */
 function parseUnit(u) {
-  const out = [];
+  const out = []; let section = "";
   for (const raw of (u.text || "").split("\n")) {
-    const line = raw.trim(); if (!line || line.startsWith("#")) continue;
+    const line = raw.trim(); if (!line) continue;
+    if (line.startsWith("#")) { section = line.replace(/^#+\s*/, ""); continue; }
     let [main, ex] = line.split("|"); let en, de;
     if (main.includes(" = ")) [en, de] = main.split(" = ");
     else if (main.includes("\t")) [en, de] = main.split("\t");
@@ -966,11 +1053,23 @@ function parseUnit(u) {
     else if (main.includes("=")) [en, de] = main.split("=");
     else continue;
     en = (en || "").trim(); de = (de || "").trim(); ex = (ex || "").trim();
-    if (en && de) out.push({ en, de, ex, unit: u.name, current: u.status === "current" });
+    if (en && de) out.push({ en, de, ex, unit: u.name, current: u.status === "current", section, key: u.id + "|" + en.toLowerCase() });
   }
   return out;
 }
-function activeVocab() { return state.units.filter(u => u.status !== "todo").flatMap(parseUnit); }
+/* An/Aus pro Vokabel. Gespeichert getrennt von der Liste (mit Zeitstempel), damit Updates der Liste
+   die Auswahl nicht löschen und beim Zusammenführen die jeweils neueste Einstellung gewinnt. */
+function isOff(v) { const t = state.toggles[v.key]; return !!(t && t.off); }
+function setOff(keys, off) { const t = Date.now(); for (const k of keys) state.toggles[k] = { off, t }; save(); }
+/* Alle aktiven Vokabeln; doppelte Wörter nur einmal (Eintrag aus der aktuellen Unit bevorzugt) */
+function activeVocab() {
+  const seen = new Map();
+  for (const v of state.units.filter(u => u.status !== "todo").flatMap(parseUnit).filter(v => !isOff(v))) {
+    const k = v.en.toLowerCase(); const old = seen.get(k);
+    if (!old || (v.current && !old.current)) seen.set(k, v);
+  }
+  return [...seen.values()];
+}
 function stemWords(en) {
   return en.replace(/\(.*?\)/g, " ").replace(/^to\s+/i, "").toLowerCase().split(/[^a-z']+/).filter(w => w.length > 2 && !["the", "and", "something", "somebody", "sth", "sb"].includes(w));
 }
@@ -1306,6 +1405,7 @@ function renderVocabInfo() {
   $("vocabInfo").textContent = v.length
     ? `Vokabeln im Einsatz: ${v.length}, davon ${cur.length} aus der aktuellen Unit (${curUnits.join(", ") || "keine als aktuell markiert"}).`
     : "Noch keine Vokabeln eingetragen – es gibt nur Grammatik-Lücken. Vokabeln im Tab „Vokabeln“ eintragen.";
+  if (VAULT && state.vaultVersion !== VAULT.v) $("vocabInfo").textContent += " 🔒 Die Buch-Vokabeln sind noch nicht freigeschaltet (Tab „Vokabeln“).";
 }
 function initSettings() {
   const s = state.settings;
@@ -1352,9 +1452,47 @@ function renderUnits() {
   $("unitEditor").classList.toggle("hidden", !u);
   if (u) {
     $("unitName").value = u.name; $("unitStatus").value = u.status; $("unitText").value = u.text;
-    $("unitCount").textContent = parseUnit(u).length + " Vokabeln erkannt";
+    $("unitText").classList.toggle("hidden", unitMode !== "edit");
+    $("unitSelect").classList.toggle("hidden", unitMode !== "select");
+    $("modeSelect").classList.toggle("primary", unitMode === "select");
+    $("modeEdit").classList.toggle("primary", unitMode === "edit");
+    if (unitMode === "select") renderSelect(u);
+    else $("unitCount").textContent = parseUnit(u).length + " Vokabeln erkannt";
   }
 }
+/* Auswahl-Ansicht: Vokabeln einzeln oder abschnittsweise an- und abwählen */
+let unitMode = "select";
+function renderSelect(u) {
+  const box = $("unitSelect");
+  const oldList = box.querySelector(".vlist"); const scroll = oldList ? oldList.scrollTop : 0;
+  box.innerHTML = "";
+  const vs = parseUnit(u);
+  const refresh = () => { renderSelect(u); renderVocabInfo(); };
+  $("unitCount").textContent = `${vs.filter(v => !isOff(v)).length} von ${vs.length} Vokabeln werden abgefragt`;
+  if (!vs.length) { box.append(el("p", { class: "muted" }, "Noch keine Vokabeln – über „Liste bearbeiten“ eintragen.")); return; }
+  box.append(el("div", { class: "row" },
+    el("button", { class: "btn", onclick: () => { setOff(vs.map(v => v.key), false); refresh(); } }, "Alle an"),
+    el("button", { class: "btn", onclick: () => { setOff(vs.map(v => v.key), true); refresh(); } }, "Alle aus"),
+    u.status === "todo" ? el("span", { class: "muted" }, "Diese Unit steht auf „noch nicht“ und wird gerade gar nicht abgefragt.") : null));
+  const list = el("div", { class: "vlist" });
+  const groups = new Map();
+  for (const v of vs) { const g = v.section || "Vokabeln"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(v); }
+  for (const [g, items] of groups) {
+    const nOn = items.filter(v => !isOff(v)).length;
+    const gcb = el("input", { type: "checkbox" }); gcb.checked = nOn === items.length; gcb.indeterminate = nOn > 0 && nOn < items.length;
+    gcb.addEventListener("change", () => { setOff(items.map(v => v.key), !gcb.checked); refresh(); });
+    list.append(el("label", { class: "vsec" }, gcb, " " + g + " ", el("span", { class: "muted" }, `(${nOn}/${items.length})`)));
+    for (const v of items) {
+      const cb = el("input", { type: "checkbox" }); cb.checked = !isOff(v);
+      cb.addEventListener("change", () => { setOff([v.key], !cb.checked); refresh(); });
+      list.append(el("label", { class: "vitem" + (isOff(v) ? " off" : "") }, cb, " ", el("b", {}, v.en), " – " + v.de));
+    }
+  }
+  box.append(list);
+  list.scrollTop = scroll;
+}
+$("modeSelect").addEventListener("click", () => { unitMode = "select"; renderUnits(); });
+$("modeEdit").addEventListener("click", () => { unitMode = "edit"; renderUnits(); });
 function curUnit() { return state.units.find(x => x.id === selUnit); }
 $("unitName").addEventListener("input", () => { const u = curUnit(); u.name = $("unitName").value; u.updatedAt = Date.now(); save(); renderUnitsListOnly(); });
 $("unitStatus").addEventListener("change", () => { const u = curUnit(); u.status = $("unitStatus").value; u.updatedAt = Date.now(); save(); renderUnits(); });
@@ -1370,7 +1508,7 @@ $("btnDelUnit").addEventListener("click", () => {
   state.units = state.units.filter(x => x !== u); selUnit = state.units[0] && state.units[0].id; save(); renderUnits();
 });
 $("btnExport").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ ...state, vaultKey: undefined }, null, 1)], { type: "application/json" });
   const a = el("a", { href: URL.createObjectURL(blob), download: `englisch-sicherung-${new Date().toISOString().slice(0, 10)}.json` });
   document.body.append(a); a.click(); a.remove();
 });
@@ -1457,7 +1595,7 @@ function renderStats() {
 }
 $("btnResetStats").addEventListener("click", () => { if (confirm("Den gesamten Fortschritt auf diesem Gerät löschen?\n\nHinweis: Liest du danach eine ältere Sicherung ein, kommt deren Fortschritt wieder dazu.")) { state.stats = {}; state.round = 0; save(); renderStats(); } });
 
-renderTopics(); initSettings(); renderUnits(); renderVocabInfo(); renderStoryList();
+renderTopics(); initSettings(); renderUnits(); renderVocabInfo(); renderStoryList(); renderVault(); autoUnlockVault();
 </script>
 </body>
 </html>
