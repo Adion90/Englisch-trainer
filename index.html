@@ -108,6 +108,14 @@
             <option value="0">keine</option><option value="25">wenig (25 %)</option>
             <option value="40">mittel (40 %)</option><option value="60">viel (60 %)</option><option value="100">nur Vokabeln</option>
           </select></label>
+        <label>Welche Vokabeln?
+          <select id="vocabMix">
+            <option value="only">nur aktuelle Unit</option>
+            <option value="focus">Schwerpunkt aktuelle Unit (75 %)</option>
+            <option value="grade6">nur 6. Klasse</option>
+            <option value="mixed">gemischte Wiederholung</option>
+            <option value="grade5">nur 5. Klasse</option>
+          </select></label>
       </div>
       <div class="hintbar" data-hintbar></div>
       <p class="muted" style="margin:6px 0 0">„Kein Hinweis“ bei Grammatik wirkt nur in Geschichten, weil man dort das Verb aus dem Zusammenhang erschließen kann. In einzelnen Sätzen wird dann das deutsche Verb gezeigt.</p>
@@ -247,7 +255,7 @@
       <h3>Was die Seite macht</h3>
       <ul>
         <li><b>Grammatik-Lücken</b> kommen aus fertigen Übungssätzen zu den angehakten Themen. Sätze mit Wörtern der aktuellen Unit werden bevorzugt.</li>
-        <li><b>Vokabel-Lücken</b> kommen aus euren Beispielsätzen. Wörter der aktuellen Unit kommen etwa viermal so oft dran wie ältere.</li>
+        <li><b>Vokabel-Lücken</b> kommen aus euren Beispielsätzen. Unter <b>„Welche Vokabeln?“</b> legst du fest, woher sie kommen. Standard: 75 % aus der aktuellen Unit, 15 % aus der übrigen 6. Klasse, 10 % aus der 5. Klasse – egal, wie viele Wörter jede Gruppe hat.</li>
         <li>Was falsch war, kommt beim nächsten Mal häufiger, was mehrmals richtig war, seltener.</li>
         <li><b>Antworten:</b> Groß-/Kleinschreibung ist egal, Kurzformen wie <i>didn't</i> und Langformen wie <i>did not</i> zählen beide.</li>
       </ul>
@@ -312,7 +320,7 @@ const TOPICS = [
   "Why {are|be} you {laughing|laugh}?",
   "Lucy {doesn't go|go, verneint} to school on Saturdays.",
   "{Do|do} you often {visit|visit} your cousins?" ]},
- { id: "sp", name: "Simple past", note: "Aussagesätze · Kl. 5 Unit 6, Wiederholung Kl. 6", s: [
+ { id: "sp", name: "Simple past", note: "Aussagesätze · Kl. 5 Unit 6, Kl. 6 Unit 3", s: [
   "Yesterday we {played|play} football in the park.",
   "Last weekend my family {went|go@fahren} to the seaside.",
   "I {bought|buy} a new pencil case on Saturday.",
@@ -356,7 +364,7 @@ const TOPICS = [
   "How {did|do} you {get|get@kommen} to school today?",
   "We {didn't win/did not win|win, verneint} the game, but it was fun.",
   "Why {didn't|do, verneint} you {tell|tell@sagen} me?" ]},
- { id: "pprog", name: "Past progressive", note: "was/were + -ing, when/while", s: [
+ { id: "pprog", name: "Past progressive", note: "was/were + -ing, when/while · mit simple past", s: [
   "At eight o'clock yesterday I {was having|have@frühstücken} breakfast.",
   "When the phone rang, we {were watching|watch} TV.",
   "Emma {was reading|read} a book when her friend came in.",
@@ -397,7 +405,7 @@ const TOPICS = [
   "Where {are|be} you {going to stay|stay} in Chicago?",
   "Tina is sure that she {isn't going to win/is not going to win|win, verneint} the race.",
   "We {are going to have|have} a picnic at the lake." ]},
- { id: "will", name: "will-future", note: "Vermutungen & spontane Entscheidungen", s: [
+ { id: "will", name: "will-future", note: "Vermutungen & spontane Entscheidungen · auch im Vergleich mit going to", s: [
   "I think it {will be|be} sunny tomorrow.",
   "Don't worry, I {will help|help} you.",
   "In the future, robots {will do|do} our homework.",
@@ -448,24 +456,6 @@ const TOPICS = [
   "Florida is {warmer|warm} than Germany in the winter.",
   "Biology is {more interesting|interesting} than history, I think.",
   "The Seven Mile Bridge is the {longest|long} bridge in the Florida Keys." ]},
- { id: "adv", name: "Adverbien der Art und Weise", note: "-ly, Adjektiv oder Adverb?", s: [
-  "Emma sings {beautifully|beautiful}.",
-  "Please speak {slowly|slow}.",
-  "The children played {quietly|quiet} in their room.",
-  "She did her homework {carefully|careful}.",
-  "He speaks English very {well|good}.",
-  "The dog barked {loudly|loud}.",
-  "We waited {patiently|patient} for the bus.",
-  "Lucy answered the question {easily|easy}.",
-  "My brother works {hard|hard@fleißig} for his tests.",
-  "Tom ran very {fast|fast} to catch the bus.",
-  "Open the door {quietly|quiet}, the baby is sleeping.",
-  "The test was {easy|easy / easily}.",
-  "Ben is a {careful|careful / carefully} driver.",
-  "Ben drives {carefully|careful / carefully}.",
-  "You look {happy|happy / happily} today.",
-  "The girls laughed {happily|happy / happily}.",
-  "Our team played {badly|bad} yesterday." ]},
  { id: "pperf", name: "Present perfect", note: "have/has + 3. Form", s: [
   "I {have finished|finish} my homework.",
   "She {has never been|never, be} to London.",
@@ -527,7 +517,7 @@ const TOPICS = [
   "If the weather {is|be} nice, we {will go|go} to the beach.",
   "If you {don't take/do not take|take, verneint@mitnehmen, verneint} your coat, you {will get|get@werden} cold.",
   "If Emma {calls|call}, I {will tell|tell} her the news." ]},
- { id: "modal", name: "Modalverben", note: "can, must, mustn't, needn't, have to · Kl. 5 Unit 6", s: [
+ { id: "modal", name: "Modalverben", note: "can, mustn't, needn't (Kl. 5) · have to, should, could (Kl. 6)", s: [
   "You {mustn't/must not|nicht dürfen} run in the corridor.",
   "I {can|können} swim very well.",
   "We {must/have to|müssen} be at school at eight o'clock.",
@@ -864,11 +854,14 @@ function renderVault() {
 }
 
 /* Welche Grammatik-Themen gehören zu welcher Unit (für die Schnellauswahl) */
-const UNIT_TOPICS = {
+const UNIT_TOPICS = {        // nach den Inhaltsverzeichnissen von Green Line 1 und 2
   "Klasse 5": ["basics", "pres", "sp", "spq", "some", "modal"],
-  "Unit 1": ["goingto", "tags", "prep", "sp", "spq"],
-  "Unit 2": ["comp", "rel", "goingto"],
+  "Unit 1": ["goingto", "tags", "prep"],
+  "Unit 2": ["comp", "rel"],
+  "Unit 3": ["pprog", "sp", "spq"],
   "Unit 4": ["pperf", "ppsp"],
+  "Unit 5": ["modal"],
+  "Unit 6": ["will", "if1", "goingto"],
 };
 
 /* ============================================================
@@ -1027,7 +1020,7 @@ function parseUnit(u) {
     else continue;
     en = (en || "").trim(); de = (de || "").trim(); ex = (ex || "").trim();
     // In Übungen und im Fortschritt: bei Klasse 5 nur „5. Klasse“, damit „Unit 2“ eindeutig die 6. Klasse meint
-    if (en && de) out.push({ en, de, ex, unit: unitLabel(u), current: u.status === "current", section, key: u.id + "|" + en.toLowerCase() });
+    if (en && de) out.push({ en, de, ex, unit: unitLabel(u), current: u.status === "current", grade: u.grade || 6, section, key: u.id + "|" + en.toLowerCase() });
   }
   return out;
 }
@@ -1079,6 +1072,14 @@ function weightFor(key) {
   if (Date.now() - s.t < 20 * 60 * 1000) w *= 0.25;     // gerade erst dran gewesen
   return w;
 }
+/* Welche Vokabeln in Übungen drankommen: feste Anteile je Gruppe */
+const VOCAB_MIX = {
+  only:   { cur: 1 },                        // nur aktuelle Unit(s)
+  focus:  { cur: 0.75, g6: 0.15, g5: 0.10 }, // Schwerpunkt aktuelle Unit (Standard)
+  grade6: { cur: 0.5, g6: 0.5 },             // nur 6. Klasse
+  mixed:  { cur: 0.4, g6: 0.3, g5: 0.3 },    // gemischte Wiederholung
+  grade5: { g5: 1 },                         // nur 5. Klasse
+};
 function buildExercise() {
   const set = state.settings;
   const n = Math.max(4, Math.min(40, +set.count || 12));
@@ -1113,10 +1114,16 @@ function buildExercise() {
     if (k < 0) { nv++; continue; }
     used.add(cands[k].key); items.push(cands[k]);
   }
-  // Vokabeln: aktuelle Unit 4x so oft
-  const pool = vocab.slice();
-  for (let i = 0; i < nv && pool.length; i++) {
-    const k = pickWeighted(pool, v => (v.current ? 4 : 1) * weightFor("v:" + v.en));
+  // Vokabeln: feste Anteile pro Gruppe (aktuell / übrige 6. Klasse / 5. Klasse), unabhängig davon,
+  // wie viele Wörter eine Gruppe hat. Innerhalb der Gruppe entscheidet der Fortschritt (Fehler öfter).
+  const mix = VOCAB_MIX[set.vocabMix] || VOCAB_MIX.focus;
+  const groups = { cur: vocab.filter(v => v.current), g6: vocab.filter(v => !v.current && v.grade !== 5), g5: vocab.filter(v => !v.current && v.grade === 5) };
+  for (let i = 0; i < nv; i++) {
+    const avail = Object.keys(groups).filter(g => groups[g].length && mix[g]);
+    if (!avail.length) break;
+    const g = avail[pickWeighted(avail, x => mix[x])];
+    const pool = groups[g];
+    const k = pickWeighted(pool, v => weightFor("v:" + v.en));
     items.push(vocabItem(pool[k])); pool.splice(k, 1);
   }
   return shuffle(items);
@@ -1386,6 +1393,8 @@ function initSettings() {
   $("count").value = s.count; $("vocabShare").value = s.vocabShare;
   $("count").addEventListener("change", () => { state.settings.count = +$("count").value; save(); });
   $("vocabShare").addEventListener("change", () => { state.settings.vocabShare = +$("vocabShare").value; save(); });
+  $("vocabMix").value = s.vocabMix || "focus";
+  $("vocabMix").addEventListener("change", () => { state.settings.vocabMix = $("vocabMix").value; save(); renderVocabInfo(); });
   buildHintBars();
 }
 /* Gemeinsame Hinweis-Leiste (Üben, Geschichten, offene Übung): alle Kopien bleiben synchron
