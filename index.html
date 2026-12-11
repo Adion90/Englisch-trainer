@@ -186,7 +186,7 @@
             <label><input type="checkbox" id="aidSignal"> Signalwörter markieren</label>
             <label><input type="checkbox" id="aidReview"> Kontrollrunde vor dem Prüfen</label>
           </div>
-          <small class="muted">gegen „Lücke ausfüllen, ohne den Satz zu lesen“. In der Probe-Schulaufgabe gilt nur die Kontrollrunde.</small></div></div>
+          <small class="muted">gegen „Lücke ausfüllen, ohne den Satz zu lesen“. Gilt nur für Übungen, nicht für die Probe-Schulaufgabe.</small></div></div>
         <div class="setrow"><b>Übungslänge</b>
           <div><select id="count"><option value="8">kurz (8 Aufgaben)</option><option value="12">normal (12 Aufgaben)</option><option value="16">lang (16 Aufgaben)</option><option value="20">sehr lang (20 Aufgaben)</option></select></div></div>
         <div class="setrow"><b>Probe-Schulaufgabe</b>
@@ -1289,7 +1289,7 @@ function vocabForAnswer(answer) {
 function aid(name) {
   const a = state.settings.aids || {};
   if (a[name] === false) return false;
-  if (state.settings.examMode && name !== "review") return false;   // in der Probe-Schulaufgabe nur die Kontrollrunde
+  if (state.settings.examMode) return false;   // in der Probe-Schulaufgabe keine Lesehilfen (wie in der echten Schulaufgabe)
   return true;
 }
 // Wörter, an denen man die Zeitform (oder if/while/than) erkennt
@@ -1419,7 +1419,7 @@ function isNear(input, answer) {
 function check(force) {
   if (!current) return;
   // Kontrollrunde: beim ersten Klick auf „Prüfen“ erst alle Sätze noch einmal lesen und abhaken lassen
-  if (!force && !current.checked && !current.reviewing && aid("review") && current.inputs.length) return startReview();
+  if (!force && !current.exam && !current.checked && !current.reviewing && aid("review") && current.inputs.length) return startReview();
   current.reviewing = false; $("btnCheck").textContent = "Prüfen"; $("btnCheck").disabled = false;
   $("exBody").classList.remove("reviewing");
   document.querySelectorAll("#exBody .rv").forEach(r => r.remove());
