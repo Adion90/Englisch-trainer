@@ -124,7 +124,6 @@
         <span class="score" id="score"></span>
       </div>
       <p class="muted">Fülle die Lücken aus. Der Hinweis in Klammern hilft dir (Grundform oder deutsches Wort). Mit <b>Enter</b> springst du zur nächsten Lücke.</p>
-      <div class="hintbar" data-hintbar></div>
       <div id="exBody"></div>
       <div class="row" style="margin-top:14px">
         <button class="btn primary" id="btnCheck">Prüfen</button>
@@ -1431,16 +1430,8 @@ function syncHintBars() {
   document.querySelectorAll(".hb-box").forEach(x => x.checked = !!s.wordBox);
 }
 function setHint(key, value) {
-  state.settings[key] = value; save(); syncHintBars(); refreshOpenExercise();
-}
-/* Hinweise und Wörterkasten der offenen Übung neu zeichnen, ohne die Eingaben zu verlieren */
-function refreshOpenExercise() {
-  if (!current) return;
-  for (const inp of current.inputs) {
-    const h = displayHint(inp._gap, !!current.story);
-    if (inp._hintEl) inp._hintEl.textContent = h ? ` (${h})` : "";
-  }
-  if (current.story && current.boxEl) fillWordBox(current.boxEl, current.story);
+  // Gilt erst für die nächste Übung: eine laufende Übung bleibt unverändert (kein Nachschauen während des Übens)
+  state.settings[key] = value; save(); syncHintBars();
 }
 function fillWordBox(boxEl, story) {
   const words = wordBoxFor(story);
