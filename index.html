@@ -40,6 +40,8 @@
   ol.ex li .tag { font-size: .72rem; color: var(--muted); background: var(--bg); border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
   .story p { font-size: 1.1rem; line-height: 2.1; }
   .wordbox { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; margin-bottom: 8px; border: 1px dashed var(--warn); border-radius: 8px; background: #fffbea; }
+  .hintbar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 10px 0; padding: 8px 10px; background: var(--bg); border-radius: 8px; font-size: .95rem; }
+  .hintbar select { margin-left: 4px; }
   .wordbox span { background: #ffe58a; border-radius: 4px; padding: 2px 8px; font-size: .95rem; }
   input.gap { font: inherit; border: 0; border-bottom: 2px solid var(--accent); border-radius: 0; padding: 0 4px; background: var(--accent-soft); min-width: 60px; }
   input.gap:focus { outline: 2px solid var(--accent); }
@@ -105,21 +107,8 @@
             <option value="0">keine</option><option value="25">wenig (25 %)</option>
             <option value="40">mittel (40 %)</option><option value="60">viel (60 %)</option><option value="100">nur Vokabeln</option>
           </select></label>
-        <label>Hinweis bei Vokabeln
-          <select id="hintMode">
-            <option value="both">deutsches Wort + Anfangsbuchstabe</option>
-            <option value="de">nur deutsches Wort</option>
-            <option value="letter">nur Anfangsbuchstabe</option>
-            <option value="none">kein Hinweis (schwer)</option>
-          </select></label>
-        <label>Hinweis bei Grammatik
-          <select id="gramHint">
-            <option value="en">englische Grundform – (write)</option>
-            <option value="de">deutsches Verb – (schreiben)</option>
-            <option value="none">kein Hinweis (nur bei Geschichten)</option>
-          </select></label>
-        <label><input type="checkbox" id="wordBox"> Wörterkasten bei Geschichten (wie in der Schulaufgabe)</label>
       </div>
+      <div class="hintbar" data-hintbar></div>
       <p class="muted" style="margin:6px 0 0">„Kein Hinweis“ bei Grammatik wirkt nur in Geschichten, weil man dort das Verb aus dem Zusammenhang erschließen kann. In einzelnen Sätzen wird dann das deutsche Verb gezeigt.</p>
       <div class="row" style="margin-top:14px">
         <button class="btn primary" id="btnGen">Übung erstellen</button>
@@ -135,6 +124,7 @@
         <span class="score" id="score"></span>
       </div>
       <p class="muted">Fülle die Lücken aus. Der Hinweis in Klammern hilft dir (Grundform oder deutsches Wort). Mit <b>Enter</b> springst du zur nächsten Lücke.</p>
+      <div class="hintbar" data-hintbar></div>
       <div id="exBody"></div>
       <div class="row" style="margin-top:14px">
         <button class="btn primary" id="btnCheck">Prüfen</button>
@@ -197,7 +187,8 @@
   <section id="tab-ki" class="hidden">
     <div class="card">
       <h2>Gespeicherte Geschichten</h2>
-      <p class="muted">Zusammenhängende Texte, in denen man die Vokabeln auch ohne deutschen Hinweis aus dem Zusammenhang erraten kann. Den Hinweis stellst du im Tab „Üben“ unter <b>Hinweis bei Vokabeln</b> ein.</p>
+      <p class="muted">Zusammenhängende Texte, in denen man die Vokabeln auch ohne deutschen Hinweis aus dem Zusammenhang erraten kann. Hinweise vor dem Öffnen hier einstellen (gilt auch für „Üben“):</p>
+      <div class="hintbar" data-hintbar></div>
       <div id="storyList" class="unitlist"></div>
     </div>
     <div class="card">
@@ -1236,7 +1227,8 @@ function renderLine(text, inputs, item, inStory) {
     }
     frag.append(inp);
     const h = displayHint(p, inStory);
-    if (h) frag.append(el("span", { class: "hint" }, ` (${h})`));
+    inp._hintEl = el("span", { class: "hint" }, h ? ` (${h})` : "");
+    frag.append(inp._hintEl);
   }
   return frag;
 }
@@ -1256,8 +1248,7 @@ function showExercise(items, title, story) {
   $("exTitle").textContent = title;
   const body = $("exBody"); body.innerHTML = "";
   if (story) {
-    const words = wordBoxFor(story);
-    if (words) body.append(el("div", { class: "wordbox" }, ...words.map(w => el("span", {}, w))));
+    current.boxEl = el("div", { class: "wordbox" }); fillWordBox(current.boxEl, story); body.append(current.boxEl);
     const wrap = el("div", { class: "story" });
     for (const para of story) wrap.append(el("p", {}, renderLine(para, current.inputs, null, true)));
     body.append(wrap);
@@ -1409,13 +1400,52 @@ function renderVocabInfo() {
 }
 function initSettings() {
   const s = state.settings;
-  $("count").value = s.count; $("vocabShare").value = s.vocabShare; $("hintMode").value = s.hintMode; $("gramHint").value = s.gramHint || "en";
+  $("count").value = s.count; $("vocabShare").value = s.vocabShare;
   $("count").addEventListener("change", () => { state.settings.count = +$("count").value; save(); });
   $("vocabShare").addEventListener("change", () => { state.settings.vocabShare = +$("vocabShare").value; save(); });
-  $("hintMode").addEventListener("change", () => { state.settings.hintMode = $("hintMode").value; save(); });
-  $("gramHint").addEventListener("change", () => { state.settings.gramHint = $("gramHint").value; save(); });
-  $("wordBox").checked = !!s.wordBox;
-  $("wordBox").addEventListener("change", () => { state.settings.wordBox = $("wordBox").checked; save(); });
+  buildHintBars();
+}
+/* Gemeinsame Hinweis-Leiste (Üben, Geschichten, offene Übung): alle Kopien bleiben synchron
+   und Änderungen wirken sofort auf die gerade offene Übung. */
+function buildHintBars() {
+  const opt = (v, t) => el("option", { value: v }, t);
+  for (const bar of document.querySelectorAll("[data-hintbar]")) {
+    bar.innerHTML = "";
+    const voc = el("select", { class: "hb-vocab" }, opt("both", "deutsches Wort + Anfangsbuchstabe"), opt("de", "nur deutsches Wort"),
+      opt("letter", "nur Anfangsbuchstabe"), opt("none", "kein Hinweis (schwer)"));
+    const gram = el("select", { class: "hb-gram" }, opt("en", "englische Grundform – (write)"), opt("de", "deutsches Verb – (schreiben)"),
+      opt("none", "kein Hinweis (nur bei Geschichten)"));
+    const box = el("input", { type: "checkbox", class: "hb-box" });
+    voc.addEventListener("change", () => setHint("hintMode", voc.value));
+    gram.addEventListener("change", () => setHint("gramHint", gram.value));
+    box.addEventListener("change", () => setHint("wordBox", box.checked));
+    bar.append(el("label", {}, "Hinweis bei Vokabeln ", voc), el("label", {}, "Hinweis bei Grammatik ", gram),
+      el("label", {}, box, " Wörterkasten bei Geschichten"));
+  }
+  syncHintBars();
+}
+function syncHintBars() {
+  const s = state.settings;
+  document.querySelectorAll(".hb-vocab").forEach(x => x.value = s.hintMode);
+  document.querySelectorAll(".hb-gram").forEach(x => x.value = s.gramHint || "en");
+  document.querySelectorAll(".hb-box").forEach(x => x.checked = !!s.wordBox);
+}
+function setHint(key, value) {
+  state.settings[key] = value; save(); syncHintBars(); refreshOpenExercise();
+}
+/* Hinweise und Wörterkasten der offenen Übung neu zeichnen, ohne die Eingaben zu verlieren */
+function refreshOpenExercise() {
+  if (!current) return;
+  for (const inp of current.inputs) {
+    const h = displayHint(inp._gap, !!current.story);
+    if (inp._hintEl) inp._hintEl.textContent = h ? ` (${h})` : "";
+  }
+  if (current.story && current.boxEl) fillWordBox(current.boxEl, current.story);
+}
+function fillWordBox(boxEl, story) {
+  const words = wordBoxFor(story);
+  boxEl.innerHTML = ""; boxEl.classList.toggle("hidden", !words);
+  if (words) boxEl.append(...words.map(w => el("span", {}, w)));
 }
 let lastBuilt = null;
 $("btnGen").addEventListener("click", () => {
