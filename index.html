@@ -1172,10 +1172,10 @@ function parseGaps(text) {
    ============================================================ */
 function unitLabel(u) { return (u.grade || 6) === 5 ? "5. Klasse" : u.name; }
 function parseUnit(u) {
-  const out = []; let section = "";
+  const out = []; let section = "", off = false;   // „#- Abschnitt“: vorab abgewählt, bis er unter ☑ Auswahl angehakt wird
   for (const raw of (u.text || "").split("\n")) {
     const line = raw.trim(); if (!line) continue;
-    if (line.startsWith("#")) { section = line.replace(/^#+\s*/, ""); continue; }
+    if (line.startsWith("#")) { off = /^#+-/.test(line); section = line.replace(/^#+-?\s*/, ""); continue; }
     let [main, ex] = line.split("|"); let en, de;
     if (main.includes(" = ")) [en, de] = main.split(" = ");
     else if (main.includes("\t")) [en, de] = main.split("\t");
@@ -1187,13 +1187,13 @@ function parseUnit(u) {
     let gap = null; const mark = FR && ex.match(/\[([^\]]+)\]/);
     if (mark) { gap = [mark.index, mark[1].length]; ex = ex.slice(0, mark.index) + mark[1] + ex.slice(mark.index + mark[0].length); }
     // In Übungen und im Fortschritt: bei Klasse 5 nur „5. Klasse“, damit „Unit 2“ eindeutig die 6. Klasse meint
-    if (en && de) out.push({ en, de, ex, ...(gap ? { gap } : {}), unit: unitLabel(u), current: u.status === "current", grade: u.grade || 6, section, key: u.id + "|" + en.toLowerCase() });
+    if (en && de) out.push({ en, de, ex, ...(gap ? { gap } : {}), ...(off ? { off } : {}), unit: unitLabel(u), current: u.status === "current", grade: u.grade || 6, section, key: u.id + "|" + en.toLowerCase() });
   }
   return out;
 }
 /* An/Aus pro Vokabel. Gespeichert getrennt von der Liste (mit Zeitstempel), damit Updates der Liste
    die Auswahl nicht löschen und beim Zusammenführen die jeweils neueste Einstellung gewinnt. */
-function isOff(v) { const t = state.toggles[v.key]; return !!(t && t.off); }
+function isOff(v) { const t = state.toggles[v.key]; return t ? !!t.off : !!v.off; }
 function setOff(keys, off) { const t = Date.now(); for (const k of keys) state.toggles[k] = { off, t }; save(); }
 /* Alle aktiven Vokabeln; doppelte Wörter nur einmal (Eintrag aus der aktuellen Unit bevorzugt) */
 function activeVocab() {
