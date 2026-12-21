@@ -122,6 +122,7 @@
   .bsol { font-size: 1.35rem; margin: 4px 0; } .bsol b { color: var(--ok); }
   #burgCanvas.space { aspect-ratio: 900 / 520; touch-action: none; cursor: crosshair; }
   .bbonus { display: inline-flex; align-items: center; gap: 6px; } .bbonus .bar { display: inline-block; width: 90px; } .bbonus .bar > div { background: #8b5cf6; transition: width .4s; }
+  .binv tr.mine td { background: #fff4dd; font-weight: 700; }
   #burgMusic.off, #burgSound.off { opacity: .45; }
   .bwords { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; margin: 10px 0 14px; }
   .bwords div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
@@ -198,12 +199,13 @@
       <ul>
         <li>Richtig: Treffer! Falsch: Der Gegner rückt näher und kommt wieder, wenn alle anderen dran waren.</li>
         <li>Nach 3 Fehlschüssen explodiert er an deiner Burg. Beim 5. Mal stürzt sie ein.</li>
-        <li>Je öfter ein Wort danebengeht, desto stärker wird sein Ritter. Triffst du es wieder, wird er schwächer.</li>
+        <li>Neue Wörter kommen als Ritter. Mit jedem Treffer wird der Gegner eine Stufe harmloser, bei vielen Fehlern wird er bis zum Schwarzen Ritter gefährlicher.</li>
         <li>Mehrere Treffer hintereinander bringen mehr Punkte. Mit 2000 Punkten schaltest du ein Bonusspiel frei!</li>
         <li>Ist ein Wort 3-mal in Folge richtig, auch über mehrere Spiele, dann sitzt es und ein neues rückt nach.</li>
       </ul>
       <p class="muted" id="burgInfo"></p>
       <div class="row" style="margin-top:14px"><button class="btn primary" id="burgStart">⚔ Spiel starten</button><span class="muted" id="burgBest"></span></div>
+      <div id="burgScores"></div>
     </div>
     <div class="card hidden" id="burgGame">
       <div class="hud"><span id="burgLives"></span><span id="burgLeft"></span><span id="burgScore"></span><span id="burgCombo"></span><span class="sp"></span>
@@ -374,7 +376,7 @@
       <h2>Kurz erklärt</h2>
       <ul>
         <li><b>Für die Tochter:</b> Startseite <b>🏠 Üben</b> – „Heute üben“, „Geschichte“, „Fehler wiederholen“ oder „Probe-Schulaufgabe“. Mehr muss sie nicht einstellen.</li>
-        <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck mit 30 Wörtern pro Spiel. Es nimmt immer die neuesten Vokabeln, die noch nicht sitzen (aktuelle Unit zuerst, von hinten nach vorn). Was im Unterricht noch nicht dran war, unter <b>Eltern → Vokabeln → ☑ Auswahl</b> abwählen. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Ab 2000 Punkten gibt es ein 3-Minuten-Bonusspiel ohne Vokabeln, höchstens einmal pro Spiel.</li>
+        <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck mit 30 Wörtern pro Spiel. Es nimmt immer die neuesten Vokabeln, die noch nicht sitzen (aktuelle Unit zuerst, von hinten nach vorn). Was im Unterricht noch nicht dran war, unter <b>Eltern → Vokabeln → ☑ Auswahl</b> abwählen. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Ab 2000 Punkten gibt es ein 2-Minuten-Bonusspiel ohne Vokabeln, höchstens einmal pro Spiel.</li>
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Lesehilfen</b> (abschaltbar): Signalwörter wie <i>yesterday, already, at the moment</i> sind unterstrichen; vor dem Prüfen kommt eine <b>Kontrollrunde</b>, in der jeder Satz noch einmal ganz gelesen und abgehakt wird.</li>
@@ -1003,16 +1005,21 @@ function statOf(key) {
   // Serie: vom zuletzt benutzten Gerät rückwärts, bis zu dem Gerät, auf dem es zuletzt einen Fehler gab
   let streak = 0;
   for (const d of Object.values(s.d).sort((a, b) => b.t - a.t)) { streak += streakOf(d); if (d.w) break; }
-  return { r, w, t, streak, lastWrong: lw, text: s.text, tag: s.tag };
+  const last = Object.values(s.d).reduce((a, b) => b.t > a.t ? b : a);
+  const danger = last.g ?? (lw ? Math.min(3, 1 + w / 2) : Math.max(0, Math.floor(Math.min(3, 1 + w / 2)) - streak));
+  return { r, w, t, streak, danger, lastWrong: lw, text: s.text, tag: s.tag };
 }
 /* Richtige Antworten in Folge auf einem Gerät. Ältere Einträge ohne Zähler: ohne Fehler zählen alle, sonst ist nur die letzte richtige sicher. */
 function streakOf(d) { return d.s ?? (d.lw ? 0 : d.w ? Math.min(1, d.r) : d.r); }
 /* Eine Vokabel „sitzt“, wenn sie dreimal in Folge richtig war */
 function sits(s) { return !!s && s.streak >= 3; }
 function recordStat(item, right) {
+  const old = statOf(item.key), g = old ? old.danger : 1;
   const s = state.stats[item.key] || (state.stats[item.key] = { d: {} });
   s.text = item.text; s.tag = item.tag;
   const d = s.d[state.device] || (s.d[state.device] = { r: 0, w: 0, lw: false, t: 0 });
+  // Gefahr für die Burgverteidigung: neu = 1, zwei Fehler = eine Stufe rauf, ein Treffer = genau eine Stufe runter
+  d.g = right ? Math.max(0, Math.floor(g) - 1) : Math.min(3, g + .5);
   d.s = right ? streakOf(d) + 1 : 0; right ? d.r++ : d.w++; d.lw = !right; d.t = Date.now();
 }
 /* Sicherung eines anderen Geräts einmischen */
@@ -1051,7 +1058,8 @@ function mergeState(inc) {
   state.units = state.units.filter(u => !deleted.has(u.id));
   // Probe-Schulaufgaben beider Geräte
   for (const e of (inc.exams || [])) if (!(state.exams || []).some(x => x.t === e.t)) (state.exams = state.exams || []).push(e);
-  // Spiele der Burgverteidigung
+  // Spiele der Burgverteidigung und Bonusspiele
+  for (const g of (inc.bonus || [])) if (!(state.bonus || []).some(x => x.t === g.t)) (state.bonus = state.bonus || []).push(g);
   for (const g of (inc.games || [])) if (!(state.games || []).some(x => x.t === g.t)) (state.games = state.games || []).push(g);
   // An/Aus-Auswahl: die zuletzt geänderte Einstellung gewinnt
   for (const [k, t] of Object.entries(inc.toggles)) if (!state.toggles[k] || t.t > state.toggles[k].t) state.toggles[k] = t;
@@ -1961,9 +1969,9 @@ $("btnKiPrint").addEventListener("click", () => { const s = storyFromInput(); if
    „Sitzt“ = 3× in Folge richtig, gezählt über mehrere Spiele und Übungen (siehe sits()).
    Bonusspiel nach BURG.bonus Punkten, höchstens einmal pro Spiel; Punkte werden dafür über Spiele gesammelt.
    ============================================================ */
-const BURG = { words: 30, lives: 5, steps: 3, bonus: 2000, bonusSecs: 180, x: [765, 580, 390] };
+const BURG = { words: 30, lives: 5, steps: 3, bonus: 2000, bonusSecs: 120, x: [765, 580, 390] };
 let G = null, V = null, burgLoop = 0, burgAudio = null;
-const burgSet = () => { const s = state.settings.burg || (state.settings.burg = {}); s.sound ??= true; s.music ??= true; s.bank ??= 0; s.inv ??= 0; return s; };
+const burgSet = () => { const s = state.settings.burg || (state.settings.burg = {}); s.sound ??= true; s.music ??= true; s.bank ??= 0; return s; };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Antwort prüfen: „to“ und Artikel sind egal, Zusätze in Klammern auch; die Form aus dem Beispielsatz zählt ebenfalls */
@@ -1997,10 +2005,11 @@ function burgPick() {
 }
 
 function burgMenu() {
-  const best = Math.max(0, ...(state.games || []).map(g => g.score)), s = burgSet(), pick = burgPick();
+  const best = Math.max(0, ...(state.games || []).map(g => g.score)), pick = burgPick();
   const units = [...new Set(pick.map(v => v.unit.replace(" – Buch-Vokabeln", "")))];
   $("burgInfo").textContent = pick.length ? `Deine nächsten ${pick.length} Wörter kommen aus: ${units.join(", ")}.` : "";
-  $("burgBest").textContent = [best ? `🏆 Rekord: ${best} Punkte` : "", s.inv ? `🚀 Bonus-Rekord: ${s.inv}` : ""].filter(Boolean).join(" · ");
+  $("burgBest").textContent = [best ? `🏆 Rekord: ${best} Punkte` : "", invBest() ? `🚀 Bonus-Rekord: ${invBest()}` : ""].filter(Boolean).join(" · ");
+  $("burgScores").innerHTML = ""; const table = invScores(); if (table) $("burgScores").append(table);
   $("burgMenu").classList.remove("hidden"); $("burgGame").classList.add("hidden"); $("burgCanvas").classList.remove("space");
   burgTune();
 }
@@ -2066,7 +2075,7 @@ function burgShoot(input) {
     G.combo++; G.hits++; G.best = Math.max(G.best, G.combo); w.done = true; w.dying = true;
     const pts = [100, 60, 30][w.miss] * burgMult(); G.score += pts; if (!G.bonusDone) burgSet().bank += pts;
     burgFire(w, true, `+${pts}`);
-    const s = burgStreak(w); burgMsg(`✔ Treffer! ${burgStars(s)}${s >= 3 ? (w.was ? " Sitzt immer noch!" : " Dieses Wort sitzt jetzt!") : ""}`, "good");
+    const s = burgStreak(w); burgMsg(`✔ Treffer! ${burgStars(s)}${s >= 3 ? (w.was ? " Sitzt immer noch!" : " Dieses Wort sitzt jetzt!") : w.tier > burgTier(w.v) ? ` Beim nächsten Mal ist er nur noch ${["ein Knappe", "ein Ritter", "ein Hauptmann"][burgTier(w.v)]}.` : ""}`, "good");
     save(); burgHud();
     setTimeout(() => { if (G === game) { w.dying = false; burgNext(); } }, fly + 550);
     return;
@@ -2121,7 +2130,8 @@ function burgBeep(kind) {
   try {
     const A = burgCtx(), t = A.currentTime, T = (f, f2, at, len, vol, type) => burgTone(A, A.destination, f, f2, t + at, len, vol, type);
     if (kind === "fire") { T(170, 45, 0, .25, .22, "triangle"); burgNoise(A, t, .18, .15, 900); }
-    if (kind === "good") { T(520, 780, 0, .12, .12); T(780, 1040, .1, .16, .12); }
+    if (kind === "crash") { burgNoise(A, t, .45, .55, 2600); burgNoise(A, t + .05, .7, .35, 500); T(150, 38, 0, .4, .38, "sine");   // Einschlag, dazu scheppernde Rüstung
+      [[1130, .0, .28], [1693, .015, .2], [2417, .03, .15], [887, .11, .22], [1961, .19, .13]].forEach(([f, at, len]) => T(f, f * .985, at, len, .035, "square")); }
     if (kind === "miss") T(240, 110, 0, .3, .1, "sawtooth");
     if (kind === "boom") { burgNoise(A, t, .9, .5, 700); T(120, 32, 0, .6, .3, "sine"); }
     if (kind === "fall") { for (let i = 0; i < 7; i++) burgNoise(A, t + .1 + i * .22, .5, .4 - i * .04, 420); T(80, 28, .1, 1.6, .25, "sine"); }
@@ -2167,6 +2177,8 @@ const burgPen = c => ({
 function burgFire(w, hit, label) {
   const tx = hit ? w.x : Math.max(230, w.x - 75), ty = hit ? burgY(w) - 22 : burgY(w) + 6;
   G.ball = { t: 0, dur: calm() ? .06 : .42, tx, ty, hit, w, label }; G.recoil = 1; burgBeep("fire");
+  G.fx.push({ ...MUZZLE, vx: 0, vy: 0, life: .7, flash: true, s: 34 });
+  if (!calm()) for (let i = 0; i < 9; i++) G.fx.push({ x: MUZZLE.x + i * 3, y: MUZZLE.y - i * .5, vx: 30 + Math.random() * 90, vy: -14 - Math.random() * 26, life: .9 + Math.random() * .7, r: 5 + Math.random() * 8, smoke: true, age: .2 });
 }
 /* Explosion an der Burgmauer */
 function burgBoom() {
@@ -2204,6 +2216,32 @@ const BURG_CRACKS = [
   [[[66, 90], [52, 106], [58, 124], [42, 140], [48, 160], [34, 178]], [[58, 124], [68, 134]], [[0, 204], [16, 212], [22, 230], [38, 236]], [[118, 150], [110, 170], [120, 188]]],
   [[[14, 118], [26, 134], [20, 154], [32, 172], [24, 196], [12, 220], [22, 250], [10, 280]], [[86, 256], [96, 276], [88, 300], [98, 321]], [[104, 262], [122, 292], [116, 321]], [[34, 236], [30, 262]]],
 ];
+/* Kanone auf der Mauer: Bronzerohr mit Ringen auf Holzlafette, Mündung bei etwa (184, 113) */
+const MUZZLE = { x: 186, y: 112 };
+function burgCannon(c, recoil) {
+  const { R, O } = burgPen(c), back = recoil * 12;
+  c.save(); c.translate(-back, 0);
+  // Lafette
+  const wood = c.createLinearGradient(0, 122, 0, 146); wood.addColorStop(0, "#8a5f38"); wood.addColorStop(1, "#543719"); c.fillStyle = wood;
+  c.beginPath(); c.moveTo(74, 146); c.lineTo(80, 127); c.lineTo(100, 121); c.lineTo(134, 120); c.lineTo(138, 130); c.lineTo(112, 138); c.lineTo(94, 147); c.closePath(); c.fill();
+  R(84, 131, 40, 2, "#3c260f");
+  // Rohr
+  c.save(); c.translate(112, 122); c.rotate(-.13 - recoil * .07);
+  const g = c.createLinearGradient(0, -15, 0, 15); g.addColorStop(0, "#5c4a33"); g.addColorStop(.28, "#d9b777"); g.addColorStop(.45, "#a98046"); g.addColorStop(1, "#33261a"); c.fillStyle = g;
+  c.beginPath(); c.moveTo(-34, -13); c.quadraticCurveTo(-41, 0, -34, 13); c.lineTo(20, 11); c.lineTo(66, 8.5); c.lineTo(66, -8.5); c.lineTo(20, -11); c.closePath(); c.fill();
+  c.beginPath(); c.ellipse(-42, 0, 5.5, 5, 0, 0, 7); c.fill(); c.fillRect(-39, -2.5, 6, 5);
+  for (const [x, h, w] of [[-34, 15, 5], [-8, 13.5, 4], [18, 12.5, 4], [44, 10.8, 3.5]]) c.fillRect(x, -h, w, h * 2);
+  c.beginPath(); c.moveTo(60, -9); c.lineTo(70, -12.5); c.lineTo(75, -12); c.lineTo(75, 12); c.lineTo(70, 12.5); c.lineTo(60, 9); c.closePath(); c.fill();
+  O(75, 0, 3.4, 11, "#6d5330"); O(75.4, 0, 2.3, 7.4, "#0e0c0a");
+  O(6, 3, 5, 5, "#33261a"); O(5.4, 2.2, 2.6, 2.6, "#c9a264"); R(-27, -18, 3, 5, "#33261a");
+  c.restore();
+  // Speichenrad, dreht sich beim Rückstoß
+  const wx = 112, wy = 137, r = 15; c.save(); c.translate(wx, wy); c.rotate(-back / r);
+  c.strokeStyle = "#5a3b1d"; c.lineWidth = 3; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(-Math.cos(a) * 12, -Math.sin(a) * 12); c.lineTo(Math.cos(a) * 12, Math.sin(a) * 12); c.stroke(); }
+  c.strokeStyle = "#7a5230"; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 12.5, 0, 7); c.stroke(); c.strokeStyle = "#2b2e35"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke();
+  O(0, 0, 4, 4, "#2b2e35"); O(-.6, -.8, 1.7, 1.7, "#8d939e"); c.restore();
+  c.restore();
+}
 function burgCastle(c, lvl, t, still, recoil) {
   const { R, O, P } = burgPen(c), wall = "#a7adb8", dark = "#858c99", tower = "#b7bdc7";
   R(0, 150, 130, 172, wall); for (let i = 0; i < 5; i++) if (!(lvl >= 2 && i === 4) && !(lvl >= 4 && i === 3)) R(i * 28, 136, 17, 16, wall);
@@ -2216,8 +2254,7 @@ function burgCastle(c, lvl, t, still, recoil) {
   if (lvl >= 4) { P([[68, 84], [68, 108], [58, 100], [54, 84]], "#4b515d"); P([[0, 196], [14, 206], [10, 226], [0, 232]], "#4b515d"); }
   c.lineJoin = "round"; c.lineCap = "round";
   for (let l = 0; l < lvl; l++) for (const line of BURG_CRACKS[l]) for (const [col, w, d] of [["#c9ced7", 1.4, 1.6], ["#343943", 2.8, 0]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); line.forEach(([x, y], i) => i ? c.lineTo(x + d, y + d) : c.moveTo(x + d, y + d)); c.stroke(); }
-  const rc = recoil * 9; c.save(); c.translate(126 - rc, 132); c.rotate(-.12); c.fillStyle = "#39404d"; c.beginPath(); c.roundRect(-22, -12, 66, 24, 9); c.fill(); R(38, -14, 9, 28, "#2a303b"); c.restore();
-  O(118 - rc, 146, 13, 13, "#6b4a2f"); O(118 - rc, 146, 4, 4, "#39404d");
+  burgCannon(c, recoil);
 }
 function burgRun() {
   cancelAnimationFrame(burgLoop); let last = performance.now();
@@ -2239,27 +2276,31 @@ function burgFx(c, O, dt, g) {
     f.life -= dt * 1.4; f.x += f.vx * dt; f.y += f.vy * dt; if (f.life <= 0) continue;
     c.globalAlpha = Math.min(1, f.life);
     if (f.text) { c.font = "bold 26px system-ui, sans-serif"; c.textAlign = "center"; c.lineWidth = 5; c.strokeStyle = "#fff"; c.strokeText(f.text, f.x, f.y); c.fillStyle = f.c || "#1e8e4e"; c.fillText(f.text, f.x, f.y); }
-    else if (f.flash) { O(f.x, f.y, 90 * f.life, 90 * f.life, "#ffdf70"); O(f.x, f.y, 52 * f.life, 52 * f.life, "#fff"); }
+    else if (f.flash) { const r = (f.s || 90) * f.life; O(f.x, f.y, r, r, "#ffdf70"); O(f.x, f.y, r * .58, r * .58, "#fff"); }
     else if (f.ring) { c.strokeStyle = "#ff8a2b"; c.lineWidth = 9 * f.life; c.beginPath(); c.arc(f.x, f.y, 20 + (1 - f.life) * 130, 0, 7); c.stroke(); }
     else if (f.smoke) { f.age = (f.age || 0) + dt; c.globalAlpha = Math.max(0, Math.min(.5, f.life * .4) * Math.min(1, f.age * 2.5 - .3)); const r = f.r * Math.max(.3, 2 - f.life * .5); O(f.x, f.y, r, r, "#7d828c"); }
+    else if (f.chunk) { f.vy += 620 * dt; f.a += f.va * dt; c.save(); c.translate(f.x, f.y); c.rotate(f.a); c.fillStyle = f.c; c.fillRect(-f.r, -f.r * .6, f.r * 2, f.r * 1.2); c.restore(); }
     else { f.vy += 260 * dt; O(f.x, f.y, f.r, f.r, f.c); }
     c.globalAlpha = 1;
   }
   g.fx = g.fx.filter(f => f.life > 0);
 }
+/* Kurzes Wackeln des ganzen Bildes; leicht vergrößert, damit am Rand nichts leer bleibt */
+function burgShake(c, s, t, h) {
+  if (!s || calm()) return; s = Math.min(1.2, s); c.translate(450, h / 2); c.scale(1 + .032 * s, 1 + .032 * s); c.translate(-450 + Math.sin(t * 71) * 9 * s, -h / 2 + Math.cos(t * 57) * 4.5 * s);
+}
 function burgDraw(dt, t) {
   const c = burgView(360); if (!c) return;
   const still = calm(), { R, O, P } = burgPen(c), lvl = Math.min(4, BURG.lives - G.lives), gloom = lvl * 5;
+  G.shake = Math.max(0, G.shake - dt * 1.6); G.recoil = Math.max(0, G.recoil - dt * 2.6);
+  c.save(); burgShake(c, G.shake, t, 360);
   const sky = c.createLinearGradient(0, 0, 0, 220); sky.addColorStop(0, `hsl(205 ${84 - gloom * 2}% ${76 - gloom}%)`); sky.addColorStop(1, `hsl(${205 - gloom * 8.5} 80% ${94 - gloom * .6}%)`); R(0, 0, 900, 360, sky);
   O(770, 58, 28, 28, "#ffe08a");
   for (let i = 0; i < 3; i++) { const x = still ? 250 + i * 260 : ((t * 8 + i * 330) % 1060) - 80, y = 46 + i * 24; O(x, y, 34, 12, "#fff"); O(x + 22, y - 8, 22, 12, "#fff"); }
   O(330, 235, 260, 70, "#a9d79a"); O(700, 240, 320, 85, "#98cc88"); R(0, 212, 900, 148, "#7fbf6a");
   P([[150, 245], [900, 222], [900, 326], [150, 306]], "#d9c08f");
-  G.shake = Math.max(0, G.shake - dt * 1.6); G.recoil = Math.max(0, G.recoil - dt * 4);
-  c.save(); if (!still) c.translate(Math.sin(t * 60) * 6 * Math.min(1, G.shake), Math.cos(t * 47) * 2 * Math.min(1, G.shake));
   if (G.ruin) burgRuin(c, dt);
   else { burgCastle(c, lvl, t, still, G.recoil); if (lvl >= 3 && !still && Math.random() < dt * (lvl - 1)) G.fx.push({ x: 60 + Math.random() * 60, y: 140, vx: 8, vy: -26, life: 1.6, r: 8 + Math.random() * 7, smoke: true }); }
-  c.restore();
   // Zu sehen sind die nächsten fünf und alle, die schon vorgerückt sind; der erste in der Reihe ist das Ziel
   const target = !G.over && !G.locked ? G.queue[0] : null, next = new Set(G.queue.slice(0, 5));
   const vis = G.words.filter(w => w.dying || w.storm || !w.done && (next.has(w) || w.miss > 0 && w.miss < 3)).sort((a, b) => (a === target) - (b === target) || a.lane - b.lane);
@@ -2277,21 +2318,20 @@ function burgDraw(dt, t) {
   }
   const b = G.ball;
   if (b) {
-    b.t += dt / b.dur; const p = Math.min(1, b.t), sx = 168, sy = 124, x = sx + (b.tx - sx) * p, y = sy + (b.ty - sy) * p - Math.sin(p * Math.PI) * 70;
-    O(x, y, 9, 9, "#23272f"); if (p < .25) O(180, 122, 22 * (1 - p * 3), 16 * (1 - p * 3), "#ffb347");
+    b.t += dt / b.dur; const p = Math.min(1, b.t), sx = MUZZLE.x, sy = MUZZLE.y, x = sx + (b.tx - sx) * p, y = sy + (b.ty - sy) * p - Math.sin(p * Math.PI) * 70;
+    O(x, y, 9, 9, "#23272f"); O(x - 3, y - 3, 2.6, 2.6, "#7b818d");
     if (p >= 1) {
-      G.ball = null; burgBeep(b.hit ? "good" : "miss");
+      G.ball = null; burgBeep(b.hit ? "crash" : "miss"); G.shake = Math.max(G.shake, b.hit ? .75 : .25);
+      if (b.hit) { G.fx.push({ x: b.tx, y: b.ty, vx: 0, vy: 0, life: .9, flash: true, s: 56 }, { x: b.tx, y: b.ty, vx: 0, vy: 0, life: .8, ring: true });
+        if (!calm()) for (let i = 0; i < 9; i++) { const a = -Math.random() * 3.14, v = 120 + Math.random() * 220; G.fx.push({ x: b.tx, y: b.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.3, r: 5 + Math.random() * 6, chunk: true, a: Math.random() * 6, va: (Math.random() - .5) * 16, c: ["#b4bcc9", "#7e8696", "#5d6472"][i % 3] }); } }
       for (let i = 0; i < (b.hit ? 22 : 10); i++) { const a = Math.random() * 6.3, v = 60 + Math.random() * (b.hit ? 190 : 70); G.fx.push({ x: b.tx, y: b.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 1, c: b.hit ? `hsl(${b.w.hue} 80% ${50 + Math.random() * 30}%)` : "#b89a63", r: 3 + Math.random() * 5 }); }
       if (b.label) G.fx.push({ x: b.tx, y: b.ty - 30, vx: 0, vy: -45, life: 1.3, text: b.label });
     }
   }
-  burgFx(c, O, dt, G);
+  burgFx(c, O, dt, G); c.restore();
 }
-/* Stärke eines Gegners (0 bis 3): je öfter das Wort danebenging, desto stärker; Treffer in Folge schwächen ihn wieder */
-function burgTier(v) {
-  const s = statOf("v:" + v.en); if (!s) return 0;
-  const n = s.w - 2 * Math.min(3, s.streak); return n >= 7 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;
-}
+/* Stärke eines Gegners: neue Wörter beginnen als Ritter (1), siehe recordStat() */
+function burgTier(v) { const s = statOf("v:" + v.en); return s ? Math.floor(s.danger) : 1; }
 /* Ritter, schaut nach links. kind = Helm und Waffe, hue = Wappenfarbe, tier = Stärke: 0 Knappe, 1 Ritter, 2 Hauptmann mit Hörnern, 3 Schwarzer Ritter */
 function burgEnemy(c, O, P, R, w, x, y, hop) {
   const T = w.tier || 0, steel = ["#b4bcc9", "#8b93a3", "#5d6472", "#2c2f3a"][T], dark = ["#7e8696", "#5f6777", "#3b404c", "#15171e"][T], lite = ["#dfe4eb", "#b9c0cc", "#8a92a1", "#565b6b"][T];
@@ -2335,20 +2375,20 @@ function burgEnemy(c, O, P, R, w, x, y, hop) {
   c.restore();
 }
 
-/* ---------- Bonusspiel „Nachtangriff“: 3 Minuten Action ohne Vokabeln ----------
+/* ---------- Bonusspiel „Nachtangriff“: 2 Minuten Action ohne Vokabeln ----------
    Zählt nur Spielzeit: Wechselt man den Tab, bleibt die Uhr stehen. Ein Treffer kostet Punkte und Extras, beendet aber nichts. */
 const INV = { h: 520, y: 482 };
 function invOffer() {
   G.locked = true; burgHud(); burgBeep("win");
   burgPanel(el("h3", {}, "🚀 Bonusspiel freigeschaltet!"),
-    el("p", {}, "Nachtangriff! 3 Minuten lang nur schießen, keine Vokabeln. Danach geht es mit der Burg weiter."),
+    el("p", {}, "Nachtangriff! 2 Minuten lang nur schießen, keine Vokabeln. Danach geht es mit der Burg weiter."),
     el("p", { class: "muted" }, "Steuern: Pfeiltasten ← → und Leertaste. Am Handy oder mit der Maus: gedrückt halten und ziehen, geschossen wird von selbst."),
     el("div", { class: "row" }, burgBtn("🚀 Los geht's!", invStart), burgBtn("Überspringen", invSkip, "")));
 }
 function invSkip() { G.bonusDone = true; burgSet().bank = 0; save(); burgNext(); }
 function invStart() {
   G.bonusDone = true; burgSet().bank = 0; save();
-  V = { left: BURG.bonusSecs, x: 450, aim: null, keys: {}, shots: [], bombs: [], foes: [], drops: [], fx: [], ufo: null, ufoIn: 12, wave: 0, score: 0, cd: 0, hurt: 0, rapid: 0, dbl: 0, shield: 0, dir: 1, dt: .016, end: false,
+  V = { left: BURG.bonusSecs, x: 450, aim: null, keys: {}, shots: [], bombs: [], foes: [], drops: [], fx: [], ufo: null, ufoIn: 12, wave: 0, score: 0, cd: 0, hurt: 0, rapid: 0, dbl: 0, shield: 0, dir: 1, dt: .016, shake: 0, end: false,
     stars: Array.from({ length: 70 }, () => [Math.random() * 900, Math.random() * 430, Math.random() * 1.6 + .4]) };
   invWave(); $("burgCanvas").classList.add("space"); burgHud(); burgTune(); burgRun();
   burgPanel(el("p", { class: "muted" }, "← → bewegen, Leertaste schießen. Fang die Extras: ", el("b", {}, "R"), " Schnellfeuer, ", el("b", {}, "2"), " Doppelschuss, ", el("b", {}, "S"), " Schutzschild."), burgBtn("Bonusspiel beenden", invEnd, ""));
@@ -2382,8 +2422,8 @@ function invStep(dt) {
   if (V.ufo) { V.ufo.x += 150 * dt; if (V.ufo.x > 950) { V.ufo = null; V.ufoIn = 16; } }
   for (const s of V.shots) {
     const f = V.foes.find(f => !f.gone && Math.abs(f.x - s.x) < 22 && Math.abs(f.y - 14 - s.y) < 22);
-    if (f) { f.gone = s.gone = true; V.score += f.pts; invBurst(f.x, f.y - 14, f.hue, 12); burgBeep("pop"); if (Math.random() < .08) invDrop(f.x, f.y); }
-    else if (V.ufo && Math.abs(V.ufo.x - s.x) < 32 && Math.abs(V.ufo.y - s.y) < 18) { s.gone = true; V.score += 150; invBurst(V.ufo.x, V.ufo.y, 50, 26); invDrop(V.ufo.x, V.ufo.y); V.fx.push({ x: V.ufo.x, y: V.ufo.y + 30, vx: 0, vy: 10, life: 1.4, text: "+150" }); V.ufo = null; V.ufoIn = 16; burgBeep("boom"); }
+    if (f) { f.gone = s.gone = true; V.score += f.pts; invBurst(f.x, f.y - 14, f.hue, 12); V.shake = Math.max(V.shake, .12); burgBeep("pop"); if (Math.random() < .08) invDrop(f.x, f.y); }
+    else if (V.ufo && Math.abs(V.ufo.x - s.x) < 32 && Math.abs(V.ufo.y - s.y) < 18) { s.gone = true; V.score += 150; invBurst(V.ufo.x, V.ufo.y, 50, 26); invDrop(V.ufo.x, V.ufo.y); V.fx.push({ x: V.ufo.x, y: V.ufo.y + 30, vx: 0, vy: 10, life: 1.4, text: "+150" }); V.ufo = null; V.ufoIn = 16; V.shake = .6; burgBeep("boom"); }
   }
   for (const d of V.drops) { d.y += 115 * dt; if (Math.abs(d.x - V.x) < 36 && Math.abs(d.y - INV.y + 8) < 24) { d.gone = true; V[{ R: "rapid", 2: "dbl", S: "shield" }[d.k]] = 12; V.score += 20; burgBeep("power"); } }
   const keep = a => a.filter(o => !o.gone && o.y > -20 && o.y < 530);
@@ -2395,18 +2435,28 @@ function invDrop(x, y) { V.drops.push({ x, y, k: ["R", "2", "S"][Math.floor(Math
 function invHit(force) {
   if (V.hurt && !force) return;
   if (V.shield && !force) { V.shield = 0; V.hurt = .6; invBurst(V.x, INV.y - 10, 200, 16); burgBeep("pop"); return; }
-  V.hurt = 1.6; V.rapid = V.dbl = 0; V.score = Math.max(0, V.score - 50); invBurst(V.x, INV.y - 10, 20, 30); V.fx.push({ x: V.x, y: INV.y - 50, vx: 0, vy: -30, life: 1.3, text: "−50", c: "#c8382d" }); burgBeep("boom");
+  V.hurt = 1.6; V.rapid = V.dbl = 0; V.score = Math.max(0, V.score - 50); V.shake = .9; invBurst(V.x, INV.y - 10, 20, 30); V.fx.push({ x: V.x, y: INV.y - 50, vx: 0, vy: -30, life: 1.3, text: "−50", c: "#c8382d" }); burgBeep("boom");
 }
 function invEnd() {
   if (!V || V.end) return;
-  V.end = true; const s = burgSet(), rec = V.score > s.inv; if (rec) s.inv = V.score; save(); burgTune(); burgBeep("win");
+  V.end = true; const best = invBest(), rec = V.score > best, mine = { t: Date.now(), score: V.score, wave: V.wave };
+  if (V.score) (state.bonus = state.bonus || []).push(mine); save(); burgTune(); burgBeep("win");
   burgPanel(el("h3", {}, "🌙 Nachtangriff vorbei!"), el("p", { class: "gradebig" }, `${V.score} Bonuspunkte`),
-    rec ? el("p", { class: "fbgood" }, "⭐ Neuer Bonus-Rekord!") : el("p", { class: "muted" }, `Bonus-Rekord: ${s.inv}`), el("p", { class: "muted" }, `Du bist bis Welle ${V.wave} gekommen.`),
-    burgBtn("🏰 Zurück zur Burg", () => { V = null; $("burgCanvas").classList.remove("space"); burgHud(); burgNext(); }));
+    rec ? el("p", { class: "fbgood" }, "⭐ Neuer Bonus-Rekord!") : el("p", { class: "muted" }, `Bonus-Rekord: ${best}`), el("p", { class: "muted" }, `Du bist bis Welle ${V.wave} gekommen.`),
+    burgBtn("🏰 Zurück zur Burg", () => { V = null; $("burgCanvas").classList.remove("space"); burgHud(); burgNext(); }), invScores(mine));
+}
+const invBest = () => Math.max(0, ...(state.bonus || []).map(g => g.score));
+/* Bestenliste des Bonusspiels: die zehn besten Ergebnisse, das eben gespielte ist markiert */
+function invScores(mine) {
+  const top = (state.bonus || []).slice().sort((a, b) => b.score - a.score || a.t - b.t).slice(0, 10); if (!top.length) return null;
+  return el("div", { class: "binv" }, el("h3", {}, "🏆 Bestenliste Nachtangriff"), el("table", { class: "stats" },
+    el("thead", {}, el("tr", {}, ...["Platz", "Punkte", "Welle", "Datum"].map(x => el("th", {}, x)))),
+    el("tbody", {}, ...top.map((g, i) => el("tr", g === mine ? { class: "mine" } : {}, el("td", {}, ["🥇", "🥈", "🥉"][i] || `${i + 1}.`), el("td", {}, String(g.score)), el("td", {}, String(g.wave)), el("td", {}, new Date(g.t).toLocaleDateString("de-DE")))))));
 }
 function invDraw(t) {
   const c = burgView(INV.h); if (!c) return;
-  const { R, O, P } = burgPen(c), still = calm(), g = c.createLinearGradient(0, 0, 0, INV.h); g.addColorStop(0, "#141433"); g.addColorStop(1, "#3b2f6b"); R(0, 0, 900, INV.h, g);
+  const { R, O, P } = burgPen(c), still = calm(); V.shake = Math.max(0, V.shake - V.dt * 2); c.save(); burgShake(c, V.shake, t, INV.h);
+  const g = c.createLinearGradient(0, 0, 0, INV.h); g.addColorStop(0, "#141433"); g.addColorStop(1, "#3b2f6b"); R(0, 0, 900, INV.h, g);
   for (const [x, y, r] of V.stars) { c.globalAlpha = still ? .8 : .5 + .5 * Math.abs(Math.sin(t * r + x)); O(x, y, r, r, "#fff"); }
   c.globalAlpha = 1; O(800, 70, 32, 32, "#f3ecc9"); O(788, 62, 27, 27, "#1b1a3f");
   R(0, 496, 900, 24, "#7a808c"); for (let i = 0; i < 23; i++) R(i * 40, 486, 24, 12, "#7a808c");
@@ -2418,11 +2468,14 @@ function invDraw(t) {
   for (const d of V.drops) { O(d.x, d.y, 15, 15, { R: "#e2432a", 2: "#2f6fdb", S: "#1e8e4e" }[d.k]); c.fillStyle = "#fff"; c.fillText(d.k, d.x, d.y + 1); }
   c.textBaseline = "alphabetic";
   if (!(V.hurt && !still && Math.floor(t * 12) % 2)) {
-    const x = V.x, y = INV.y; c.fillStyle = "#c3c9d4"; for (const d of V.dbl ? [-13, 13] : [0]) { c.beginPath(); c.roundRect(x + d - 7, y - 34, 14, 30, 5); c.fill(); }
-    c.fillStyle = "#9aa3b2"; c.beginPath(); c.roundRect(x - 26, y - 14, 52, 16, 7); c.fill(); O(x - 15, y + 4, 8, 8, "#6b4a2f"); O(x + 15, y + 4, 8, 8, "#6b4a2f");
+    const x = V.x, y = INV.y;
+    for (const d of V.dbl ? [-13, 13] : [0]) { const m = c.createLinearGradient(x + d - 9, 0, x + d + 9, 0); m.addColorStop(0, "#5c4a33"); m.addColorStop(.35, "#e0bd7c"); m.addColorStop(1, "#3a2b1d"); c.fillStyle = m;
+      c.beginPath(); c.moveTo(x + d - 6, y - 38); c.lineTo(x + d + 6, y - 38); c.lineTo(x + d + 9, y - 6); c.lineTo(x + d - 9, y - 6); c.closePath(); c.fill(); c.fillRect(x + d - 8.5, y - 41, 17, 5); c.fillRect(x + d - 9, y - 24, 18, 3); O(x + d, y - 41, 5, 1.8, "#0e0c0a"); }
+    c.fillStyle = "#7a5230"; c.beginPath(); c.roundRect(x - 27, y - 13, 54, 14, 5); c.fill(); R(x - 24, y - 8, 48, 2, "#3c260f");
+    for (const s of [-19, 19]) { O(x + s, y + 3, 9.5, 9.5, "#2b2e35"); O(x + s, y + 3, 7.5, 7.5, "#7a5230"); O(x + s, y + 3, 2.6, 2.6, "#2b2e35"); }
   }
   if (V.shield) { c.strokeStyle = "#7de3ff"; c.lineWidth = 3; c.beginPath(); c.arc(V.x, INV.y - 12, 40, 0, 7); c.stroke(); }
-  burgFx(c, O, V.dt, V);
+  burgFx(c, O, V.dt, V); c.restore();
 }
 const INV_KEYS = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right", " ": "fire" };
 addEventListener("keydown", e => { if (V && !V.end && INV_KEYS[e.key] && !$("tab-burg").classList.contains("hidden")) { V.keys[INV_KEYS[e.key]] = true; e.preventDefault(); } });
