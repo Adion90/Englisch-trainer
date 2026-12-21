@@ -1974,6 +1974,15 @@ let G = null, V = null, burgLoop = 0, burgAudio = null;
 const burgSet = () => { const s = state.settings.burg || (state.settings.burg = {}); s.sound ??= true; s.music ??= true; s.bank ??= 0; return s; };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* Im Spiel erst speichern, wenn der Browser gerade nichts zu tun hat; beim Schließen der Seite sofort */
+let burgSaving = 0;
+function burgSave() {
+  if (burgSaving) return; const run = () => { burgSaving = 0; save(); };
+  burgSaving = window.requestIdleCallback ? requestIdleCallback(run, { timeout: 2500 }) : setTimeout(run, 1200);
+}
+addEventListener("pagehide", () => { if (burgSaving) save(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && burgSaving) save(); });
+
 /* Antwort prüfen: „to“ und Artikel sind egal, Zusätze in Klammern auch; die Form aus dem Beispielsatz zählt ebenfalls */
 function burgAnswers(v) {
   const gap = parseGaps(vocabItem(v).text).find(p => typeof p !== "string");
@@ -1986,7 +1995,8 @@ const burgHead = v => v.en.replace(/\s*\(.*?\)/g, "").trim();
 function burgSynonym(v, input) {
   const parts = de => de.toLowerCase().replace(/\(.*?\)/g, "").split(/[,;]/).map(x => x.trim()).filter(Boolean);
   const mine = new Set(parts(v.de));
-  return activeVocab().some(o => o.en !== v.en && burgMatches(o, input) && parts(o.de).some(d => mine.has(d)));
+  const all = G ? G.vocab || (G.vocab = activeVocab().map(o => ({ en: o.en, de: o.de, ex: o.ex, unit: o.unit, parts: parts(o.de) }))) : activeVocab().map(o => ({ ...o, parts: parts(o.de) }));
+  return all.some(o => o.en !== v.en && o.parts.some(d => mine.has(d)) && burgMatches(o, input));
 }
 /* Alle aktiven Vokabeln, neueste zuerst: aktuelle Unit, dann rückwärts durchs Buch, in jeder Unit von hinten nach vorn */
 function burgNewest() {
@@ -2026,7 +2036,7 @@ function burgSetup() {
 }
 function burgStart() {
   const pick = burgSetup(); if (!pick) return;
-  const go = () => { G.start = Date.now(); burgNext(); $("burgGame").scrollIntoView({ block: "nearest" }); };
+  const go = () => { G.start = Date.now(); burgSynonym(G.words[0].v, "x"); burgNext(); $("burgGame").scrollIntoView({ block: "nearest" }); };
   burgPanel(el("h3", {}, `👀 Möchtest du dir die ${pick.length} Vokabeln vorher noch einmal ansehen?`),
     el("div", { class: "row" }, burgBtn("Ja, zeig sie mir", () => {
       burgPanel(el("div", { class: "row", style: "justify-content:space-between" }, el("h3", { style: "margin:0" }, `📜 Diese ${pick.length} Vokabeln kommen gleich`), burgBtn("⚔ Bereit", go)),
@@ -2086,14 +2096,14 @@ function burgShoot(input) {
     const pts = [100, 60, 30][w.miss] * burgMult(); G.score += pts; if (!G.bonusDone) burgSet().bank += pts;
     burgFire(w, true, `+${pts}`);
     const s = burgStreak(w); burgMsg(`✔ Treffer! ${burgStars(s)}${s >= 3 ? (w.was ? " Sitzt immer noch!" : " Dieses Wort sitzt jetzt!") : w.tier > burgTier(w.v) ? ` Beim nächsten Mal ist er nur noch ${["ein Knappe", "ein Ritter", "ein Hauptmann"][burgTier(w.v)]}.` : ""}`, "good");
-    save(); burgHud();
+    burgSave(); burgHud();
     setTimeout(() => { if (G === game) { w.dying = false; burgNext(); } }, fly + 550);
     return;
   }
   G.combo = 0; w.miss++; w.wrong++; w.tier = Math.max(w.tier, burgTier(w.v));
   const reached = w.miss >= BURG.steps, near = !giveUp && isNear(n, burgNorm(burgHead(w.v)));
   if (!reached) G.queue.push(w);   // ganz hinten anstellen: erst sind alle anderen dran
-  burgFire(w, false); save(); burgHud();
+  burgFire(w, false); burgSave(); burgHud();
   const show = () => {
     if (G !== game || G.over) return;
     if (reached) { G.lives--; w.storm = 0; burgBoom(); if (!G.lives) burgCollapse(); }
@@ -2131,9 +2141,11 @@ function burgTone(A, out, f, f2, at, len, vol, type) {
   const o = A.createOscillator(), g = A.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, at); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, at + len);
   g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(vol, at + .008); g.gain.exponentialRampToValueAtTime(.0001, at + len); o.connect(g).connect(out); o.start(at); o.stop(at + len + .02);
 }
+let burgHiss = null;
 function burgNoise(A, at, len, vol, freq) {
-  const n = Math.floor(A.sampleRate * len), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
-  const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; f.type = "lowpass"; f.frequency.value = freq; g.gain.value = vol; s.connect(f).connect(g).connect(A.destination); s.start(at);
+  if (!burgHiss) { burgHiss = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = burgHiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = burgHiss; f.type = "lowpass"; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len); s.connect(f).connect(g).connect(A.destination); s.start(at, Math.random() * .05, len);
 }
 function burgBeep(kind) {
   if (!burgSet().sound) return;
@@ -2271,15 +2283,30 @@ function burgRun() {
   cancelAnimationFrame(burgLoop); let last = performance.now();
   const step = now => {
     if (!G || $("tab-burg").classList.contains("hidden") || $("burgGame").classList.contains("hidden")) return;
-    const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now;
+    burgPace(now - last); const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now;
     if (V) { invStep(dt); invDraw(now / 1000); } else burgDraw(dt, now / 1000);
     burgLoop = requestAnimationFrame(step);
   };
   burgLoop = requestAnimationFrame(step);
 }
+/* Gleichbleibende Hintergründe einmal malen und dann kopieren */
+const burgBacks = new Map();
+function burgBack(c, key, h, paint) {
+  key += "|" + burgK; let s = burgBacks.get(key);
+  if (!s) { if (burgBacks.size > 8) burgBacks.clear(); s = document.createElement("canvas"); s.width = Math.ceil(900 * burgK); s.height = Math.ceil(h * burgK); const g = s.getContext("2d"); g.scale(burgK, burgK); paint(g, burgPen(g)); burgBacks.set(key, s); }
+  c.drawImage(s, 0, 0, s.width / burgK, s.height / burgK);
+}
+let burgK = 1, burgRes = 2, burgSlow = 0, burgFrames = 0;
+/* Kommt der Rechner dauerhaft nicht nach, etwas gröber zeichnen statt zu ruckeln */
+function burgPace(ms) {
+  if (ms > 200) return;   // Pause, z. B. Fenster im Hintergrund
+  burgFrames++; if (ms > 24) burgSlow++;
+  if (burgFrames >= 120) { if (burgSlow > 40 && burgRes > 1) burgRes -= .5; burgFrames = burgSlow = 0; }
+}
 function burgView(h) {
-  const cv = $("burgCanvas"), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(cv.clientWidth * dpr), k = cw / 900, ch = Math.round(h * k); if (!cw) return null;
+  const cv = $("burgCanvas"), dpr = Math.min(burgRes, devicePixelRatio || 1), cw = Math.round(cv.clientWidth * dpr), k = cw / 900, ch = Math.round(h * k); if (!cw) return null;
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  if (burgK !== k) { burgK = k; burgSprites.clear(); burgBacks.clear(); }
   const c = cv.getContext("2d"); c.setTransform(k, 0, 0, k, 0, 0); return c;
 }
 function burgFx(c, O, dt, g) {
@@ -2305,11 +2332,12 @@ function burgDraw(dt, t) {
   const still = calm(), { R, O, P } = burgPen(c), lvl = Math.min(4, BURG.lives - G.lives), gloom = lvl * 5;
   G.shake = Math.max(0, G.shake - dt * 1.6); G.recoil = Math.max(0, G.recoil - dt * 2.6);
   c.save(); burgShake(c, G.shake, t, 360);
-  const sky = c.createLinearGradient(0, 0, 0, 220); sky.addColorStop(0, `hsl(205 ${84 - gloom * 2}% ${76 - gloom}%)`); sky.addColorStop(1, `hsl(${205 - gloom * 8.5} 80% ${94 - gloom * .6}%)`); R(0, 0, 900, 360, sky);
-  O(770, 58, 28, 28, "#ffe08a");
+  burgBack(c, "tag" + lvl, 360, (c, { R, O, P }) => {
+    const sky = c.createLinearGradient(0, 0, 0, 220); sky.addColorStop(0, `hsl(205 ${84 - gloom * 2}% ${76 - gloom}%)`); sky.addColorStop(1, `hsl(${205 - gloom * 8.5} 80% ${94 - gloom * .6}%)`); R(0, 0, 900, 360, sky);
+    O(770, 58, 28, 28, "#ffe08a"); O(330, 235, 260, 70, "#a9d79a"); O(700, 240, 320, 85, "#98cc88"); R(0, 212, 900, 148, "#7fbf6a");
+    P([[150, 245], [900, 222], [900, 326], [150, 306]], "#d9c08f");
+  });
   for (let i = 0; i < 3; i++) { const x = still ? 250 + i * 260 : ((t * 8 + i * 330) % 1060) - 80, y = 46 + i * 24; O(x, y, 34, 12, "#fff"); O(x + 22, y - 8, 22, 12, "#fff"); }
-  O(330, 235, 260, 70, "#a9d79a"); O(700, 240, 320, 85, "#98cc88"); R(0, 212, 900, 148, "#7fbf6a");
-  P([[150, 245], [900, 222], [900, 326], [150, 306]], "#d9c08f");
   if (G.ruin) burgRuin(c, dt);
   else { burgCastle(c, lvl, t, still, G.recoil); if (lvl >= 3 && !still && Math.random() < dt * (lvl - 1)) G.fx.push({ x: 60 + Math.random() * 60, y: 140, vx: 8, vy: -26, life: 1.6, r: 8 + Math.random() * 7, smoke: true }); }
   // Zu sehen sind die nächsten fünf und alle, die schon vorgerückt sind; der erste in der Reihe ist das Ziel
@@ -2344,11 +2372,24 @@ function burgDraw(dt, t) {
 /* Stärke eines Gegners: neue Wörter beginnen als Ritter (1), siehe recordStat() */
 function burgTier(v) { const s = statOf("v:" + v.en); return s ? Math.floor(s.danger) : 1; }
 /* Ritter, schaut nach links. kind = Helm und Waffe, hue = Wappenfarbe, tier = Stärke: 0 Knappe, 1 Ritter, 2 Hauptmann mit Hörnern, 3 Schwarzer Ritter */
-function burgEnemy(c, O, P, R, w, x, y, hop) {
+/* Fertig gemalte Ritter zwischenspeichern: Neu malen kostet pro Bild viel Zeit, Kopieren fast nichts */
+const burgSprites = new Map();
+function burgEnemy(c, O, P, R, w, x, y, hop, size = 1) {
+  const T = w.tier || 0, hue = T === 3 ? 0 : Math.round(w.hue / 30) * 30 % 360, res = burgK * size, key = `${w.kind}|${T}|${hue}|${res}`;
+  O(x, y + (hop + 5) * size, (25 + T * 5) * size, (6 + T) * size, "rgba(0,0,0,.22)");
+  let s = burgSprites.get(key);
+  if (!s) {
+    if (burgSprites.size > 120) burgSprites.clear();
+    s = document.createElement("canvas"); s.width = Math.ceil(170 * res); s.height = Math.ceil(165 * res);
+    const g = s.getContext("2d"), pen = burgPen(g); g.scale(res, res); burgKnight(g, pen.O, pen.P, pen.R, { kind: w.kind, tier: T, hue }, 85, 140, 0); burgSprites.set(key, s);
+  }
+  const px = v => Math.round(v * burgK) / burgK;   // genau auf ganze Bildpunkte setzen, sonst wird jedes Mal neu umgerechnet
+  c.drawImage(s, px(x - 85 * size), px(y - 140 * size), s.width / burgK, s.height / burgK);
+}
+function burgKnight(c, O, P, R, w, x, y, hop) {
   const T = w.tier || 0, steel = ["#b4bcc9", "#8b93a3", "#5d6472", "#2c2f3a"][T], dark = ["#7e8696", "#5f6777", "#3b404c", "#15171e"][T], lite = ["#dfe4eb", "#b9c0cc", "#8a92a1", "#565b6b"][T];
   const col = T === 3 ? "#a3161f" : `hsl(${w.hue} ${T ? 70 : 60}% ${T === 2 ? 38 : 48}%)`, colD = T === 3 ? "#5e0b12" : `hsl(${w.hue} 65% ${T === 2 ? 24 : 32}%)`, eye = ["#ffe08a", "#ffc23d", "#ff7a2b", "#ff2f2f"][T];
   const L = (pts, f, lw) => { c.strokeStyle = f; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); };
-  O(x, y + hop + 5, 25 + T * 5, 6 + T, "rgba(0,0,0,.22)");
   c.save(); c.translate(x, y + 4); const k = 1 + T * .15; c.scale(k, k);
   if (T === 3) O(0, -30, 36, 40, "rgba(190,20,30,.16)");
   // Umhang
@@ -2482,11 +2523,14 @@ function invStep(dt) {
   if ((V.keys.fire || V.aim != null) && !V.cd) { V.cd = V.rapid ? .12 : .25; for (const d of V.dbl ? [-13, 13] : [0]) V.shots.push({ x: V.x + d, y: INV.y - 40 }); burgBeep("zap"); }
   for (const s of V.shots) s.y -= 760 * dt;
   // Formation: hin und her, am Rand eine Stufe tiefer; je weniger übrig sind, desto schneller
-  const sp = (30 + V.wave * 8 + (1 - V.foes.length / V.total) * 90) * dt * V.dir; let turn = false;
+  const sp = (34 + V.wave * 9 + (1 - V.foes.length / V.total) * 95) * dt * V.dir; let turn = false;
   for (const f of V.foes) { f.x += sp; if (f.x < 34 && V.dir < 0 || f.x > 866 && V.dir > 0) turn = true; }
   if (turn) { V.dir *= -1; for (const f of V.foes) f.y += 15; }
   if (V.foes.some(f => f.y > 425)) { invHit(true); if (V.dead) return; const up = Math.max(...V.foes.map(f => f.y)) - 260; for (const f of V.foes) f.y -= up; }
-  if (V.foes.length && Math.random() < dt * (V.boss ? .25 : .35 + V.wave * .08)) { const f = V.foes[Math.floor(Math.random() * V.foes.length)]; invBomb(f.x, f.y + 6, 0, 140 + V.wave * 8); }
+  if (V.foes.length && Math.random() < dt * (V.boss ? .45 : .6 + V.wave * .13)) {
+    const f = V.foes[Math.floor(Math.random() * V.foes.length)], v = 145 + Math.min(12, V.wave) * 9, aimed = V.wave > 1 && Math.random() < .3;   // knapp ein Drittel fliegt in ihre Richtung
+    invBomb(f.x, f.y + 6, aimed ? Math.max(-80, Math.min(80, (V.x - f.x) / ((INV.y - f.y) / v))) : 0, v);
+  }
   const B = V.boss; if (B) { B.age += dt; B.flash = Math.max(0, B.flash - dt); INV_BOSSES[B.k].step(B, dt); if (V.dead) return; }
   for (const b of V.bombs) {
     if (b.kind === "kugel") b.vx += Math.max(-1, Math.min(1, (V.x - b.x) / 60)) * 210 * dt, b.vx = Math.max(-130, Math.min(130, b.vx));
@@ -2589,12 +2633,16 @@ function invBossDraw(c, b, t) {
 function invDraw(t) {
   const c = burgView(INV.h); if (!c) return;
   const { R, O, P } = burgPen(c), still = calm(); V.shake = Math.max(0, V.shake - V.dt * 2); c.save(); burgShake(c, V.shake, t, INV.h);
-  const g = c.createLinearGradient(0, 0, 0, INV.h), B = V.boss; g.addColorStop(0, B ? "#2b1030" : "#141433"); g.addColorStop(1, B ? "#5a2348" : "#3b2f6b"); R(0, 0, 900, INV.h, g);
-  for (const [x, y, r] of V.stars) { c.globalAlpha = still ? .8 : .5 + .5 * Math.abs(Math.sin(t * r + x)); O(x, y, r, r, "#fff"); }
-  c.globalAlpha = 1; O(840, 60, 28, 28, "#f3ecc9"); O(829, 53, 24, 24, B ? "#2b1030" : "#1b1a3f");
+  const B = V.boss;
+  burgBack(c, B ? "boss" : "nacht", INV.h, (c, { R, O }) => {
+    const g = c.createLinearGradient(0, 0, 0, INV.h); g.addColorStop(0, B ? "#2b1030" : "#141433"); g.addColorStop(1, B ? "#5a2348" : "#3b2f6b"); R(0, 0, 900, INV.h, g);
+    c.globalAlpha = .75; for (const [x, y, r] of V.stars.slice(14)) O(x, y, r, r, "#fff"); c.globalAlpha = 1;
+    O(840, 60, 28, 28, "#f3ecc9"); O(829, 53, 24, 24, B ? "#2b1030" : "#1b1a3f"); R(0, 496, 900, 24, "#7a808c"); for (let i = 0; i < 23; i++) R(i * 40, 486, 24, 12, "#7a808c");
+  });
+  for (const [x, y, r] of V.stars.slice(0, 14)) { c.globalAlpha = still ? .8 : .5 + .5 * Math.abs(Math.sin(t * r + x)); O(x, y, r, r, "#fff"); }
+  c.globalAlpha = 1;
   if (B && B.mode === "warnung") { c.globalAlpha = .22 + .14 * Math.sin(t * 25); R(B.x - 55, B.y, 110, INV.h, "#ff2f2f"); c.globalAlpha = 1; }
-  R(0, 496, 900, 24, "#7a808c"); for (let i = 0; i < 23; i++) R(i * 40, 486, 24, 12, "#7a808c");
-  for (const f of V.foes) { c.save(); c.translate(f.x, f.y + (still ? 0 : Math.sin(t * 5 + f.x * .02) * 2)); c.scale(.5, .5); burgEnemy(c, O, P, R, f, 0, 0, 0); c.restore(); }
+  for (const f of V.foes) burgEnemy(c, O, P, R, f, f.x, f.y + (still ? 0 : Math.sin(t * 5 + f.x * .02) * 2), 0, .5);
   if (B) {
     c.save(); c.translate(B.x, B.y); invBossDraw(c, B, still ? 0 : t); c.restore();
     if (B.flash) { c.globalAlpha = .55; O(B.x, B.y, 44, 40, "#fff"); c.globalAlpha = 1; }
