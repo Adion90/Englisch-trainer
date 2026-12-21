@@ -108,6 +108,22 @@
   table.stats { border-collapse: collapse; width: 100%; font-size: .92rem; }
   table.stats td, table.stats th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
   code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  /* Burgverteidigung */
+  .hud { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-bottom: 8px; font-weight: 600; }
+  .hud .sp { flex: 1; }
+  #burgCanvas { display: block; width: 100%; aspect-ratio: 900 / 360; border-radius: 12px; border: 1px solid var(--line); background: #bfe3ff; }
+  #burgPanel { margin-top: 12px; min-height: 170px; }
+  .btarget { font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+  .bsent { margin: 4px 0 10px; color: var(--muted); }
+  .bform { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bform input { flex: 1; min-width: 200px; font-size: 1.25rem; }
+  .bmsg { margin: 8px 0 0; font-weight: 600; min-height: 1.5em; }
+  .bmsg.good { color: var(--ok); } .bmsg.bad { color: var(--bad); } .bmsg.warn { color: var(--warn); }
+  .bsol { font-size: 1.35rem; margin: 4px 0; } .bsol b { color: var(--ok); }
+  .bwords { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; margin: 10px 0 14px; }
+  .bwords div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .bwords small { display: block; color: var(--muted); }
+  .bstars { color: #d99a00; letter-spacing: 2px; float: right; }
   .hidden { display: none !important; }
   #printArea { display: none; }
   @media print {
@@ -127,6 +143,7 @@
   <h1>📝 Englisch-Lückentexte <span class="muted">· Klasse 6</span></h1>
   <nav id="nav">
     <button data-tab="ueben" class="active">🏠 Üben</button>
+    <button data-tab="burg">🏰 Burg</button>
     <button data-tab="ki">📖 Geschichten</button>
     <button data-tab="statistik">📈 Fortschritt</button>
     <button data-tab="eltern">⚙ Eltern</button>
@@ -147,6 +164,7 @@
       <h2>Hallo! Was möchtest du heute machen?</h2>
       <div class="bigbtns">
         <button class="big bigmain" id="goToday">▶ Heute üben<small id="todayInfo"></small></button>
+        <button class="big" id="goBurg">🏰 Burg verteidigen<small>Vokabelspiel: tippen und treffen</small></button>
         <button class="big" id="goStory">📖 Geschichte<small>ein zusammenhängender Text</small></button>
         <button class="big" id="goMistakes">🔁 Fehler wiederholen<small id="mistakeInfo"></small></button>
         <button class="big" id="goExam">📝 Probe-Schulaufgabe<small id="examInfo"></small></button>
@@ -166,6 +184,33 @@
         <button class="btn hidden" id="btnRetry">Genau das nochmal üben</button>
         <button class="btn" id="btnNew">Neue Übung</button>
       </div>
+    </div>
+  </section>
+
+  <!-- BURGVERTEIDIGUNG -->
+  <section id="tab-burg" class="hidden">
+    <div class="card" id="burgMenu">
+      <h2>🏰 Burgverteidigung</h2>
+      <p>Gegner greifen deine Burg an! Jeder trägt ein deutsches Wort. Tippe das englische Wort und feuere die Kanone ab.</p>
+      <ul>
+        <li>Richtig: Treffer! Falsch: Der Gegner rückt näher und kommt später wieder.</li>
+        <li>Nach 3 Fehlschüssen erreicht er die Burg und du verlierst eins von 5 Leben.</li>
+        <li>Triffst du ein Wort 3-mal in Folge, sitzt es. Sitzen alle Wörter, hast du gewonnen.</li>
+        <li>Du hast Zeit: Die Gegner bewegen sich nur, wenn du danebenschießt.</li>
+      </ul>
+      <div class="row">
+        <label>Welche Wörter? <select id="burgMode">
+          <option value="current">aktuelle Unit</option><option value="all">alles Gelernte gemischt</option><option value="errors">meine Fehler-Wörter</option></select></label>
+        <label>Wie viele Gegner? <select id="burgN">
+          <option value="6">6 (kurz)</option><option value="10">10 (normal)</option><option value="15">15 (lang)</option></select></label>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="burgStart">⚔ Spiel starten</button><span class="muted" id="burgBest"></span></div>
+    </div>
+    <div class="card hidden" id="burgGame">
+      <div class="hud"><span id="burgLives"></span><span id="burgRound"></span><span id="burgScore"></span><span id="burgCombo"></span><span class="sp"></span>
+        <button class="btn" id="burgSound" aria-label="Ton an oder aus"></button><button class="btn" id="burgQuit">Beenden</button></div>
+      <canvas id="burgCanvas" role="img" aria-label="Burg mit Kanone, von rechts rücken Gegner an"></canvas>
+      <div id="burgPanel"></div>
     </div>
   </section>
 
@@ -329,6 +374,7 @@
       <h2>Kurz erklärt</h2>
       <ul>
         <li><b>Für die Tochter:</b> Startseite <b>🏠 Üben</b> – „Heute üben“, „Geschichte“, „Fehler wiederholen“ oder „Probe-Schulaufgabe“. Mehr muss sie nicht einstellen.</li>
+        <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck. Richtig getippte Wörter schießen Gegner ab, bei Fehlern rücken sie näher. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Am besten hält das, wenn sie an mehreren Tagen kurz spielt.</li>
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Lesehilfen</b> (abschaltbar): Signalwörter wie <i>yesterday, already, at the moment</i> sind unterstrichen; vor dem Prüfen kommt eine <b>Kontrollrunde</b>, in der jeder Satz noch einmal ganz gelesen und abgehakt wird.</li>
@@ -954,13 +1000,20 @@ function statOf(key) {
   const s = state.stats[key]; if (!s) return null;
   let r = 0, w = 0, t = 0, lw = false;
   for (const d of Object.values(s.d)) { r += d.r; w += d.w; if (d.t > t) { t = d.t; lw = d.lw; } }
-  return { r, w, t, lastWrong: lw, text: s.text, tag: s.tag };
+  // Serie: vom zuletzt benutzten Gerät rückwärts, bis zu dem Gerät, auf dem es zuletzt einen Fehler gab
+  let streak = 0;
+  for (const d of Object.values(s.d).sort((a, b) => b.t - a.t)) { streak += streakOf(d); if (d.w) break; }
+  return { r, w, t, streak, lastWrong: lw, text: s.text, tag: s.tag };
 }
+/* Richtige Antworten in Folge auf einem Gerät. Ältere Einträge ohne Zähler: was nach der alten Regel saß, sitzt weiter. */
+function streakOf(d) { return d.s ?? (d.lw ? 0 : Math.min(3, d.r)); }
+/* Eine Vokabel „sitzt“, wenn sie dreimal in Folge richtig war */
+function sits(s) { return !!s && s.streak >= 3; }
 function recordStat(item, right) {
   const s = state.stats[item.key] || (state.stats[item.key] = { d: {} });
   s.text = item.text; s.tag = item.tag;
   const d = s.d[state.device] || (s.d[state.device] = { r: 0, w: 0, lw: false, t: 0 });
-  right ? d.r++ : d.w++; d.lw = !right; d.t = Date.now();
+  d.s = right ? streakOf(d) + 1 : 0; right ? d.r++ : d.w++; d.lw = !right; d.t = Date.now();
 }
 /* Sicherung eines anderen Geräts einmischen */
 function mergeState(inc) {
@@ -998,6 +1051,8 @@ function mergeState(inc) {
   state.units = state.units.filter(u => !deleted.has(u.id));
   // Probe-Schulaufgaben beider Geräte
   for (const e of (inc.exams || [])) if (!(state.exams || []).some(x => x.t === e.t)) (state.exams = state.exams || []).push(e);
+  // Spiele der Burgverteidigung
+  for (const g of (inc.games || [])) if (!(state.games || []).some(x => x.t === g.t)) (state.games = state.games || []).push(g);
   // An/Aus-Auswahl: die zuletzt geänderte Einstellung gewinnt
   for (const [k, t] of Object.entries(inc.toggles)) if (!state.toggles[k] || t.t > state.toggles[k].t) state.toggles[k] = t;
   // Geschichten
@@ -1116,7 +1171,7 @@ function weightFor(key) {
   const s = statOf(key);
   if (!s) return 1.3;                                   // neu: leicht bevorzugt
   let w = 1 + 2.5 * s.w / (s.r + s.w) + (s.lastWrong ? 1.5 : 0);
-  if (s.r >= 3 && !s.lastWrong) w *= 0.6;               // sitzt: seltener
+  if (sits(s)) w *= 0.6;               // sitzt: seltener
   if (Date.now() - s.t < 20 * 60 * 1000) w *= 0.25;     // gerade erst dran gewesen
   return w;
 }
@@ -1538,6 +1593,7 @@ function showTab(name) {
   if (name === "statistik") renderStats();
   if (name === "eltern") renderVocabInfo();
   if (name === "ueben") renderStart();
+  if (name === "burg") { if (G) burgRun(); else burgMenu(); }
 }
 $("nav").addEventListener("click", e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
 $("subnav").addEventListener("click", e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
@@ -1896,6 +1952,256 @@ function renderStoryList() {
 }
 $("btnKiPrint").addEventListener("click", () => { const s = storyFromInput(); if (s) printSheet([], s.title, s.paras); });
 
+/* ============================================================
+   BURGVERTEIDIGUNG (Vokabelspiel)
+   Regeln: Treffer = Gegner weg; Fehlschuss = Gegner rückt vor und kommt später wieder.
+   3 Fehlschüsse = 1 Leben weg, 5 Leben. In jeder Runde kommen alle Wörter, die in diesem
+   Spiel noch nicht 3× in Folge getroffen wurden. Kein Zeitdruck: Gegner rücken nur bei Fehlern vor.
+   ============================================================ */
+const BURG = { lives: 5, steps: 3, need: 3, reviewAfter: 3 * 864e5, x: [765, 580, 390, 215] };
+let G = null, burgLoop = 0, burgAudio = null;
+const burgSet = () => state.settings.burg || (state.settings.burg = { mode: "current", n: 10, sound: true });
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Antwort prüfen: „to“ und Artikel sind egal, Zusätze in Klammern auch; die Form aus dem Beispielsatz zählt ebenfalls */
+function burgAnswers(v) {
+  const gap = parseGaps(vocabItem(v).text).find(p => typeof p !== "string");
+  return [v.en.replace(/\(.*?\)/g, " "), v.en.replace(/[()]/g, " "), v.ex && gap && gap.hint !== "englisch" ? gap.answer : ""].map(burgNorm).filter(Boolean);
+}
+function burgNorm(s) { return norm(String(s).replace(/\s+/g, " ").trim()).replace(/^(to|the|a|an) (?=\S)/, ""); }
+function burgMatches(v, input) { const n = burgNorm(input); return !!n && burgAnswers(v).includes(n); }
+const burgHead = v => v.en.replace(/\s*\(.*?\)/g, "").trim();
+/* Anderes Wort mit derselben deutschen Bedeutung? Dann ist es kein Fehlschuss. */
+function burgSynonym(v, input) {
+  const parts = de => de.toLowerCase().replace(/\(.*?\)/g, "").split(/[,;]/).map(x => x.trim()).filter(Boolean);
+  const mine = new Set(parts(v.de));
+  return activeVocab().some(o => o.en !== v.en && burgMatches(o, input) && parts(o.de).some(d => mine.has(d)));
+}
+function burgPick(mode, n) {
+  const stat = v => statOf("v:" + v.en), all = activeVocab();
+  const pool = mode === "current" ? all.filter(v => v.current) : mode === "errors" ? all.filter(v => { const s = stat(v); return s && (s.lastWrong || s.w > s.r); }) : all;
+  const open = pool.filter(v => !sits(stat(v)));
+  const started = shuffle(open.filter(stat)), fresh = open.filter(v => !stat(v));   // Neues in Buch-Reihenfolge
+  if (mode === "all") shuffle(fresh);
+  const old = pool.filter(v => sits(stat(v))).sort((a, b) => stat(a).t - stat(b).t);
+  const review = old.filter(v => Date.now() - stat(v).t > BURG.reviewAfter).slice(0, 2);   // Sitzendes nach ein paar Tagen auffrischen
+  const half = Math.ceil(n / 2);
+  return [...new Set([...review, ...started.slice(0, half), ...fresh, ...started, ...old])].slice(0, n);
+}
+
+function burgMenu() {
+  const s = burgSet(), games = state.games || [];
+  $("burgMode").value = s.mode; $("burgN").value = String(s.n);
+  const best = Math.max(0, ...games.map(g => g.score));
+  $("burgBest").textContent = best ? `🏆 Rekord: ${best} Punkte` : "";
+  $("burgMenu").classList.remove("hidden"); $("burgGame").classList.add("hidden");
+}
+function burgStart(words) {
+  const s = burgSet();
+  const list = words || burgPick(s.mode, s.n);
+  if (!list.length) { alert(s.mode === "errors" ? "Super, du hast gerade keine Fehler-Wörter! Wähle andere Wörter aus." : "Hier gibt es noch keine Vokabeln."); return; }
+  G = { words: list.map((v, i) => ({ v, st: 0, miss: 0, kind: i % 4, hue: (i * 67 + 10) % 360, lane: i % 3, off: (i * 43) % 110, x: 980, isNew: !statOf("v:" + v.en) })),
+    queue: [], round: 0, lives: BURG.lives, score: 0, combo: 0, shots: 0, hits: 0, locked: true, over: false, fx: [], ball: null, shake: 0, recoil: 0, start: Date.now() };
+  $("burgMenu").classList.add("hidden"); $("burgGame").classList.remove("hidden");
+  burgHud(); burgRun();
+  const fresh = G.words.filter(w => w.isNew);
+  if (!fresh.length) return burgRound();
+  burgPanel(el("h3", {}, `🔭 Dein Späher meldet ${fresh.length === 1 ? "ein neues Wort" : fresh.length + " neue Wörter"}`),
+    el("p", { class: "muted" }, "Schau sie dir gut an. Gleich musst du sie selbst schreiben!"),
+    burgWords(fresh, false), burgBtn("⚔ Ich bin bereit!", burgRound));
+}
+function burgWords(ws, stars) {
+  return el("div", { class: "bwords" }, ...ws.map(w => el("div", {},
+    stars ? el("span", { class: "bstars", title: `${w.st} von 3 in Folge` }, "★".repeat(Math.min(3, w.st)) + "☆".repeat(3 - Math.min(3, w.st))) : null,
+    el("b", {}, w.v.en), " = ", w.v.de, stars || !w.v.ex ? null : el("small", {}, w.v.ex))));
+}
+function burgPanel(...kids) { const p = $("burgPanel"); p.innerHTML = ""; p.append(...kids.filter(Boolean)); }
+function burgBtn(text, fn, cls) { const b = el("button", { class: "btn " + (cls ?? "primary"), type: "button", onclick: fn }, text); if (cls == null) setTimeout(() => b.focus({ preventScroll: true }), 30); return b; }
+function burgHud() {
+  $("burgLives").textContent = "❤️".repeat(G.lives) + "🤍".repeat(BURG.lives - G.lives);
+  $("burgLives").setAttribute("aria-label", `${G.lives} Leben`);
+  $("burgRound").textContent = G.round ? `Runde ${G.round}` : "";
+  $("burgScore").textContent = `${G.score} Punkte`;
+  $("burgCombo").textContent = G.combo >= 3 ? `🔥 ${G.combo} in Folge${burgMult() > 1 ? ` · ×${burgMult()}` : ""}` : "";
+  $("burgSound").textContent = burgSet().sound ? "🔊" : "🔇";
+}
+const burgMult = () => Math.min(3, 1 + Math.floor(G.combo / 5));
+
+function burgRound() {
+  G.round++; G.queue = shuffle(G.words.filter(w => w.st < BURG.need));
+  for (const w of G.queue) { w.miss = 0; w.x = 980; }
+  burgHud(); burgNext();
+}
+function burgNext() {
+  if (G.over) return;
+  if (G.lives <= 0) return burgEnd("lost");
+  if (!G.queue.length) return G.words.every(w => w.st >= BURG.need) ? burgEnd("won") : burgPause();
+  const w = G.queue[0]; G.locked = false;
+  const sent = w.v.ex ? parseGaps(vocabItem(w.v).text).map(p => typeof p === "string" ? p : "_____").join("") : "";
+  const inp = el("input", { type: "text", id: "burgInput", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder: "englisches Wort", "aria-label": "Englisches Wort für " + w.v.de });
+  const form = el("form", { class: "bform", onsubmit: e => { e.preventDefault(); burgShoot(inp.value); } }, inp,
+    el("button", { class: "btn primary", type: "submit" }, "💥 Feuer!"), burgBtn("Weiß ich nicht", () => burgShoot(null), ""));
+  burgPanel(el("div", { class: "btarget" }, "🎯 " + w.v.de), sent.includes("_____") && !sent.startsWith("„") ? el("p", { class: "bsent" }, sent) : null, form,
+    el("p", { class: "bmsg", id: "burgMsg", "aria-live": "polite" }, w.miss === 2 ? "⚠ Letzte Chance! Er steht direkt vor der Burg." : ""));
+  inp.focus({ preventScroll: true });
+}
+function burgMsg(text, cls) { const m = $("burgMsg"); if (m) { m.textContent = text; m.className = "bmsg " + cls; } }
+function burgShoot(input) {
+  if (!G || G.locked || G.over) return;
+  const w = G.queue[0], giveUp = input === null;
+  if (!giveUp && !burgNorm(input)) return;
+  const right = !giveUp && burgMatches(w.v, input);
+  if (!right && !giveUp && burgSynonym(w.v, input)) {
+    burgMsg(`Das stimmt auch! Gesucht ist hier aber ein anderes Wort. Es beginnt mit „${burgHead(w.v).replace(/^to /, "")[0]}“.`, "warn");
+    $("burgInput").select(); return;
+  }
+  const game = G; G.locked = true; G.shots++;
+  recordStat(vocabItem(w.v), right);
+  const fast = calm(), fly = fast ? 60 : 420;
+  G.queue.shift();
+  if (right) {
+    w.st++; G.combo++; G.hits++;
+    const pts = [100, 60, 30][w.miss] * burgMult(); G.score += pts;
+    w.dying = true;
+    burgFire(w, true, `+${pts}`); burgMsg(`✔ Treffer! ${w.st >= BURG.need ? "Dieses Wort sitzt! ⭐" : "★".repeat(w.st) + "☆".repeat(BURG.need - w.st)}`, "good");
+    save(); burgHud();
+    setTimeout(() => { if (G === game) { w.dying = false; burgNext(); } }, fly + (fast ? 500 : 650));
+    return;
+  }
+  w.st = 0; G.combo = 0; w.miss++;
+  const reached = w.miss >= BURG.steps;
+  if (reached) { G.lives--; w.storm = true; } else G.queue.splice(Math.min(3, G.queue.length), 0, w);
+  burgFire(w, false); save();
+  const near = !giveUp && isNear(burgNorm(input), burgNorm(burgHead(w.v)));
+  const show = () => { if (G !== game || G.over) return;
+    if (reached) { G.shake = 1; burgBeep("hit"); }
+    burgHud();
+    burgPanel(el("p", { class: "bmsg " + (near ? "warn" : "bad") }, reached ? "💔 Er hat die Burg erreicht! Ein Leben weg." : near ? "Knapp daneben! Nur ein Buchstabe war falsch. Der Gegner rückt vor." : "Daneben! Der Gegner rückt vor."),
+      el("p", { class: "bsol" }, w.v.de + " = ", el("b", {}, w.v.en)),
+      !giveUp ? el("p", { class: "muted" }, `Du hast geschrieben: ${input.trim()}`) : null,
+      w.v.ex ? el("p", { class: "muted" }, w.v.ex) : null,
+      burgBtn("Weiter (Enter)", () => { w.storm = false; burgNext(); }));
+  };
+  setTimeout(show, fly + 150);
+}
+function burgPause() {
+  const left = G.words.filter(w => w.st < BURG.need).length, done = G.words.length - left;
+  burgBeep("win");
+  burgPanel(el("h3", {}, `🛡 Runde ${G.round} überstanden!`),
+    el("p", {}, done ? `${done} von ${G.words.length} Wörtern sitzen. ` : "", `In der nächsten Runde ${left === 1 ? "kommt noch 1 Gegner" : `kommen noch ${left} Gegner`}.`),
+    burgWords(G.words, true), burgBtn(`⚔ Runde ${G.round + 1} starten`, burgRound));
+}
+function burgEnd(how) {
+  if (G.over) return;
+  G.over = true; G.locked = true;
+  if (how === "won") { G.score += G.lives * 100; burgBeep("win"); }
+  const sat = G.words.filter(w => w.st >= BURG.need).length, before = Math.max(0, ...(state.games || []).map(g => g.score));
+  if (G.shots) (state.games = state.games || []).push({ t: Date.now(), score: G.score, sat, n: G.words.length, rounds: G.round, how, secs: Math.round((Date.now() - G.start) / 1000) });
+  save(); burgHud();
+  const words = G.words.map(w => w.v);
+  burgPanel(el("h3", {}, how === "won" ? "🏆 Gewonnen! Die Burg ist gerettet!" : how === "lost" ? "🏚 Die Burg ist gefallen" : "Spiel beendet"),
+    el("p", { class: "gradebig" }, `${G.score} Punkte`),
+    G.score > before && G.score > 0 ? el("p", { class: "fbgood" }, "⭐ Neuer Rekord!") : el("p", { class: "muted" }, `Rekord: ${before} Punkte`),
+    how === "won" ? el("p", {}, `Alle ${G.words.length} Wörter sitzen${G.lives ? `, dazu ${G.lives * 100} Bonuspunkte für ${G.lives} übrige Leben` : ""}. In ein paar Tagen kommen einige zurück und prüfen, ob du sie noch kannst.`)
+      : el("p", {}, `${sat} von ${G.words.length} Wörtern sitzen. ${G.hits} Treffer bei ${G.shots} Schüssen. Was du schon getroffen hast, bleibt gespeichert.`),
+    burgWords([...G.words].sort((a, b) => a.st - b.st), true),
+    el("div", { class: "row" }, how === "won" ? burgBtn("⚔ Neue Gegner", () => burgStart()) : burgBtn("🔁 Nochmal mit diesen Wörtern", () => burgStart(words)),
+      burgBtn("Zur Auswahl", () => { G = null; burgMenu(); }, "")));
+}
+
+/* Ton: kurze, selbst erzeugte Geräusche */
+function burgBeep(kind) {
+  if (!burgSet().sound) return;
+  try {
+    const A = burgAudio || (burgAudio = new (window.AudioContext || window.webkitAudioContext)()); if (A.state === "suspended") A.resume();
+    const t = A.currentTime, tone = (f, f2, at, len, vol, type) => { const o = A.createOscillator(), g = A.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t + at); o.frequency.exponentialRampToValueAtTime(f2, t + at + len);
+      g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + len); o.connect(g).connect(A.destination); o.start(t + at); o.stop(t + at + len); };
+    if (kind === "fire") tone(170, 45, 0, .25, .25, "triangle");
+    if (kind === "good") { tone(520, 780, 0, .12, .12); tone(780, 1040, .1, .16, .12); }
+    if (kind === "miss") tone(240, 110, 0, .3, .12, "sawtooth");
+    if (kind === "hit") { tone(110, 35, 0, .5, .3, "square"); }
+    if (kind === "win") [523, 659, 784, 1046].forEach((f, i) => tone(f, f, i * .11, .2, .1));
+  } catch (e) { /* kein Ton möglich */ }
+}
+
+/* Zeichnung: rein dekorativ, die Spielregeln laufen auch ohne sie */
+const burgY = w => 238 + w.lane * 34;
+function burgFire(w, hit, label) {
+  const tx = hit ? w.x : Math.max(230, w.x - 75), ty = hit ? burgY(w) - 22 : burgY(w) + 6;
+  G.ball = { t: 0, dur: calm() ? .06 : .42, tx, ty, hit, w, label }; G.recoil = 1; burgBeep("fire");
+}
+function burgRun() {
+  cancelAnimationFrame(burgLoop); let last = performance.now();
+  const step = now => {
+    if (!G || $("tab-burg").classList.contains("hidden") || $("burgGame").classList.contains("hidden")) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    burgDraw(dt, now / 1000); burgLoop = requestAnimationFrame(step);
+  };
+  burgLoop = requestAnimationFrame(step);
+}
+function burgDraw(dt, t) {
+  const cv = $("burgCanvas"), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(cv.clientWidth * dpr), k = cw / 900; if (!cw) return;
+  if (cv.width !== cw) { cv.width = cw; cv.height = Math.round(360 * k); }
+  const c = cv.getContext("2d"), still = calm(); c.setTransform(k, 0, 0, k, 0, 0);
+  const R = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
+  const O = (x, y, rx, ry, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
+  const P = (pts, f) => { c.fillStyle = f; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); };
+  const sky = c.createLinearGradient(0, 0, 0, 220); sky.addColorStop(0, "#8ecbf7"); sky.addColorStop(1, "#e6f5ff"); R(0, 0, 900, 360, sky);
+  O(770, 58, 28, 28, "#ffe08a");
+  for (let i = 0; i < 3; i++) { const x = still ? 250 + i * 260 : ((t * 8 + i * 330) % 1060) - 80, y = 46 + i * 24; O(x, y, 34, 12, "#fff"); O(x + 22, y - 8, 22, 12, "#fff"); }
+  O(330, 235, 260, 70, "#a9d79a"); O(700, 240, 320, 85, "#98cc88"); R(0, 212, 900, 148, "#7fbf6a");
+  P([[150, 245], [900, 222], [900, 326], [150, 306]], "#d9c08f");
+  // Burg
+  G.shake = Math.max(0, G.shake - dt * 1.6); G.recoil = Math.max(0, G.recoil - dt * 4);
+  c.save(); if (!still) c.translate(Math.sin(t * 60) * 6 * G.shake, 0);
+  const wall = "#a7adb8", dark = "#858c99";
+  R(0, 150, 130, 172, wall); for (let i = 0; i < 5; i++) R(i * 28, 136, 17, 16, wall);
+  R(14, 84, 54, 90, "#b7bdc7"); for (let i = 0; i < 3; i++) R(10 + i * 23, 72, 15, 14, "#b7bdc7");
+  R(34, 108, 12, 24, "#4a5160"); for (const [x, y] of [[20, 178], [74, 168], [98, 206], [12, 236], [88, 262], [52, 196]]) R(x, y, 20, 8, dark);
+  c.fillStyle = "#6b4a2f"; c.beginPath(); c.moveTo(36, 322); c.lineTo(36, 270); c.arc(58, 270, 22, Math.PI, 0); c.lineTo(80, 322); c.fill();
+  R(39, 30, 3, 44, "#6b4a2f"); const wv = still ? 0 : Math.sin(t * 4) * 4; P([[42, 32], [82, 40 + wv], [42, 52]], "#d64545");
+  // Kanone
+  const rc = G.recoil * 9; c.save(); c.translate(126 - rc, 132); c.rotate(-.12); c.fillStyle = "#39404d"; c.beginPath(); c.roundRect(-22, -12, 66, 24, 9); c.fill(); R(38, -14, 9, 28, "#2a303b"); c.restore();
+  O(118 - rc, 146, 13, 13, "#6b4a2f"); O(118 - rc, 146, 4, 4, "#39404d"); c.restore();
+  // Gegner: die nächsten fünf sind zu sehen, der vorderste in der Reihe ist das Ziel
+  const target = !G.over && !G.locked ? G.queue[0] : null;
+  const vis = G.words.filter(w => w.dying || w.storm || G.queue.indexOf(w) > -1 && G.queue.indexOf(w) < 5 || w.miss > 0 && G.queue.includes(w)).sort((a, b) => a.lane - b.lane);
+  for (const w of vis) {
+    const goal = w.storm ? 150 : BURG.x[w.miss] + (w.miss < 3 ? w.off - 20 : 0);
+    if (!w.dying) w.x += still ? goal - w.x : Math.max(-260 * dt, Math.min(400 * dt, goal - w.x));
+    if (w.dying && G.ball === null) continue;
+    const moving = Math.abs(goal - w.x) > 3, hop = still ? 0 : Math.abs(Math.sin(t * (moving ? 11 : 3) + w.off)) * (moving ? 9 : 4);
+    if (w === target) { c.strokeStyle = "#d64545"; c.lineWidth = 3; c.setLineDash([8, 6]); c.lineDashOffset = still ? 0 : -t * 20; c.beginPath(); c.ellipse(w.x, burgY(w) + 4, 38, 11, 0, 0, 7); c.stroke(); c.setLineDash([]);
+      const ay = burgY(w) - 76 - (still ? 0 : Math.sin(t * 5) * 4); P([[w.x - 11, ay], [w.x + 11, ay], [w.x, ay + 14]], "#d64545"); }
+    burgEnemy(c, O, P, R, w, w.x, burgY(w) - hop, hop);
+  }
+  // Kugel
+  const b = G.ball;
+  if (b) { b.t += dt / b.dur; const p = Math.min(1, b.t), sx = 168, sy = 124, x = sx + (b.tx - sx) * p, y = sy + (b.ty - sy) * p - Math.sin(p * Math.PI) * 70;
+    O(x, y, 9, 9, "#23272f"); if (p < .25) O(180, 122, 22 * (1 - p * 3), 16 * (1 - p * 3), "#ffb347");
+    if (p >= 1) { G.ball = null; burgBeep(b.hit ? "good" : "miss");
+      for (let i = 0; i < (b.hit ? 22 : 10); i++) { const a = Math.random() * 6.3, v = 60 + Math.random() * (b.hit ? 190 : 70); G.fx.push({ x: b.tx, y: b.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 1, c: b.hit ? `hsl(${b.w.hue} 80% ${50 + Math.random() * 30}%)` : "#b89a63", r: 3 + Math.random() * 5 }); }
+      if (b.label) G.fx.push({ x: b.tx, y: b.ty - 30, vx: 0, vy: -45, life: 1.3, text: b.label }); } }
+  for (const f of G.fx) { f.life -= dt * 1.4; f.x += f.vx * dt; f.y += f.vy * dt; if (!f.text) f.vy += 260 * dt; if (f.life <= 0) continue; c.globalAlpha = Math.min(1, f.life);
+    if (f.text) { c.font = "bold 26px system-ui, sans-serif"; c.textAlign = "center"; c.lineWidth = 5; c.strokeStyle = "#fff"; c.strokeText(f.text, f.x, f.y); c.fillStyle = "#1e8e4e"; c.fillText(f.text, f.x, f.y); } else O(f.x, f.y, f.r, f.r, f.c); c.globalAlpha = 1; }
+  G.fx = G.fx.filter(f => f.life > 0);
+}
+function burgEnemy(c, O, P, R, w, x, y, hop) {
+  const col = `hsl(${w.hue} 62% 52%)`, dk = `hsl(${w.hue} 62% 36%)`;
+  O(x, y + hop + 5, 25, 6, "rgba(0,0,0,.2)");
+  const eyes = (ey, d) => { for (const s of [-1, 1]) { O(x - 4 + s * d, ey, 6.5, 7.5, "#fff"); O(x - 6 + s * d, ey + 1, 3, 3.6, "#20242c"); } };
+  if (w.kind === 0) { c.fillStyle = col; c.beginPath(); c.moveTo(x - 27, y + 4); c.bezierCurveTo(x - 32, y - 52, x + 32, y - 52, x + 27, y + 4); c.fill(); O(x + 10, y - 27, 6, 4, "rgba(255,255,255,.5)"); eyes(y - 18, 9); }
+  else if (w.kind === 1) { c.fillStyle = "#f4f5fb"; c.beginPath(); c.moveTo(x - 23, y + 2); c.lineTo(x - 23, y - 30); c.arc(x, y - 30, 23, Math.PI, 0); c.lineTo(x + 23, y + 2); for (let i = 0; i < 4; i++) c.lineTo(x + 23 - (i + .5) * 11.5, y + (i % 2 ? 2 : -7)); c.fill(); O(x, y - 50, 14, 5, col); eyes(y - 29, 9); O(x - 4, y - 14, 4, 5, "#20242c"); }
+  else if (w.kind === 2) { for (const s of [-1, 1]) P([[x + s * 15, y - 36], [x + s * 38, y - 46], [x + s * 18, y - 22]], dk); O(x, y - 28, 22, 20, col); R(x - 14, y - 12, 28, 13, dk); R(x - 13, y, 9, 6, "#4b3a2a"); R(x + 4, y, 9, 6, "#4b3a2a"); eyes(y - 31, 8); P([[x - 10, y - 18], [x - 5, y - 11], [x, y - 18]], "#fff"); }
+  else { R(x - 17, y - 20, 34, 20, col); R(x - 14, y, 10, 6, "#39404d"); R(x + 4, y, 10, 6, "#39404d"); c.fillStyle = "#9aa3b2"; c.beginPath(); c.arc(x, y - 30, 20, Math.PI, 0); c.lineTo(x + 20, y - 17); c.lineTo(x - 20, y - 17); c.fill(); R(x - 19, y - 31, 30, 9, "#20242c"); O(x - 11, y - 27, 3, 3, "#ffe08a"); O(x + 1, y - 27, 3, 3, "#ffe08a"); P([[x - 3, y - 49], [x + 14, y - 66], [x + 9, y - 46]], dk); }
+}
+$("goBurg").addEventListener("click", () => showTab("burg"));
+$("burgStart").addEventListener("click", () => burgStart());
+$("burgMode").addEventListener("change", () => { burgSet().mode = $("burgMode").value; save(); });
+$("burgN").addEventListener("change", () => { burgSet().n = +$("burgN").value; save(); });
+$("burgSound").addEventListener("click", () => { burgSet().sound = !burgSet().sound; save(); burgHud(); const i = $("burgInput"); if (i) i.focus(); });
+$("burgQuit").addEventListener("click", () => { if (!G) return burgMenu(); if (G.over || !G.shots) { G = null; burgMenu(); } else burgEnd("quit"); });
+
 /* Statistik */
 function renderStats() {
   const entries = Object.keys(state.stats).map(k => [k, statOf(k)]);
@@ -1904,17 +2210,25 @@ function renderStats() {
   $("statSummary").append(entries.length
     ? el("p", {}, `${entries.length} verschiedene Sätze/Vokabeln geübt · ${r + w} Antworten · ${r + w ? Math.round(100 * r / (r + w)) : 0} % richtig`)
     : el("p", { class: "muted" }, "Noch keine Übungen gemacht."));
-  // Fortschrittsbalken: wie viele Vokabeln „sitzen“ (mind. 3× richtig und zuletzt richtig)
-  const sits = v => { const s = statOf("v:" + v.en); return s && s.r >= 3 && !s.lastWrong; };
+  // Fortschrittsbalken: wie viele Vokabeln „sitzen“ (3× in Folge richtig)
   const progBox = el("div");
   const addBar = (label, vs) => {
     if (!vs.length) return;
-    const m = vs.filter(sits).length, p = Math.round(100 * m / vs.length);
+    const m = vs.filter(v => sits(statOf("v:" + v.en))).length, p = Math.round(100 * m / vs.length);
     progBox.append(el("div", { class: "prog" }, el("span", {}, label), el("div", { class: "bar" }, el("div", { style: `width:${p}%` })), el("span", { class: "muted" }, `${m} / ${vs.length} sitzen`)));
   };
   for (const u of state.units.filter(u => (u.grade || 6) === 6 && u.status !== "todo")) addBar(u.name + (u.status === "current" ? " (aktuell)" : ""), parseUnit(u).filter(v => !isOff(v)));
   addBar("Klasse 5 (alle Units)", state.units.filter(u => u.grade === 5 && u.status !== "todo").flatMap(parseUnit).filter(v => !isOff(v)));
-  if (progBox.children.length) $("statSummary").append(el("h3", {}, "Vokabeln, die sitzen"), progBox);
+  if (progBox.children.length) $("statSummary").append(el("h3", {}, "Vokabeln, die sitzen"), el("p", { class: "muted" }, "Eine Vokabel sitzt, wenn sie dreimal in Folge richtig war."), progBox);
+  // Burgverteidigung
+  const games = (state.games || []).slice().sort((a, b) => b.t - a.t);
+  if (games.length) {
+    const tb4 = el("tbody");
+    for (const g of games.slice(0, 10)) tb4.append(el("tr", {}, el("td", {}, new Date(g.t).toLocaleDateString("de-DE")), el("td", {}, `${g.score} Punkte`),
+      el("td", {}, { won: "gewonnen", lost: "Burg gefallen", quit: "beendet" }[g.how] || ""), el("td", {}, `${g.sat} von ${g.n} Wörtern sitzen · ${Math.max(1, Math.round(g.secs / 60))} Min.`)));
+    const days = new Set(games.filter(g => Date.now() - g.t < 7 * 864e5).map(g => new Date(g.t).toDateString())).size;
+    $("statSummary").append(el("h3", {}, "🏰 Burgverteidigung"), el("p", { class: "muted" }, `${games.length} ${games.length === 1 ? "Spiel" : "Spiele"} · in den letzten 7 Tagen an ${days} ${days === 1 ? "Tag" : "Tagen"} gespielt`), el("table", { class: "stats" }, tb4));
+  }
   // Probe-Schulaufgaben
   const exams = (state.exams || []).slice().sort((a, b) => b.t - a.t).slice(0, 10);
   if (exams.length) {
