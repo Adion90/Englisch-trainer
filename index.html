@@ -204,7 +204,8 @@
   <!-- BURGVERTEIDIGUNG -->
   <section id="tab-burg" class="hidden">
     <div class="card" id="burgMenu">
-      <h2>🏰 Burgverteidigung</h2>
+      <canvas id="croiAvatar" class="only-fr" width="300" height="280" style="float:right;width:150px;height:140px;margin:-6px 0 4px 12px" role="img" aria-label="Mr Croissant"></canvas>
+      <h2>🏰 Burgverteidigung<span class="only-fr"> mit Mr Croissant</span></h2>
       <p>30 Gegner greifen deine Burg an! Jeder trägt ein deutsches Wort. Tippe das <span class="only-en">englische</span><span class="only-fr">französische</span> Wort und feuere die Kanone ab.</p>
       <ul>
         <li>Richtig: Treffer! Falsch: Der Gegner rückt näher und kommt wieder, wenn alle anderen dran waren.</li>
@@ -2443,7 +2444,18 @@ function burgPick() {
   return open;
 }
 
+/* Mr Croissant winkt neben den Spielregeln */
+function croiAvatar() {
+  const cv = $("croiAvatar"), c = cv.getContext("2d"), run = ms => {
+    if ($("burgMenu").classList.contains("hidden") || $("tab-burg").classList.contains("hidden")) { cv._on = false; return; }
+    const t = ms / 1000, still = calm(); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 150, 140);
+    burgCroissant(c, 75, 132, 1.12, { t, still, mood: "", hop: still ? 0 : 1 + Math.sin(t * 2.4), left: [-58, -36 + (still ? 0 : Math.sin(t * 7) * 6)], right: [52, 26] });
+    if (!still) requestAnimationFrame(run); else cv._on = false;
+  };
+  if (!cv._on) { cv._on = true; requestAnimationFrame(run); }
+}
 function burgMenu() {
+  if (FR) croiAvatar();
   const best = Math.max(0, ...(state.games || []).map(g => g.score)), pick = burgPick();
   const units = [...new Set(pick.map(v => v.unit.replace(" – Buch-Vokabeln", "")))];
   $("burgInfo").textContent = pick.length ? `Deine nächsten ${pick.length} Wörter kommen aus: ${units.join(", ")}.` : "";
@@ -2614,6 +2626,12 @@ const BURG_TUNES = {
     lead: [57,60,64,69,64,60,57,64, 57,60,64,72,69,64,60,64, 53,57,60,65,60,57,53,60, 53,57,60,69,65,60,57,60, 55,59,62,67,62,59,55,62, 55,59,62,71,67,62,59,62, 52,56,59,64,59,56,52,59, 52,56,59,68,64,59,56,59],
     bass: [45,0,45,45,0,45,45,0, 45,0,45,45,0,45,45,0, 41,0,41,41,0,41,41,0, 41,0,41,41,0,41,41,0, 43,0,43,43,0,43,43,0, 43,0,43,43,0,43,43,0, 40,0,40,40,0,40,40,0, 40,0,40,40,0,40,40,0] },
 };
+// Französisch: eigener kleiner Walzer im Dreivierteltakt, Klang wie ein Akkordeon
+if (FR) BURG_TUNES.burg = { step: .2, vol: .02, wave: "sawtooth",
+  lead: [76,75,76,81,0,76, 72,0,69,0,0,0, 74,73,74,81,0,77, 74,0,69,0,0,0, 71,74,77,80,0,77, 76,74,72,71,0,0, 72,71,72,76,0,72, 69,0,0,0,0,0,
+    76,75,76,84,0,81, 76,0,72,0,0,0, 77,76,77,81,0,77, 74,0,0,0,0,0, 76,77,76,80,0,76, 71,0,76,0,0,0, 81,80,81,76,72,76, 69,0,0,0,0,0],
+  bass: [45,0,57,0,57,0, 45,0,57,0,57,0, 38,0,53,0,53,0, 38,0,53,0,53,0, 40,0,56,0,56,0, 40,0,56,0,56,0, 45,0,57,0,57,0, 45,0,57,0,57,0,
+    45,0,57,0,57,0, 45,0,57,0,57,0, 38,0,53,0,53,0, 38,0,53,0,53,0, 40,0,56,0,56,0, 40,0,56,0,56,0, 45,0,57,0,57,0, 45,0,57,0,45,0] };
 let burgPlaying = null;
 /* Passende Musik zum aktuellen Bildschirm starten oder stoppen */
 function burgTune() {
@@ -2706,18 +2724,20 @@ function burgCannon(c, recoil) {
   O(0, 0, 4, 4, "#2b2e35"); O(-.6, -.8, 1.7, 1.7, "#8d939e"); c.restore();
   c.restore();
 }
-function burgCastle(c, lvl, t, still, recoil) {
+function burgCastle(c, lvl, t, still, recoil, hero) {
   const { R, O, P } = burgPen(c), wall = "#a7adb8", dark = "#858c99", tower = "#b7bdc7";
   R(0, 150, 130, 172, wall); for (let i = 0; i < 5; i++) if (!(lvl >= 2 && i === 4) && !(lvl >= 4 && i === 3)) R(i * 28, 136, 17, 16, wall);
   R(14, 84, 54, 90, tower); for (let i = 0; i < 3; i++) if (!(lvl >= 3 && i === 2)) R(10 + i * 23, 72, 15, 14, tower);
   R(34, 108, 12, 24, "#4a5160"); for (const [x, y] of [[20, 178], [74, 168], [98, 206], [12, 236], [88, 262], [52, 196]]) R(x, y, 20, 8, dark);
   c.fillStyle = "#6b4a2f"; c.beginPath(); c.moveTo(36, 322); c.lineTo(36, 270); c.arc(58, 270, 22, Math.PI, 0); c.lineTo(80, 322); c.fill();
   R(39, 30, 3, 44, "#6b4a2f"); const wv = still ? 0 : Math.sin(t * 4) * 4;
-  if (lvl >= 4) P([[42, 32], [66, 36 + wv], [58, 42], [68, 46 + wv], [42, 50]], "#b03636"); else P([[42, 32], [82, 40 + wv], [42, 52]], "#d64545");
+  if (FR) { const e = lvl >= 4 ? 66 : 82, q = a => 32 + (a - 42) * .12; ["#2450a4", "#f7f7f7", "#d3303a"].forEach((f, i) => { const a = 42 + (e - 42) * i / 3, b = 42 + (e - 42) * (i + 1) / 3; P([[a, q(a) + wv * i / 3], [b, q(b) + wv * (i + 1) / 3], [b, q(b) + 21 + wv * (i + 1) / 3], [a, q(a) + 21 + wv * i / 3]], f); }); }
+  else if (lvl >= 4) P([[42, 32], [66, 36 + wv], [58, 42], [68, 46 + wv], [42, 50]], "#b03636"); else P([[42, 32], [82, 40 + wv], [42, 52]], "#d64545");
   if (lvl >= 3) P([[131, 208], [116, 214], [108, 230], [114, 246], [124, 250], [131, 258]], "#4b515d");
   if (lvl >= 4) { P([[68, 84], [68, 108], [58, 100], [54, 84]], "#4b515d"); P([[0, 196], [14, 206], [10, 226], [0, 232]], "#4b515d"); }
   c.lineJoin = "round"; c.lineCap = "round";
   for (let l = 0; l < lvl; l++) for (const line of BURG_CRACKS[l]) for (const [col, w, d] of [["#c9ced7", 1.4, 1.6], ["#343943", 2.8, 0]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); line.forEach(([x, y], i) => i ? c.lineTo(x + d, y + d) : c.moveTo(x + d, y + d)); c.stroke(); }
+  if (hero) hero();
   burgCannon(c, recoil);
 }
 function burgRun() {
@@ -2825,16 +2845,17 @@ const BURG_EVENTS = [
   } },
 ];
 function burgLife(c, dt, t, lvl) {
+  const events = FR ? BURG_EVENTS_FR : BURG_EVENTS;
   if (calm()) return;
   const { O } = burgPen(c), L = G.life || (G.life = { wait: 9, bag: [], ev: null });
-  for (let i = 0; i < 3; i++) { const p = (t * .11 + i / 3) % 1; c.globalAlpha = .34 * (1 - p); O(460 + p * 16 + Math.sin(t * .6 + i) * 2, 133 - p * 34, 2.5 + p * 6, 2.5 + p * 5, lvl > 2 ? "#6f7480" : "#f2f5f8"); }   // Rauch über der Stadt
+  if (!FR) for (let i = 0; i < 3; i++) { const p = (t * .11 + i / 3) % 1; c.globalAlpha = .34 * (1 - p); O(460 + p * 16 + Math.sin(t * .6 + i) * 2, 133 - p * 34, 2.5 + p * 6, 2.5 + p * 5, lvl > 2 ? "#6f7480" : "#f2f5f8"); }   // Rauch über der Stadt
   c.globalAlpha = 1;
   if (!L.ev) {
     if ((L.wait -= dt) > 0) return;
-    if (!L.bag.length) { L.bag = shuffle(BURG_EVENTS.map((_, i) => i)); if (L.bag.at(-1) === L.last) L.bag.reverse(); }
+    if (!L.bag.length) { L.bag = shuffle(events.map((_, i) => i)); if (L.bag.at(-1) === L.last) L.bag.reverse(); }
     L.last = L.bag.pop(); L.ev = { k: L.last, s: 0, dir: Math.random() < .5 ? 1 : -1 };
   }
-  const e = L.ev, E = BURG_EVENTS[e.k]; e.s += dt;
+  const e = L.ev, E = events[e.k]; e.s += dt;
   if (e.s >= E.dur) { L.ev = null; L.wait = 12 + Math.random() * 6; return; }   // Dauer + Pause ergibt etwa 30 Sekunden Abstand
   E.draw(c, e.s, t, e);
 }
@@ -2849,13 +2870,14 @@ function burgDraw(dt, t) {
   c.save(); burgShake(c, G.shake, t, 360);
   burgBack(c, "tag" + lvl, 360, (c, { R, O, P }) => {
     const sky = c.createLinearGradient(0, 0, 0, 220); sky.addColorStop(0, `hsl(205 ${84 - gloom * 2}% ${76 - gloom}%)`); sky.addColorStop(1, `hsl(${205 - gloom * 8.5} 80% ${94 - gloom * .6}%)`); R(0, 0, 900, 360, sky);
-    O(770, 58, 28, 28, "#ffe08a"); burgTown(c, { R, P, O }, lvl); O(330, 235, 260, 70, "#a9d79a"); O(700, 240, 320, 85, "#98cc88"); R(0, 212, 900, 148, "#7fbf6a");
+    O(770, 58, 28, 28, "#ffe08a"); (FR ? burgParis : burgTown)(c, { R, P, O }, lvl); O(330, 235, 260, 70, "#a9d79a"); O(700, 240, 320, 85, "#98cc88"); R(0, 212, 900, 148, "#7fbf6a");
+    if (FR) for (let r = 0; r < 3; r++) for (let x = 600 - r * 14; x < 900; x += 9) O(x, 196 + r * 9 - (x - 600) * .012, 5, 3.4, ["#9a86c9", "#8a74bd", "#a996d3"][(x + r) % 3]);   // Lavendel
     P([[150, 245], [900, 222], [900, 326], [150, 306]], "#d9c08f");
   });
   for (let i = 0; i < 3; i++) { const x = still ? 250 + i * 260 : ((t * 8 + i * 330) % 1060) - 80, y = 46 + i * 24; O(x, y, 34, 12, "#fff"); O(x + 22, y - 8, 22, 12, "#fff"); }
   burgLife(c, dt, t, lvl);
-  if (G.ruin) burgRuin(c, dt);
-  else { burgCastle(c, lvl, t, still, G.recoil); if (lvl >= 3 && !still && Math.random() < dt * (lvl - 1)) G.fx.push({ x: 60 + Math.random() * 60, y: 140, vx: 8, vy: -26, life: 1.6, r: 8 + Math.random() * 7, smoke: true }); }
+  if (G.ruin) { burgRuin(c, dt); if (FR) burgHeroDown(c, dt, t, still); }
+  else { burgCastle(c, lvl, t, still, G.recoil, FR ? () => burgHero(c, dt, t, still) : null); if (lvl >= 3 && !still && Math.random() < dt * (lvl - 1)) G.fx.push({ x: 60 + Math.random() * 60, y: 140, vx: 8, vy: -26, life: 1.6, r: 8 + Math.random() * 7, smoke: true }); }
   // Zu sehen sind die nächsten fünf und alle, die schon vorgerückt sind; der erste in der Reihe ist das Ziel
   const target = !G.over && !G.locked ? G.queue[0] : null, next = new Set(G.queue.slice(0, 5));
   const vis = G.words.filter(w => w.dying || w.storm || !w.done && (next.has(w) || w.miss > 0 && w.miss < 3)).sort((a, b) => (a === target) - (b === target) || a.lane - b.lane);
@@ -2876,15 +2898,188 @@ function burgDraw(dt, t) {
     b.t += dt / b.dur; const p = Math.min(1, b.t), sx = MUZZLE.x, sy = MUZZLE.y, x = sx + (b.tx - sx) * p, y = sy + (b.ty - sy) * p - Math.sin(p * Math.PI) * 70;
     O(x, y, 9, 9, "#23272f"); O(x - 3, y - 3, 2.6, 2.6, "#7b818d");
     if (p >= 1) {
-      G.ball = null; burgBeep(b.hit ? "crash" : "miss"); G.shake = Math.max(G.shake, b.hit ? .75 : .25);
+      G.ball = null; burgBeep(b.hit ? "crash" : "miss"); if (FR) croiMood(b.hit ? "froh" : "oh", 1.3, !b.hit || G.combo % 5 === 0 || Math.random() < .3); G.shake = Math.max(G.shake, b.hit ? .75 : .25);
       if (b.hit) { G.fx.push({ x: b.tx, y: b.ty, vx: 0, vy: 0, life: .9, flash: true, s: 56 }, { x: b.tx, y: b.ty, vx: 0, vy: 0, life: .8, ring: true });
         if (!calm()) for (let i = 0; i < 9; i++) { const a = -Math.random() * 3.14, v = 120 + Math.random() * 220; G.fx.push({ x: b.tx, y: b.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.3, r: 5 + Math.random() * 6, chunk: true, a: Math.random() * 6, va: (Math.random() - .5) * 16, c: ["#b4bcc9", "#7e8696", "#5d6472"][i % 3] }); } }
       for (let i = 0; i < (b.hit ? 22 : 10); i++) { const a = Math.random() * 6.3, v = 60 + Math.random() * (b.hit ? 190 : 70); G.fx.push({ x: b.tx, y: b.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 1, c: b.hit ? `hsl(${b.w.hue} 80% ${50 + Math.random() * 30}%)` : "#b89a63", r: 3 + Math.random() * 5 }); }
       if (b.label) G.fx.push({ x: b.tx, y: b.ty - 30, vx: 0, vy: -45, life: 1.3, text: b.label });
     }
   }
+  if (FR) burgBubble(c);
   burgFx(c, O, dt, G); c.restore();
 }
+/* ---------- Französische Fassung der Burg: Mr Croissant, Ritter mit Baguette, Paris (nur wenn FR) ---------- */
+const burgLine = (c, pts, f, lw) => { c.strokeStyle = f; c.lineWidth = lw; c.lineCap = c.lineJoin = "round"; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); };
+/* Mr Croissant: gehäkelter Körper (einmal gezeichnet und gemerkt), Gesicht, Arme und Beine bewegen sich */
+function croiShape(c) {
+  c.beginPath(); c.moveTo(-53, 20); c.bezierCurveTo(-56, -4, -34, -35, 0, -35); c.bezierCurveTo(34, -35, 56, -4, 53, 20);
+  c.bezierCurveTo(51, 32, 38, 32, 34, 23); c.bezierCurveTo(27, 13, 14, 14, 0, 14); c.bezierCurveTo(-14, 14, -27, 13, -34, 23); c.bezierCurveTo(-38, 32, -51, 32, -53, 20); c.closePath();
+}
+function croiBody(c, size) {
+  const res = burgK * size, key = "croissant|" + res; let s = burgSprites.get(key);
+  if (!s) {
+    s = document.createElement("canvas"); s.width = Math.ceil(124 * res); s.height = Math.ceil(84 * res); const g = s.getContext("2d"); g.scale(res, res); g.translate(62, 46);
+    g.strokeStyle = "#c9962e"; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -39, 5, 4.5, 0, 0, 7); g.stroke(); g.strokeStyle = "#ffe08a"; g.lineWidth = 1; g.beginPath(); g.ellipse(0, -39.5, 5, 4.5, 0, 3.4, 5.6); g.stroke();   // Goldring
+    croiShape(g); const f = g.createLinearGradient(0, -36, 0, 28); f.addColorStop(0, "#fbd09a"); f.addColorStop(.55, "#efb273"); f.addColorStop(1, "#d58f4c"); g.fillStyle = f; g.fill();
+    g.save(); g.clip();
+    for (let y = -36; y < 32; y += 6.5) for (let x = -56, i = 0; x < 58; x += 7, i++) for (const [col, d] of [["rgba(168,98,42,.5)", 0], ["rgba(255,236,205,.5)", 1.4]]) burgLine(g, [[x, y + d], [x + 3.5, y + 3.6 + d], [x + 7, y + d]], col, 1);   // Maschen
+    for (const m of [-1, 1]) for (const [a, b, q] of [[[21, -36], [17, 17], [30, -10]], [[42, -22], [30, 26], [44, 4]]]) for (const [col, lw] of [["#7a3a0c", 8], ["#e8791f", 5.4], ["#ff9d47", 1.6]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(a[0] * m, a[1]); g.quadraticCurveTo(q[0] * m, q[1], b[0] * m, b[1]); g.stroke(); }
+    g.restore(); croiShape(g); g.strokeStyle = "#23170d"; g.lineWidth = 2.8; g.lineJoin = "round"; g.stroke();
+    burgSprites.set(key, s);
+  }
+  c.drawImage(s, -62, -46, s.width / res, s.height / res);
+}
+function croiLimb(c, pts, hand) {
+  for (const [col, lw] of [["#23170d", 10], ["#efb273", 6]]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); c.moveTo(...pts[0]); c.quadraticCurveTo(...pts[1], ...pts[2]); c.stroke(); }
+  if (hand) { c.fillStyle = "#efb273"; c.strokeStyle = "#23170d"; c.lineWidth = 2; c.beginPath(); c.ellipse(pts[2][0], pts[2][1], 6.4, 6.4, 0, 0, 7); c.fill(); c.stroke(); }
+}
+/* Gesicht: mood = "" | froh | oh | schreck | schwindel */
+function croiFace(c, t, mood, still) {
+  const { O } = burgPen(c), blink = !still && !mood && t % 3.7 < .13, wig = still ? 0 : Math.sin(t * (mood === "froh" ? 14 : 2.2)) * (mood === "froh" ? 1.6 : .7);
+  for (const s of [-1, 1]) {
+    const x = s * 9.5, y = -15;
+    if (mood === "froh") { c.strokeStyle = "#17110c"; c.lineWidth = 2.6; c.lineCap = "round"; c.beginPath(); c.arc(x, y + 2, 4.4, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+    else if (mood === "schwindel") { burgLine(c, [[x - 3.5, y - 3.5], [x + 3.5, y + 3.5]], "#17110c", 2.4); burgLine(c, [[x + 3.5, y - 3.5], [x - 3.5, y + 3.5]], "#17110c", 2.4); }
+    else if (blink) burgLine(c, [[x - 4, y], [x + 4, y]], "#17110c", 2.2);
+    else { const r = mood ? 5.4 : 4.6; O(x, y, r, r, "#17110c"); O(x - 1.5, y - 1.8, 1.6, 1.4, "#fff"); }
+    // Schnurrbart mit hochgezwirbelter Spitze
+    c.strokeStyle = "#17110c"; c.lineWidth = 3.4; c.lineCap = "round"; c.beginPath(); c.moveTo(s * 1.5, -5); c.quadraticCurveTo(s * 7, -9, s * 11, -4); c.stroke();
+    c.lineWidth = 2.6; c.beginPath(); c.moveTo(s * 11, -4); c.quadraticCurveTo(s * 16, 0, s * 20, -7 - wig); c.stroke();
+  }
+  if (mood === "froh") { c.fillStyle = "#7a1f1c"; c.beginPath(); c.arc(0, 1, 5, 0, Math.PI); c.fill(); }
+  else if (mood) O(0, 4.5, 3, mood === "schreck" ? 4 : 3, "#5a1c18");
+  else { c.strokeStyle = "#17110c"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 4.4, .5, Math.PI - .5); c.stroke(); }
+}
+/* x, y = Boden zwischen den Füßen; left/right = Zielpunkte der Hände */
+function burgCroissant(c, x, y, size, o) {
+  const t = o.t, still = o.still, up = o.hop || 0, sq = o.squash || 0;
+  c.save(); c.translate(x, y); c.scale(size, size); c.rotate(o.lean || 0);
+  if (o.legs !== false) for (const s of [-1, 1]) { croiLimb(c, [[s * 11, -50 - up], [s * 13, -26 - up / 2], [s * 12, -6 - up * .8]]); c.fillStyle = "#efb273"; c.strokeStyle = "#23170d"; c.lineWidth = 2; c.beginPath(); c.ellipse(s * 15, -4 - up * .8, 9, 5.4, 0, 0, 7); c.fill(); c.stroke(); }
+  c.translate(0, -60 - up + sq * 5); c.scale(1 + sq * .1, 1 - sq * .14);
+  croiBody(c, size); croiFace(c, t, o.mood, still);
+  for (const [s, h] of [[-1, o.left], [1, o.right]]) if (h) croiLimb(c, [[s * 45, 2], [s * 50 + (h[0] - s * 50) * .3, h[1] + 10], h], true);
+  if (o.fuse) { const [a, b] = o.left; burgLine(c, [[a, b], [a - 3, b - 17]], "#6b4a2f", 3); const f = still ? 4 : 4 + Math.sin(t * 30) * 1.2, { O } = burgPen(c); O(a - 3, b - 20, f, f * 1.4, "#ff8a2b"); O(a - 3, b - 19, f * .5, f * .7, "#ffe98a"); }
+  c.restore();
+}
+/* Mr Croissant steht hinter der Kanone: zündet an, jubelt, erschrickt */
+const CROI_SAYS = { froh: ["Bravo!", "Super!", "Magnifique!", "Oh là là!", "Fantastique!"], oh: ["Zut!", "Mince!", "Oh non!"], schreck: ["Aïe!", "Au secours!"] };
+function croiMood(k, dur, say) { G.mood = { k, t: dur }; if (say) { const l = CROI_SAYS[k]; G.say = { text: l[Math.floor(Math.random() * l.length)], t: 1.7 }; } }
+function burgHero(c, dt, t, still) {
+  if (G.heroLives !== undefined && G.lives < G.heroLives) croiMood("schreck", 2.2, true); G.heroLives = G.lives;
+  if (G.mood && (G.mood.t -= dt) <= 0) G.mood = null; if (G.say && (G.say.t -= dt) <= 0) G.say = null;
+  const won = G.over && G.lives > 0, m = won ? "froh" : G.mood ? G.mood.k : "", wave = still ? 0 : Math.sin(t * 13), fire = Math.max(0, G.recoil - .45) / .55;
+  const hop = m === "froh" && !still ? Math.abs(Math.sin(t * 9)) * 9 : 0, breath = still ? 0 : Math.sin(t * 2.4) * .8;
+  let left = [-40 + fire * 16, -34 + fire * 34], right = [58, -8 + breath];
+  if (m === "froh") { left = [-52, -44 + wave * 4]; right = [52, -44 - wave * 4]; } else if (m === "schreck") { left = [-28, -26]; right = [28, -26]; } else if (m === "oh") right = [40, -30];
+  burgCroissant(c, 101 - G.recoil * 6, 147, .8, { t, still, mood: m, left, right, hop: hop + breath, squash: fire * .8, fuse: m !== "froh" && m !== "schreck" });
+}
+function burgBubble(c) {
+  if (!G.say || G.ruin) return; const x = 152, y = 48; c.save(); c.globalAlpha = Math.min(1, G.say.t * 3); c.font = "bold 15px system-ui, sans-serif"; const w = c.measureText(G.say.text).width + 20;
+  c.fillStyle = "#fff"; c.strokeStyle = "#3a4150"; c.lineWidth = 1.6; c.beginPath(); c.roundRect(x, y - 15, w, 27, 10); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x + 9, y + 11); c.lineTo(x - 6, y + 24); c.lineTo(x + 22, y + 11); c.fill(); burgLine(c, [[x + 9, y + 12], [x - 6, y + 24], [x + 22, y + 12]], "#3a4150", 1.4);
+  c.fillStyle = "#20252e"; c.textAlign = "left"; c.fillText(G.say.text, x + 10, y + 4); c.restore();
+}
+/* Nach dem Einsturz sitzt er benommen auf den Trümmern */
+function burgHeroDown(c, dt, t, still) {
+  const h = G.ruin.hero || (G.ruin.hero = { y: 147, v: -160 }), floor = 287; if (still) h.y = floor; else if (h.y < floor || h.v < 0) { h.v += 620 * dt; h.y = Math.min(floor, h.y + h.v * dt); if (h.y === floor) h.v = 0; }
+  const down = h.y >= floor; burgCroissant(c, 92, h.y + (down ? 26 : 0), .8, { t, still, mood: down ? "schwindel" : "schreck", left: down ? [-58, 16] : [-50, -40], right: down ? [58, 16] : [50, -40], legs: !down });
+  if (down) { const { O } = burgPen(c); for (let i = 0; i < 4; i++) { const a = (still ? 0 : t * 3) + i * 1.57; O(92 + Math.cos(a) * 30, h.y - 62 + Math.sin(a) * 7, 3, 3, i % 2 ? "#ffd24a" : "#fff"); } }
+}
+
+/* Gegner: Ringelshirt, Schnurrbart, Baskenmütze; statt Schwertern Baguette, Weinflasche, Käsegabel und Crêpe-Pfanne */
+function burgKnightFR(c, O, P, R, w, x, y, hop) {
+  const T = w.tier || 0, steel = ["#b4bcc9", "#8b93a3", "#5d6472", "#2c2f3a"][T], dark = ["#7e8696", "#5f6777", "#3b404c", "#15171e"][T], lite = ["#dfe4eb", "#b9c0cc", "#8a92a1", "#565b6b"][T], skin = "#f1c9a3";
+  const col = T === 3 ? "#a3161f" : `hsl(${w.hue} 65% ${T === 2 ? 36 : 45}%)`, colD = T === 3 ? "#5e0b12" : `hsl(${w.hue} 65% ${T === 2 ? 24 : 32}%)`, stripe = ["#24407e", "#1d2f63", "#1b1f33", "#8e1620"][T], shirt = T === 3 ? "#26262e" : "#fbfaf5", eye = ["", "#ffc23d", "#ff7a2b", "#ff2f2f"][T];
+  const L = (pts, f, lw) => burgLine(c, pts, f, lw), up = T * 3;
+  c.save(); c.translate(x, y + 4); const k = 1 + T * .15; c.scale(k, k);
+  if (T === 3) O(0, -30, 36, 40, "rgba(190,20,30,.16)");
+  if (T) P([[4, -36], [16, -34], [27 + T * 2, -4 - hop * .5], [20, -6], [16, 0], [9, -6], [4, -2]], colD);
+  R(-11, -12, 9, 12, T >= 2 ? dark : "#2b3550"); R(3, -12, 9, 12, T >= 2 ? dark : "#2b3550"); R(-15, -4, 13, 5, "#1d1a1a"); R(1, -4, 13, 5, "#1d1a1a");
+  // Ringelshirt
+  c.save(); c.beginPath(); c.moveTo(-14, -37); c.lineTo(14, -37); c.lineTo(16, -22); c.lineTo(12, -9); c.lineTo(-12, -9); c.lineTo(-16, -22); c.closePath(); c.fillStyle = shirt; c.fill(); c.clip(); for (let i = -34; i < -9; i += 6.2) R(-18, i, 36, 3, stripe); c.restore();
+  R(-13, -13, 26, 3.4, "#3a2a1c"); R(-3, -13.6, 6, 4.6, "#d9b04a");
+  if (T >= 2) for (const s of [-1, 1]) P([[s * 10, -38], [s * 25, -45], [s * 19, -30]], dark);
+  for (const s of [-1, 1]) { O(s * 15, -33, 7, 6, T ? dark : shirt); if (!T) R(s * 15 - 6, -34.5, 12, 3, stripe); }
+  P([[-10, -40], [10, -40], [8, -34], [-1, -32], [-8, -34]], "#d3303a"); P([[-6, -35], [-12, -25], [-5, -28], [-2, -34]], "#b3222c");   // Halstuch
+  // „Waffe“ in der vorderen Hand
+  if (w.kind === 0) { const a = [-22, -14], b = [-31, -64 - up]; L([a, b], "#8a5420", 11); L([a, b], "#d9973f", 8); L([[-23.5, -16], [-31.5, -62 - up]], "#f0c074", 2.6); for (let i = 0; i < 5; i++) { const q = .16 + i * .17, px = a[0] + (b[0] - a[0]) * q, py = a[1] + (b[1] - a[1]) * q; L([[px - 3, py + 1.6], [px + 3, py - 2.6]], "#fae0ae", 1.8); } }
+  else if (w.kind === 1) { L([[-21, -14], [-24, -32]], "#174a2c", 5); L([[-25.5, -40], [-29, -59 - up]], "#174a2c", 14); L([[-25.5, -40], [-29, -59 - up]], "#2c7a49", 10); L([[-26.6, -46], [-28, -54 - up * .7]], "#f3ead2", 11); L([[-27, -48], [-27.6, -52 - up * .6]], "#9d2136", 4); L([[-29.4, -41], [-32.6, -58 - up]], "rgba(255,255,255,.45)", 1.6); R(-23.4, -13, 5, 4, "#c99a5b"); }
+  else if (w.kind === 2) { L([[-20, 0], [-26, -48]], "#8d96a5", 3.6); for (const d of [-6, 0, 6]) L([[-26 + d * .9, -50], [-28 + d, -66 - up]], "#c6cdd8", 2.4); L([[-32, -50], [-20, -51]], "#8d96a5", 3); P([[-43 - T, -52], [-13 + T, -57], [-24, -73 - up]], "#d99b1f"); P([[-41 - T, -54], [-15 + T, -58], [-24, -71 - up]], "#ffd45a"); for (const [a, b, r] of [[-30, -58, 2.6], [-22, -61, 2], [-25, -66, 1.7]]) O(a, b, r, r, "#d99b1f"); }
+  else { L([[-21, -12], [-26, -42]], "#4a3524", 4.6); O(-28, -56 - up * .5, 15 + T, 14 + T, "#1c1e24"); O(-28, -56 - up * .5, 12 + T, 11 + T, "#33363f"); O(-28, -56.5 - up * .5, 10.5 + T, 9.4 + T, "#e9b864"); for (const [a, b] of [[-32, -59], [-25, -54], [-30, -52], [-23, -60]]) O(a, b - up * .5, 1.9, 1.5, "#b97b2f"); }
+  O(-21, -20, 4.6, 4.6, T ? dark : skin);
+  // Schild in Blau-Weiß-Rot
+  P([[2, -31], [21, -31], [21, -18], [11.5, -5], [2, -18]], T === 3 ? "#c9a227" : lite); c.save(); c.beginPath(); c.moveTo(4, -29); c.lineTo(19, -29); c.lineTo(19, -18); c.lineTo(11.5, -8); c.lineTo(4, -18); c.closePath(); c.clip(); R(3, -30, 6, 24, "#2450a4"); R(9, -30, 5, 24, "#f7f7f7"); R(14, -30, 6, 24, "#d3303a"); c.restore();
+  // Kopf
+  const hy = -38, tash = (s = 1) => { for (const m of [-1, 1]) { c.strokeStyle = "#1c1510"; c.lineCap = "round"; c.lineWidth = 3.4 * s; c.beginPath(); c.moveTo(-2, hy - 3.4); c.quadraticCurveTo(-2 + m * 5, hy - 6, -2 + m * 9, hy - 3); c.stroke(); c.lineWidth = 2 * s; c.beginPath(); c.moveTo(-2 + m * 9, hy - 3); c.quadraticCurveTo(-2 + m * 14, hy - 1, -2 + m * 15.5, hy - 8); c.stroke(); } };
+  if (T >= 2) for (const s of [-1, 1]) { c.fillStyle = T === 3 ? "#e8dfc8" : "#d8cba6"; c.beginPath(); c.moveTo(s * 11, hy - 14); c.quadraticCurveTo(s * 28, hy - 14, s * (25 + T), hy - 34 - T); c.quadraticCurveTo(s * 19, hy - 22, s * 9, hy - 21); c.fill(); }
+  if (!T) {   // Knappe: ohne Helm, grimmiger Blick
+    O(13, hy - 9, 3, 4, "#dfb189"); c.fillStyle = skin; c.beginPath(); c.roundRect(-14, hy - 21, 27, 24, 10); c.fill(); O(-3, hy - 6.5, 3.6, 2.8, "#e5a681");
+    for (const e of [-8, 4]) { O(e, hy - 11, 2.9, 3.1, "#fff"); O(e - .8, hy - 10.6, 1.5, 1.8, "#20170f"); } L([[-13, hy - 17], [-5, hy - 14]], "#3a2717", 2.6); L([[9, hy - 17], [1, hy - 14]], "#3a2717", 2.6); tash(); L([[-5, hy], [1, hy]], "#7a3b2c", 1.6);
+  } else {
+    c.fillStyle = steel; c.beginPath(); c.moveTo(-14, hy + 3); c.lineTo(-14, hy - 10); c.arc(0, hy - 10, 14, Math.PI, 0); c.lineTo(14, hy + 3); c.fill(); c.fillStyle = lite; c.beginPath(); c.moveTo(-14, hy + 3); c.lineTo(-14, hy - 10); c.arc(0, hy - 10, 14, Math.PI, Math.PI * 1.4); c.lineTo(-7, hy + 3); c.fill();
+    P([[-15, hy - 14], [-2, hy - 9.5], [10, hy - 14], [10, hy - 7], [-2, hy - 5], [-15, hy - 7]], "#0f1116"); P([[-13, hy - 11.5], [-5, hy - 8.4], [-6, hy - 6.4], [-12, hy - 7.6]], eye); P([[8, hy - 11.5], [1, hy - 8.4], [2, hy - 6.4], [7, hy - 7.6]], eye); tash(1.1);
+    if (T === 3) P([[-6, hy + 1], [2, hy + 1], [-2, hy + 11]], "#1c1510");
+  }
+  // Baskenmütze, beim Schwarzen Ritter ein Zweispitz
+  if (T === 3) { c.fillStyle = "#101118"; c.beginPath(); c.moveTo(-27, hy - 17); c.quadraticCurveTo(-14, hy - 40, 0, hy - 41); c.quadraticCurveTo(14, hy - 40, 27, hy - 17); c.quadraticCurveTo(0, hy - 27, -27, hy - 17); c.fill(); c.strokeStyle = "#d8ae35"; c.lineWidth = 2; c.beginPath(); c.moveTo(-27, hy - 17); c.quadraticCurveTo(0, hy - 27, 27, hy - 17); c.stroke(); O(0, hy - 31, 5, 5, "#2450a4"); O(0, hy - 31, 3.4, 3.4, "#fff"); O(0, hy - 31, 1.8, 1.8, "#d3303a"); }
+  else { c.save(); c.translate(1, hy - 21); c.rotate(.14); O(3, -3.5, 18, 7.5, colD); O(2, -5, 17, 7, col); R(-12, 0, 24, 3.2, colD); L([[3, -11], [5, -15]], colD, 2.6); O(-4, -7.5, 6, 2, "rgba(255,255,255,.25)"); c.restore(); }
+  c.restore();
+}
+
+/* Paris am Horizont */
+function burgEiffel(c, x, base, h, col, light) {
+  const k = h / 130, X = v => x + v * k, Y = v => base - v * k, { R, O } = burgPen(c);
+  c.fillStyle = col;
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(X(s * 31), Y(0)); c.quadraticCurveTo(X(s * 13), Y(34), X(s * 3.4), Y(112)); c.lineTo(X(0), Y(112)); c.lineTo(X(0), Y(62)); c.quadraticCurveTo(X(s * 6), Y(44), X(s * 9), Y(36)); c.quadraticCurveTo(X(s * 14), Y(16), X(s * 19), Y(0)); c.closePath(); c.fill(); }
+  c.lineWidth = 3.2 * k; c.strokeStyle = col; c.beginPath(); c.arc(X(0), Y(5), 16 * k, Math.PI * 1.06, Math.PI * 1.94); c.stroke();
+  R(X(-19), Y(33), 38 * k, 4.4 * k, col); R(X(-11), Y(64), 22 * k, 3.6 * k, col); R(X(-5), Y(114), 10 * k, 3.6 * k, col); R(X(-2.4), Y(120), 4.8 * k, 7 * k, col); R(X(-.7), Y(132), 1.4 * k, 14 * k, col);
+  c.strokeStyle = light || "rgba(255,255,255,.4)"; c.lineWidth = .9 * k; for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const q = i * 6.4; c.beginPath(); c.moveTo(X(s * (29 - q * .62)), Y(2 + q)); c.lineTo(X(s * (17 - q * .27)), Y(7 + q)); c.moveTo(X(s * (18 - q * .29)), Y(2 + q)); c.lineTo(X(s * (26 - q * .55)), Y(7 + q)); c.stroke(); }
+  for (let i = 0; i < 8; i++) { const w = 6.6 - i * .55, y = 70 + i * 5; c.beginPath(); c.moveTo(X(-w), Y(y)); c.lineTo(X(w), Y(y + 4.4)); c.moveTo(X(w), Y(y)); c.lineTo(X(-w), Y(y + 4.4)); c.stroke(); }
+}
+function burgParis(c, { R, P, O }, lvl) {
+  const far = ["#a9bbcf", "#9dafc4", "#90a1b7", "#8291a8", "#717f95"][lvl], stone = ["#c9c3b4", "#bab4a7", "#a8a398", "#949088", "#7f7c78"][lvl], shade = ["#a59f92", "#979186", "#868179", "#75716b", "#63605d"][lvl], roof = ["#7f90a6", "#74849a", "#68788d", "#5b697d", "#4e5a6d"][lvl], iron = ["#8d7a69", "#807061", "#726457", "#64584e", "#554c45"][lvl], win = lvl > 1 ? "#ffd97a" : "#eef4fa";
+  for (let i = 0, x = 330; x < 700; i++) { const w = 20 + i * 13 % 14, h = 24 + i * 29 % 18; R(x, 190 - h, w, h + 14, far); P([[x, 190 - h], [x + 3, 183 - h], [x + w - 3, 183 - h], [x + w, 190 - h]], roof); R(x + w - 8, 179 - h, 3, 6, far); for (let y = 194 - h; y < 172; y += 8) for (let q = x + 4; q < x + w - 3; q += 7) R(q, y, 2.4, 4, win); x += w; }   // Häuserzeile
+  burgEiffel(c, 572, 176, 132, iron);
+  // Notre-Dame
+  const x = 420; P([[x + 30, 128], [x + 82, 128], [x + 90, 146], [x + 26, 146]], roof); R(x + 28, 146, 60, 34, shade); P([[x + 53, 128], [x + 56, 84], [x + 59, 128]], roof); for (let i = 0; i < 5; i++) { R(x + 36 + i * 11, 151, 4, 13, "#59657a"); P([[x + 34 + i * 11, 180], [x + 40 + i * 11, 146], [x + 42 + i * 11, 180]], stone); }
+  R(x - 30, 122, 60, 58, stone); for (const s of [-30, 10]) { R(x + s, 96, 20, 34, stone); R(x + s - 1, 94, 22, 3, shade); R(x + s + 4, 102, 4.5, 20, "#59657a"); R(x + s + 11.5, 102, 4.5, 20, "#59657a"); }
+  R(x - 31, 123, 62, 2.4, shade); R(x - 31, 146, 62, 2.4, shade); O(x, 135, 8.4, 8.4, shade); O(x, 135, 6.8, 6.8, lvl > 1 ? "#ffcf6a" : "#6f86b5"); for (let i = 0; i < 4; i++) { const a = i * .785; burgLine(c, [[x - Math.cos(a) * 6.8, 135 - Math.sin(a) * 6.8], [x + Math.cos(a) * 6.8, 135 + Math.sin(a) * 6.8]], stone, 1); }
+  for (const d of [-20, 0, 20]) { c.fillStyle = "#4e5666"; c.beginPath(); c.moveTo(x + d - 5, 180); c.lineTo(x + d - 5, 160); c.quadraticCurveTo(x + d, 150, x + d + 5, 160); c.lineTo(x + d + 5, 180); c.fill(); }
+}
+/* Ereignisse im Hintergrund: Radrennen, Ballon, Vögel, Schnecke */
+function burgCyclist(c, x, y, size, dir, t, jersey) {
+  const { O } = burgPen(c), a = t * 9, f = [Math.cos(a) * 5, Math.sin(a) * 5]; c.save(); c.translate(x, y); c.scale(dir * size, size);
+  for (const w of [-13, 13]) { c.strokeStyle = "#2b2e35"; c.lineWidth = 2; c.beginPath(); c.arc(w, -9, 9, 0, 7); c.stroke(); burgLine(c, [[w - Math.cos(a) * 8, -9 - Math.sin(a) * 8], [w + Math.cos(a) * 8, -9 + Math.sin(a) * 8]], "#8d96a5", .8); }
+  burgLine(c, [[-13, -9], [-5, -24], [10, -25], [0, -9], [-13, -9]], "#c23a3a", 2); burgLine(c, [[13, -9], [9, -29], [14, -30]], "#c23a3a", 2);
+  for (const s of [1, -1]) burgLine(c, [[-5, -28], [4 + s * f[0] * .4, -20 + s * f[1] * .3], [s * f[0], -9 + s * f[1]]], s > 0 ? "#22252e" : "#3a3f4b", 3.4);
+  burgLine(c, [[-5, -29], [5, -40]], jersey[0], 8); if (jersey[1]) for (const [px, py] of [[-4, -31], [0, -34], [3, -37], [1, -31], [-2, -36]]) O(px, py, 1.3, 1.3, jersey[1]);
+  burgLine(c, [[5, -39], [9, -32], [13, -31]], "#f1c9a3", 2.6); O(9, -45, 4.6, 5, "#f1c9a3"); c.fillStyle = "#2450a4"; c.beginPath(); c.arc(8.6, -46.4, 5.4, Math.PI * .95, Math.PI * 2); c.fill();
+  burgLine(c, [[-9, -26], [-15, -43]], "#d9973f", 3.4); c.restore();   // Baguette auf dem Rücken
+}
+const BURG_EVENTS_FR = [
+  { name: "Radrennen", dur: 15, draw(c, s, t, e) { for (let i = 0; i < 5; i++) { const p = -40 + s * 74 - i * 42, x = e.dir > 0 ? 110 + p : 930 - p; if (x > 90 && x < 940) burgCyclist(c, x, burgHill(x) + 6, .62, e.dir, t + i * .3, [["#ffd21f"], ["#2f9e4f"], ["#fff", "#d3303a"], ["#fff"], ["#2450a4"]][i]); } } },
+  { name: "Ballon", dur: 20, draw(c, s, t, e) {
+    const { O, R } = burgPen(c), p = -50 + s * 51, x = e.dir > 0 ? p : 900 - p, y = 76 + Math.sin(s * .8) * 8; c.save(); c.translate(x, y); c.rotate(Math.sin(s * 1.1) * .05);
+    c.save(); c.beginPath(); c.arc(0, -18, 27, Math.PI * .86, Math.PI * 2.14); c.lineTo(6, 20); c.lineTo(-6, 20); c.closePath(); c.clip(); R(-30, -50, 21, 75, "#2450a4"); R(-9, -50, 18, 75, "#f7f7f7"); R(9, -50, 21, 75, "#d3303a"); O(-11, -30, 6, 10, "rgba(255,255,255,.25)"); c.restore();
+    burgLine(c, [[-5, 20], [-5, 29]], "#6b4a2f", 1); burgLine(c, [[5, 20], [5, 29]], "#6b4a2f", 1); R(-7, 29, 14, 9, "#a87848"); O(-2, 27, 2.4, 2.8, "#f1c9a3"); O(-2, 24.4, 3.4, 1.5, "#20242c"); c.restore();
+  } },
+  BURG_EVENTS[2],
+  { name: "Schnecke", dur: 24, draw(c, s, t, e) {
+    const { O } = burgPen(c), p = s * 15, x = e.dir > 0 ? 640 + p : 860 - p, y = burgHill(x) + 5, q = Math.sin(t * 3) * 1.6, a = Math.min(1, s * 1.5, (24 - s) * 1.5); c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(e.dir, 1);
+    burgLine(c, [[-18 - q, -3], [14 + q, -3], [20 + q, -13]], "#e6d3a0", 8); burgLine(c, [[20 + q, -14], [18 + q, -24]], "#e6d3a0", 2); burgLine(c, [[22 + q, -14], [25 + q, -23]], "#e6d3a0", 2); O(18 + q, -24, 1.7, 1.7, "#20170f"); O(25 + q, -23, 1.7, 1.7, "#20170f");
+    O(-2, -15, 13, 12, "#a8642c"); c.strokeStyle = "#6e3c17"; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 44; i++) { const r = 11 - i * .24, w = i * .33; c.lineTo(-2 + Math.cos(w) * r, -15 + Math.sin(w) * r * .92); } c.stroke(); c.restore();
+  } },
+];
+/* Bonusspiel: Mr Croissant ist selbst die Kanone, auf Rädern und mit Baguette-Rohren */
+function invCroissant(c, x, t, still) {
+  const { O } = burgPen(c), y = INV.y, main = x === V.x, vx = main && V.heroX !== undefined ? V.x - V.heroX : 0, lean = still ? 0 : Math.max(-.16, Math.min(.16, vx * .03)); if (main) { V.heroLean = (V.heroLean || 0) * .8 + lean * .2; V.heroX = V.x; V.heroShot = Math.max(0, (V.heroShot || 0) - V.dt * 7); if (V.shots.length > (V.heroN || 0)) V.heroShot = 1; V.heroN = V.shots.length; }
+  const kick = still ? 0 : V.heroShot || 0, bar = [1, .95, .78, .68][V.multi - 1];
+  c.save(); c.translate(x, y); c.rotate(V.heroLean || 0); c.translate(-x, -y);
+  for (const d of invBarrels()) { const w = 8.4 * bar; burgLine(c, [[x + d, y - 24], [x + d, y - 40 + kick * 4]], "#8a5420", w + 2.6); burgLine(c, [[x + d, y - 24], [x + d, y - 40 + kick * 4]], "#d9973f", w); for (const q of [33, 37, 41]) burgLine(c, [[x + d - w * .3, y - q + kick * 4], [x + d + w * .3, y - q - 1.6 + kick * 4]], "#fae0ae", 1.3); O(x + d, y - 43 + kick * 4, w * .42, 1.7, "#3a1f0a"); }
+  burgCroissant(c, x, y + 27, .64, { t: t + (main ? 0 : 1.3), still, mood: V.hurt ? "schreck" : V.shield ? "froh" : "", legs: false, squash: kick * .7, left: [-60, 8], right: [60, 8] });
+  c.restore();
+  for (const s of [-19, 19]) { c.save(); c.translate(x + s, y + 3); c.rotate(V.x / 9.5); O(0, 0, 9.5, 9.5, "#2b2e35"); O(0, 0, 7.5, 7.5, "#7a5230"); for (const a of [0, 1.05, 2.1]) burgLine(c, [[-Math.cos(a) * 7, -Math.sin(a) * 7], [Math.cos(a) * 7, Math.sin(a) * 7]], "#4a2f17", 1.8); O(0, 0, 2.4, 2.4, "#2b2e35"); c.restore(); }
+}
+
 /* Stärke eines Gegners: neue Wörter beginnen als Ritter (1), siehe recordStat() */
 function burgTier(v) { const s = statOf("v:" + v.en); return s ? Math.floor(s.danger) : 1; }
 /* Ritter, schaut nach links. kind = Helm und Waffe, hue = Wappenfarbe, tier = Stärke: 0 Knappe, 1 Ritter, 2 Hauptmann mit Hörnern, 3 Schwarzer Ritter */
@@ -2903,6 +3098,7 @@ function burgEnemy(c, O, P, R, w, x, y, hop, size = 1) {
   c.drawImage(s, px(x - 85 * size), px(y - 140 * size), s.width / burgK, s.height / burgK);
 }
 function burgKnight(c, O, P, R, w, x, y, hop) {
+  if (FR) return burgKnightFR(c, O, P, R, w, x, y, hop);
   const T = w.tier || 0, steel = ["#b4bcc9", "#8b93a3", "#5d6472", "#2c2f3a"][T], dark = ["#7e8696", "#5f6777", "#3b404c", "#15171e"][T], lite = ["#dfe4eb", "#b9c0cc", "#8a92a1", "#565b6b"][T];
   const col = T === 3 ? "#a3161f" : `hsl(${w.hue} ${T ? 70 : 60}% ${T === 2 ? 38 : 48}%)`, colD = T === 3 ? "#5e0b12" : `hsl(${w.hue} 65% ${T === 2 ? 24 : 32}%)`, eye = ["#ffe08a", "#ffc23d", "#ff7a2b", "#ff2f2f"][T];
   const L = (pts, f, lw) => { c.strokeStyle = f; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); };
@@ -3185,7 +3381,8 @@ function invDraw(t) {
   burgBack(c, B ? "boss" : "nacht", INV.h, (c, { R, O }) => {
     const g = c.createLinearGradient(0, 0, 0, INV.h); g.addColorStop(0, B ? "#2b1030" : "#141433"); g.addColorStop(1, B ? "#5a2348" : "#3b2f6b"); R(0, 0, 900, INV.h, g);
     c.globalAlpha = .75; for (const [x, y, r] of V.stars.slice(14)) O(x, y, r, r, "#fff"); c.globalAlpha = 1;
-    O(840, 60, 28, 28, "#f3ecc9"); O(829, 53, 24, 24, B ? "#2b1030" : "#1b1a3f"); R(0, 496, 900, 24, "#7a808c"); for (let i = 0; i < 23; i++) R(i * 40, 486, 24, 12, "#7a808c");
+    O(840, 60, 28, 28, "#f3ecc9"); O(829, 53, 24, 24, B ? "#2b1030" : "#1b1a3f"); if (FR) { c.globalAlpha = .9; burgEiffel(c, 150, 500, 235, B ? "#46203f" : "#2b2856", "rgba(255,214,120,.55)"); for (let i = 0; i < 26; i++) { const q = i / 26; O(150 + (i % 2 ? 1 : -1) * (4 + 50 * (1 - q) ** 2.2), 496 - q * 225, 1.5, 1.5, "#ffe08a"); } c.globalAlpha = 1; }
+    R(0, 496, 900, 24, "#7a808c"); for (let i = 0; i < 23; i++) R(i * 40, 486, 24, 12, "#7a808c");
   });
   for (const [x, y, r] of V.stars.slice(0, 14)) { c.globalAlpha = still ? .8 : .5 + .5 * Math.abs(Math.sin(t * r + x)); O(x, y, r, r, "#fff"); }
   c.globalAlpha = 1;
@@ -3201,7 +3398,7 @@ function invDraw(t) {
     R(298, 10, 304, 14, "rgba(0,0,0,.5)"); R(300, 12, 300 * B.hp / B.max, 10, B.safe ? "#ffd24a" : "#e2432a"); c.fillStyle = "#fff"; c.font = "bold 15px system-ui, sans-serif"; c.textAlign = "center"; c.fillText(INV_BOSSES[B.k].name, 450, 39);
   }
   if (V.ufo) { O(V.ufo.x, V.ufo.y - 8, 15, 10, "#9ee7ff"); O(V.ufo.x, V.ufo.y, 32, 11, "#ffd24a"); for (const d of [-18, 0, 18]) O(V.ufo.x + d, V.ufo.y + 2, 3, 3, "#e2432a"); }
-  for (const s of V.shots) R(s.x - 2, s.y - 9, 4, 16, "#ffe98a");
+  for (const s of V.shots) if (FR) { O(s.x, s.y - 1, 3.4, 9, "#c47f2e"); O(s.x - .6, s.y - 1.5, 2.2, 7.4, "#f0c074"); } else R(s.x - 2, s.y - 9, 4, 16, "#ffe98a");
   for (const b of V.bombs) {
     if (b.kind === "axt") { c.save(); c.translate(b.x, b.y); c.rotate(b.a); R(-2, -11, 4, 22, "#a87848"); P([[2, -11], [13, -14], [13, 0], [2, -3]], "#dfe4eb"); P([[-2, -11], [-13, -14], [-13, 0], [-2, -3]], "#dfe4eb"); c.restore(); }
     else if (b.kind === "feuer") { O(b.x, b.y, 10, 12, "#ff6a1f"); O(b.x, b.y + 2, 5.5, 7, "#ffe14d"); }
@@ -3215,6 +3412,7 @@ function invDraw(t) {
   c.textBaseline = "alphabetic";
   if (!V.dead && !(V.hurt && !still && Math.floor(t * 12) % 2)) {
     const y = INV.y, rohr = [1, .95, .78, .68][V.multi - 1]; for (const x of invCannons()) { if (x !== V.x && V.twin < 3 && !still && Math.floor(t * 8) % 2) continue;   // zweite Kanone blinkt, bevor sie verschwindet
+    if (FR) { invCroissant(c, x, t, still); continue; }
     for (const d of invBarrels()) { c.save(); c.translate(x + d, 0); c.scale(rohr, 1); c.translate(-x - d, 0); const m = c.createLinearGradient(x + d - 9, 0, x + d + 9, 0); m.addColorStop(0, "#5c4a33"); m.addColorStop(.35, "#e0bd7c"); m.addColorStop(1, "#3a2b1d"); c.fillStyle = m;
       c.beginPath(); c.moveTo(x + d - 6, y - 38); c.lineTo(x + d + 6, y - 38); c.lineTo(x + d + 9, y - 6); c.lineTo(x + d - 9, y - 6); c.closePath(); c.fill(); c.fillRect(x + d - 8.5, y - 41, 17, 5); c.fillRect(x + d - 9, y - 24, 18, 3); O(x + d, y - 41, 5, 1.8, "#0e0c0a"); c.restore(); }
     c.fillStyle = "#7a5230"; c.beginPath(); c.roundRect(x - 27, y - 13, 54, 14, 5); c.fill(); R(x - 24, y - 8, 48, 2, "#3c260f");
