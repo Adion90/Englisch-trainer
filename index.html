@@ -1241,7 +1241,7 @@ const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");   // ohne
 const FR_ART = /^(?:(?:de la|des|du|les|le|la|une|un) |de l'|l')(?=\S)/;
 const frBare = s => s.replace(FR_ART, "");
 const frAlts = en => en.replace(/\(.*?\)/g, " ").split("/").map(norm).filter(Boolean);
-const frGender = en => /\([^)]*\bf\b/.test(en) ? "f" : /\([^)]*\bm\b/.test(en) ? "m" : "";
+const frGender = en => /\(m\.\/f\.\)/.test(en) ? "" : /\([^)]*\bf\b/.test(en) ? "f" : /\([^)]*\bm\b/.test(en) ? "m" : "";
 /* le/un, la/une und les/des sind gleichwertig: Es geht darum, dass sie das Geschlecht kennt */
 function frEquiv(a, g) {
   const art = (a.match(FR_ART) || [""])[0].trim(), w = frBare(a); if (!art) return [a];
