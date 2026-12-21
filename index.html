@@ -2459,7 +2459,7 @@ const INV_BOSSES = [
       b.mode ??= "ziel"; b.w = (b.w ?? 1.9) - dt;
       if (b.mode === "ziel") { b.x += Math.max(-170 * dt, Math.min(170 * dt, V.x - b.x)); if (b.w <= 0) { b.mode = "warnung"; b.w = .75; burgBeep("boss"); } }
       else if (b.mode === "warnung") { if (b.w <= 0) b.mode = "ramme"; }
-      else if (b.mode === "ramme") { b.y += 760 * dt; if (Math.abs(b.x - V.x) < 58 && b.y > 425) invHit(); if (b.y >= 446) { b.y = 446; b.mode = "zurueck"; V.shake = .9; burgBeep("boom"); for (const s of [-1, 1]) invBomb(b.x + s * 46, 470, s * 230, 0, "stein"); } }
+      else if (b.mode === "ramme") { b.y += 760 * dt; if (Math.abs(b.x - V.x) < 58 && b.y > 425) invHit(); if (b.y >= 446) { b.y = 446; b.mode = "zurueck"; V.shake = .9; burgBeep("boom"); for (const s of [-1, 1]) invBomb(b.x + s * 40, 436, s * 165, -350, "stein"); } }
       else { b.y -= 300 * dt; if (b.y <= 110) { b.y = 110; b.mode = "ziel"; b.w = 1.7; } }
     } },
 ];
@@ -2490,6 +2490,7 @@ function invStep(dt) {
   const B = V.boss; if (B) { B.age += dt; B.flash = Math.max(0, B.flash - dt); INV_BOSSES[B.k].step(B, dt); if (V.dead) return; }
   for (const b of V.bombs) {
     if (b.kind === "kugel") b.vx += Math.max(-1, Math.min(1, (V.x - b.x) / 60)) * 210 * dt, b.vx = Math.max(-130, Math.min(130, b.vx));
+    if (b.kind === "stein") b.vy += 560 * dt;   // fliegt im hohen Bogen, trifft nur beim Landen
     b.x += b.vx * dt; b.y += b.vy * dt; b.a += dt * 9;
     if (!b.gone && Math.abs(b.x - V.x) < 25 && Math.abs(b.y - INV.y + 8) < 20) { b.gone = true; invHit(); if (V.dead) return; }
   }
