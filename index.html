@@ -376,7 +376,7 @@
       <h2>Kurz erklärt</h2>
       <ul>
         <li><b>Für die Tochter:</b> Startseite <b>🏠 Üben</b> – „Heute üben“, „Geschichte“, „Fehler wiederholen“ oder „Probe-Schulaufgabe“. Mehr muss sie nicht einstellen.</li>
-        <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck mit 30 Wörtern pro Spiel. Die Wörter werden jedes Mal neu ausgelost: aus der aktuellen Unit und nur solche, die noch nicht sitzen. Sind dort weniger als 30 übrig, kommen Wörter aus der Unit davor dazu. Was im Unterricht noch nicht dran war, unter <b>Eltern → Vokabeln → ☑ Auswahl</b> abwählen. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Ab 2000 Punkten gibt es ein 2-Minuten-Bonusspiel ohne Vokabeln, höchstens einmal pro Spiel.</li>
+        <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck mit 30 Wörtern pro Spiel. Die Wörter werden jedes Mal neu ausgelost: aus der aktuellen Unit und nur solche, die noch nicht sitzen. Sind dort weniger als 30 übrig, kommen Wörter aus der Unit davor dazu. Bis zu 10 der 30 sind Auffrischungen: Was sitzt, wird nach 7 Tagen wieder abgefragt, danach in immer größeren Abständen. Was im Unterricht noch nicht dran war, unter <b>Eltern → Vokabeln → ☑ Auswahl</b> abwählen. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Wörter aus älteren Units sitzen im Spiel sofort, wenn der allererste Versuch stimmt und die Wortliste vorher nicht angesehen wurde. Ab 2000 Punkten gibt es ein 2-Minuten-Bonusspiel ohne Vokabeln, höchstens einmal pro Spiel.</li>
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Lesehilfen</b> (abschaltbar): Signalwörter wie <i>yesterday, already, at the moment</i> sind unterstrichen; vor dem Prüfen kommt eine <b>Kontrollrunde</b>, in der jeder Satz noch einmal ganz gelesen und abgehakt wird.</li>
@@ -1007,20 +1007,25 @@ function statOf(key) {
   for (const d of Object.values(s.d).sort((a, b) => b.t - a.t)) { streak += streakOf(d); if (d.w) break; }
   const last = Object.values(s.d).reduce((a, b) => b.t > a.t ? b : a);
   const danger = last.g ?? (lw ? Math.min(3, 1 + w / 2) : Math.max(0, Math.floor(Math.min(3, 1 + w / 2)) - streak));
-  return { r, w, t, streak, danger, lastWrong: lw, text: s.text, tag: s.tag };
+  return { r, w, t, streak, danger, fresh: last.k || 0, lastWrong: lw, text: s.text, tag: s.tag };
 }
 /* Richtige Antworten in Folge auf einem Gerät. Ältere Einträge ohne Zähler: ohne Fehler zählen alle, sonst ist nur die letzte richtige sicher. */
 function streakOf(d) { return d.s ?? (d.lw ? 0 : d.w ? Math.min(1, d.r) : d.r); }
 /* Eine Vokabel „sitzt“, wenn sie dreimal in Folge richtig war */
 function sits(s) { return !!s && s.streak >= 3; }
-function recordStat(item, right) {
+/* Auffrischung: Was sitzt, wird nach einer Pause wieder fällig. Jede bestandene Auffrischung verlängert die Pause. */
+const FRESH_DAYS = [7, 14, 30, 60];
+function isDue(s) { return sits(s) && Date.now() - s.t >= FRESH_DAYS[Math.min(s.fresh, FRESH_DAYS.length - 1)] * 864e5; }
+/* direct: altes Wort, beim allerersten Versuch ohne Hilfe gewusst – sitzt sofort und ist erst nach 30 Tagen wieder fällig */
+function recordStat(item, right, direct) {
   const old = statOf(item.key), g = old ? old.danger : 1;
   const s = state.stats[item.key] || (state.stats[item.key] = { d: {} });
   s.text = item.text; s.tag = item.tag;
   const d = s.d[state.device] || (s.d[state.device] = { r: 0, w: 0, lw: false, t: 0 });
   // Gefahr für die Burgverteidigung: neu = 1, zwei Fehler = eine Stufe rauf, ein Treffer = genau eine Stufe runter
   d.g = right ? Math.max(0, Math.floor(g) - 1) : Math.min(3, g + .5);
-  d.s = right ? streakOf(d) + 1 : 0; right ? d.r++ : d.w++; d.lw = !right; d.t = Date.now();
+  d.k = !right ? 0 : direct ? 2 : (old ? old.fresh : 0) + (isDue(old) ? 1 : 0);
+  d.s = !right ? 0 : direct ? 3 : streakOf(d) + 1; right ? d.r++ : d.w++; d.lw = !right; d.t = Date.now();
 }
 /* Sicherung eines anderen Geräts einmischen */
 function mergeState(inc) {
@@ -1969,7 +1974,7 @@ $("btnKiPrint").addEventListener("click", () => { const s = storyFromInput(); if
    „Sitzt“ = 3× in Folge richtig, gezählt über mehrere Spiele und Übungen (siehe sits()).
    Bonusspiel nach BURG.bonus Punkten, höchstens einmal pro Spiel; jedes Spiel beginnt dafür bei null.
    ============================================================ */
-const BURG = { words: 30, lives: 5, steps: 3, bonus: 2000, bonusSecs: 120, x: [765, 580, 390] };
+const BURG = { words: 30, fresh: 10, lives: 5, steps: 3, bonus: 2000, bonusSecs: 120, x: [765, 580, 390] };
 let G = null, V = null, burgLoop = 0, burgAudio = null;
 const burgSet = () => { const s = state.settings.burg || (state.settings.burg = {}); s.sound ??= true; s.music ??= true; delete s.bank; return s; };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2004,13 +2009,16 @@ function burgNewest() {
   const rank = (u, i) => (u.status === "current" ? 1000 : 0) + ((u.grade || 6) === 5 ? i / 100 - 100 : (unitPos(u.name) ?? 0)) - (SAMPLE_UNITS.some(s => s.id === u.id) ? .1 : 0);
   const seen = new Set(), out = [];
   for (const [u] of units.map((u, i) => [u, rank(u, i)]).sort((a, b) => b[1] - a[1]))
-    for (const v of shuffle(parseUnit(u))) { const k = v.en.toLowerCase(); if (!isOff(v) && !seen.has(k)) { seen.add(k); out.push(v); } }
+    for (const v of shuffle(parseUnit(u))) { const k = v.en.toLowerCase(); if (!isOff(v) && !seen.has(k)) { seen.add(k); v.current = u.status === "current"; out.push(v); } }
   return out;
 }
-/* Genau 30: zufällige aus der neuesten Unit, die noch nicht sitzen; hat sie zu wenige, kommt die nächste Unit dazu. Reicht das nicht, kommen die am längsten nicht geübten dazu. */
+/* Zuerst bis zu 10 fällige Auffrischungen (aktuelle Unit zuerst, dann die am längsten nicht geübten).
+   Genau 30: zufällige aus der neuesten Unit, die noch nicht sitzen; hat sie zu wenige, kommt die nächste Unit dazu. Reicht das nicht, kommen die am längsten nicht geübten dazu. */
 function burgPick() {
-  const stat = v => statOf("v:" + v.en), all = burgNewest(), open = all.filter(v => !sits(stat(v))).slice(0, BURG.words);
-  if (open.length < BURG.words) open.push(...all.filter(v => sits(stat(v))).sort((a, b) => stat(a).t - stat(b).t).slice(0, BURG.words - open.length));
+  const stat = v => statOf("v:" + v.en), all = burgNewest(), day = v => Math.floor(stat(v).t / 864e5);
+  const due = all.filter(v => isDue(stat(v))).sort((a, b) => b.current - a.current || day(a) - day(b)).slice(0, BURG.fresh);
+  const open = [...all.filter(v => !sits(stat(v))).slice(0, BURG.words - due.length), ...due];
+  if (open.length < BURG.words) open.push(...all.filter(v => sits(stat(v)) && !due.includes(v)).sort((a, b) => stat(a).t - stat(b).t).slice(0, BURG.words - open.length));
   return open;
 }
 
@@ -2039,6 +2047,7 @@ function burgStart() {
   const go = () => { G.start = Date.now(); burgSynonym(G.words[0].v, "x"); burgNext(); $("burgGame").scrollIntoView({ block: "nearest" }); };
   burgPanel(el("h3", {}, `👀 Möchtest du dir die ${pick.length} Vokabeln vorher noch einmal ansehen?`),
     el("div", { class: "row" }, burgBtn("Ja, zeig sie mir", () => {
+      G.shown = true;   // vorher gelesen: kein Sofort-Treffer möglich
       burgPanel(el("div", { class: "row", style: "justify-content:space-between" }, el("h3", { style: "margin:0" }, `📜 Diese ${pick.length} Vokabeln kommen gleich`), burgBtn("⚔ Bereit", go)),
         el("div", { class: "bwords" }, ...pick.map(v => el("div", {}, el("b", {}, v.en), " = ", v.de))), burgBtn("⚔ Bereit", go, "primary"));
     }), burgBtn("Nein, direkt los", go, "")));
@@ -2089,13 +2098,14 @@ function burgShoot(input) {
     $("burgInput").select(); return;
   }
   const game = G, still = calm(), fly = still ? 60 : 420; G.locked = true; G.shots++;
-  recordStat(vocabItem(w.v), right);
+  const direct = right && !w.v.current && !G.shown && !w.syn.size && !statOf("v:" + w.v.en);
+  recordStat(vocabItem(w.v), right, direct);
   G.queue.shift();
   if (right) {
     G.combo++; G.hits++; G.best = Math.max(G.best, G.combo); w.done = true; w.dying = true;
     const pts = [100, 60, 30][w.miss] * burgMult(); G.score += pts; if (!G.bonusDone) G.bank += pts;
     burgFire(w, true, `+${pts}`);
-    const s = burgStreak(w); burgMsg(`✔ Treffer! ${burgStars(s)}${s >= 3 ? (w.was ? " Sitzt immer noch!" : " Dieses Wort sitzt jetzt!") : w.tier > burgTier(w.v) ? ` Beim nächsten Mal ist er nur noch ${["ein Knappe", "ein Ritter", "ein Hauptmann"][burgTier(w.v)]}.` : ""}`, "good");
+    const s = burgStreak(w); burgMsg(`✔ Treffer! ${burgStars(s)}${s >= 3 ? (direct ? " Gleich beim ersten Mal gewusst, das sitzt!" : w.was ? " Sitzt immer noch!" : " Dieses Wort sitzt jetzt!") : w.tier > burgTier(w.v) ? ` Beim nächsten Mal ist er nur noch ${["ein Knappe", "ein Ritter", "ein Hauptmann"][burgTier(w.v)]}.` : ""}`, "good");
     burgSave(); burgHud();
     setTimeout(() => { if (G === game) { w.dying = false; burgNext(); } }, fly + 550);
     return;
@@ -2822,7 +2832,7 @@ function renderStats() {
   };
   for (const u of state.units.filter(u => (u.grade || 6) === 6 && u.status !== "todo")) addBar(u.name + (u.status === "current" ? " (aktuell)" : ""), parseUnit(u).filter(v => !isOff(v)));
   addBar("Klasse 5 (alle Units)", state.units.filter(u => u.grade === 5 && u.status !== "todo").flatMap(parseUnit).filter(v => !isOff(v)));
-  if (progBox.children.length) $("statSummary").append(el("h3", {}, "Vokabeln, die sitzen"), el("p", { class: "muted" }, "Eine Vokabel sitzt, wenn sie dreimal in Folge richtig war."), progBox);
+  if (progBox.children.length) $("statSummary").append(el("h3", {}, "Vokabeln, die sitzen"), el("p", { class: "muted" }, "Eine Vokabel sitzt, wenn sie dreimal in Folge richtig war. Bei älteren Units reicht im Burgspiel ein Treffer gleich beim allerersten Versuch."), progBox);
   // Burgverteidigung
   const games = (state.games || []).slice().sort((a, b) => b.t - a.t);
   if (games.length) {
