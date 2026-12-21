@@ -2013,15 +2013,25 @@ function burgMenu() {
   $("burgMenu").classList.remove("hidden"); $("burgGame").classList.add("hidden"); $("burgCanvas").classList.remove("space");
   burgTune();
 }
-function burgStart() {
-  const list = shuffle(burgPick());
-  if (!list.length) { alert("Hier gibt es noch keine Vokabeln."); return; }
+/* Spiel vorbereiten: Burg und Gegner sind zu sehen, es wird aber noch nichts abgefragt */
+function burgSetup() {
+  const pick = burgPick(), list = shuffle([...pick]);
+  if (!list.length) { alert("Hier gibt es noch keine Vokabeln."); return null; }
   V = null; $("burgCanvas").classList.remove("space");
   G = { words: list.map((v, i) => ({ v, miss: 0, wrong: 0, syn: new Set(), kind: i % 4, hue: (i * 67 + 10) % 360, lane: i % 3, off: (i * 43) % 110, x: 980, was: sits(statOf("v:" + v.en)), tier: burgTier(v) })),
     queue: [], lives: BURG.lives, score: 0, combo: 0, best: 0, shots: 0, hits: 0, locked: true, over: false, bonusDone: false, fx: [], ball: null, shake: 0, recoil: 0, ruin: null, start: Date.now() };
   G.queue = [...G.words];
   $("burgMenu").classList.add("hidden"); $("burgGame").classList.remove("hidden");
-  burgHud(); burgRun(); burgTune(); burgNext();
+  burgHud(); burgRun(); burgTune(); return pick;
+}
+function burgStart() {
+  const pick = burgSetup(); if (!pick) return;
+  const go = () => { G.start = Date.now(); burgNext(); $("burgGame").scrollIntoView({ block: "nearest" }); };
+  burgPanel(el("h3", {}, `👀 Möchtest du dir die ${pick.length} Vokabeln vorher noch einmal ansehen?`),
+    el("div", { class: "row" }, burgBtn("Ja, zeig sie mir", () => {
+      burgPanel(el("div", { class: "row", style: "justify-content:space-between" }, el("h3", { style: "margin:0" }, `📜 Diese ${pick.length} Vokabeln kommen gleich`), burgBtn("⚔ Bereit", go)),
+        el("div", { class: "bwords" }, ...pick.map(v => el("div", {}, el("b", {}, v.en), " = ", v.de))), burgBtn("⚔ Bereit", go, "primary"));
+    }), burgBtn("Nein, direkt los", go, "")));
 }
 const burgStreak = w => Math.min(3, (statOf("v:" + w.v.en) || { streak: 0 }).streak);
 const burgStars = n => "★".repeat(n) + "☆".repeat(3 - n);
@@ -2390,7 +2400,7 @@ function invOffer() {
 }
 function invSkip() { G.bonusDone = true; burgSet().bank = 0; save(); burgNext(); }
 function invStart() {
-  G.bonusDone = true; burgSet().bank = 0; save();
+  G.bonusDone = true; if (!G.test) burgSet().bank = 0; save();
   V = { left: BURG.bonusSecs, keys: {}, aim: null, tries: 0, best: { score: 0, wave: 1 }, bag: [], fx: [], shake: 0, dt: .016, end: false,
     stars: Array.from({ length: 70 }, () => [Math.random() * 900, Math.random() * 430, Math.random() * 1.6 + .4]) };
   invReset(); $("burgCanvas").classList.add("space"); burgHud(); burgTune(); burgRun();
@@ -2401,6 +2411,7 @@ function invStart() {
 /* Neuer Versuch: alles auf Anfang, nur die Uhr läuft weiter */
 function invReset() {
   Object.assign(V, { x: 450, lives: INV.lives, score: 0, wave: 0, shots: [], bombs: [], foes: [], drops: [], boss: null, ufo: null, ufoIn: 12, cd: 0, hurt: 1, rapid: 0, dbl: 0, shield: 0, dir: 1, dead: 0, tries: V.tries + 1 });
+  if (G.testBoss != null) { V.wave = 4; V.bag = [G.testBoss]; }
   invWave();
 }
 function invKeep() { if (V.score > V.best.score) V.best = { score: V.score, wave: V.wave }; }
@@ -2524,12 +2535,21 @@ function invHit(force) {
 function invEnd() {
   if (!V || V.end) return;
   invKeep(); V.end = true; const old = invBest(), mine = { t: Date.now(), score: V.best.score, wave: V.best.wave };
-  if (mine.score) (state.bonus = state.bonus || []).push(mine); save(); burgTune(); burgBeep("win");
+  if (mine.score && !G.test) (state.bonus = state.bonus || []).push(mine); save(); burgTune(); burgBeep("win");
   burgPanel(el("h3", {}, "🌙 Nachtangriff vorbei!"), el("p", { class: "gradebig" }, `${mine.score} Punkte`),
     mine.score > old ? el("p", { class: "fbgood" }, "⭐ Neuer Bonus-Rekord!") : el("p", { class: "muted" }, `Bonus-Rekord: ${old}`),
     el("p", { class: "muted" }, (V.tries > 1 ? `Dein bester von ${V.tries} Versuchen: ` : "") + `Du bist bis Level ${mine.wave} gekommen.`),
-    burgBtn("🏰 Zurück zur Burg", () => { V = null; $("burgCanvas").classList.remove("space"); burgHud(); burgNext(); }), invScores(mine));
+    G.test ? burgBtn("🔧 Zurück zur Testauswahl", invTest) : burgBtn("🏰 Zurück zur Burg", () => { V = null; $("burgCanvas").classList.remove("space"); burgHud(); burgNext(); }), invScores(mine));
 }
+/* Testzugang für Eltern: Adresse mit #bonustest öffnen. Zählt nicht für Bestenliste, Bonuspunkte und Vokabeln. */
+function invTest() {
+  V = null; if (!burgSetup()) return; G.test = true; G.bonusDone = true; burgHud();
+  const go = k => () => { G.testBoss = k; invStart(); };
+  burgPanel(el("h3", {}, "🔧 Testmodus Nachtangriff"), el("p", { class: "muted" }, "Nichts davon wird gespeichert. Mit einem Boss beginnst du direkt in Level 5, auch nach jedem Neustart."),
+    el("div", { class: "row" }, burgBtn("Normal ab Level 1", go(null)), ...INV_BOSSES.map((b, k) => burgBtn(b.name, go(k), ""))));
+}
+function invTestLink() { if (location.hash === "#bonustest") { showTab("burg"); invTest(); } }
+addEventListener("hashchange", invTestLink);
 const invBest = () => Math.max(0, ...(state.bonus || []).map(g => g.score));
 /* Bestenliste des Bonusspiels: die fünf besten Ergebnisse, das eben gespielte ist markiert */
 function invScores(mine) {
@@ -2682,7 +2702,7 @@ function renderStats() {
 }
 $("btnResetStats").addEventListener("click", () => { if (confirm("Den gesamten Fortschritt auf diesem Gerät löschen?\n\nHinweis: Liest du danach eine ältere Sicherung ein, kommt deren Fortschritt wieder dazu.")) { state.stats = {}; state.round = 0; save(); renderStats(); } });
 
-renderTopics(); initSettings(); renderUnits(); renderVocabInfo(); renderStoryList(); renderVault(); autoUnlockVault(); showTab("ueben");
+renderTopics(); initSettings(); renderUnits(); renderVocabInfo(); renderStoryList(); renderVault(); autoUnlockVault(); showTab("ueben"); invTestLink();
 </script>
 </body>
 </html>
