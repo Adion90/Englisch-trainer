@@ -2138,6 +2138,7 @@ function burgBeep(kind) {
     if (kind === "win") [523, 659, 784, 1046].forEach((f, i) => T(f, f, i * .11, .22, .1));
     if (kind === "zap") T(880, 220, 0, .09, .04, "square");
     if (kind === "pop") T(300, 80, 0, .12, .08, "square");
+    if (kind === "boss") { T(98, 92, 0, .3, .16, "sawtooth"); T(73, 69, .32, .5, .18, "sawtooth"); }
     if (kind === "power") [440, 660, 880].forEach((f, i) => T(f, f, i * .06, .1, .07, "square"));
   } catch (e) { /* kein Ton möglich */ }
 }
@@ -2376,98 +2377,222 @@ function burgEnemy(c, O, P, R, w, x, y, hop) {
 }
 
 /* ---------- Bonusspiel „Nachtangriff“: 2 Minuten Action ohne Vokabeln ----------
-   Zählt nur Spielzeit: Wechselt man den Tab, bleibt die Uhr stehen. Ein Treffer kostet Punkte und Extras, beendet aber nichts. */
-const INV = { h: 520, y: 482 };
+   3 Leben. Sind sie weg, beginnt sofort ein neuer Versuch bei Level 1 und 0 Punkten, bis die Zeit um ist; gewertet
+   wird der beste Versuch. Jedes 5. Level kommt ein zufälliger Boss. Die Uhr zählt nur Spielzeit (Tabwechsel = Pause). */
+const INV = { h: 520, y: 482, lives: 3 };
 function invOffer() {
   G.locked = true; burgHud(); burgBeep("win");
   burgPanel(el("h3", {}, "🚀 Bonusspiel freigeschaltet!"),
     el("p", {}, "Nachtangriff! 2 Minuten lang nur schießen, keine Vokabeln. Danach geht es mit der Burg weiter."),
+    el("p", {}, "Du hast 3 Leben. Sind sie weg, startest du sofort neu bei 0 Punkten. Dein bester Versuch zählt. In jedem 5. Level wartet ein Boss!"),
     el("p", { class: "muted" }, "Steuern: Pfeiltasten ← → und Leertaste. Am Handy oder mit der Maus: gedrückt halten und ziehen, geschossen wird von selbst."),
     el("div", { class: "row" }, burgBtn("🚀 Los geht's!", invStart), burgBtn("Überspringen", invSkip, "")));
 }
 function invSkip() { G.bonusDone = true; burgSet().bank = 0; save(); burgNext(); }
 function invStart() {
   G.bonusDone = true; burgSet().bank = 0; save();
-  V = { left: BURG.bonusSecs, x: 450, aim: null, keys: {}, shots: [], bombs: [], foes: [], drops: [], fx: [], ufo: null, ufoIn: 12, wave: 0, score: 0, cd: 0, hurt: 0, rapid: 0, dbl: 0, shield: 0, dir: 1, dt: .016, shake: 0, end: false,
+  V = { left: BURG.bonusSecs, keys: {}, aim: null, tries: 0, best: { score: 0, wave: 1 }, bag: [], fx: [], shake: 0, dt: .016, end: false,
     stars: Array.from({ length: 70 }, () => [Math.random() * 900, Math.random() * 430, Math.random() * 1.6 + .4]) };
-  invWave(); $("burgCanvas").classList.add("space"); burgHud(); burgTune(); burgRun();
+  invReset(); $("burgCanvas").classList.add("space"); burgHud(); burgTune(); burgRun();
   burgPanel(el("p", { class: "muted" }, "← → bewegen, Leertaste schießen. Fang die Extras: ", el("b", {}, "R"), " Schnellfeuer, ", el("b", {}, "2"), " Doppelschuss, ", el("b", {}, "S"), " Schutzschild."), burgBtn("Bonusspiel beenden", invEnd, ""));
   if (document.activeElement) document.activeElement.blur();
   $("burgCanvas").scrollIntoView({ block: "nearest" });
 }
+/* Neuer Versuch: alles auf Anfang, nur die Uhr läuft weiter */
+function invReset() {
+  Object.assign(V, { x: 450, lives: INV.lives, score: 0, wave: 0, shots: [], bombs: [], foes: [], drops: [], boss: null, ufo: null, ufoIn: 12, cd: 0, hurt: 1, rapid: 0, dbl: 0, shield: 0, dir: 1, dead: 0, tries: V.tries + 1 });
+  invWave();
+}
+function invKeep() { if (V.score > V.best.score) V.best = { score: V.score, wave: V.wave }; }
+function invText(text, c, y) { V.fx.push({ x: 450, y: y || 370, vx: 0, vy: -20, life: 2, text, c: c || "#6d4bd1" }); }
 function invWave() {
-  V.wave++; const rows = Math.min(5, 2 + V.wave), cols = 9;
-  for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) V.foes.push({ x: 150 + i * 66, y: 82 + r * 46, kind: (r + V.wave) % 4, tier: Math.max(0, Math.min(3, V.wave - 1 - r)), hue: (r * 70 + V.wave * 40) % 360, pts: (rows - r) * 10 });
-  V.total = V.foes.length; V.dir = 1; V.fx.push({ x: 450, y: 370, vx: 0, vy: -20, life: 2, text: `Welle ${V.wave}`, c: "#6d4bd1" });
+  V.wave++; const step = (V.wave - 1) % 5, lap = Math.floor((V.wave - 1) / 5);
+  if (step === 4) invBoss();
+  else {
+    const rows = Math.min(4, (step < 3 ? 2 : 3) + lap), cols = 6;
+    for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) V.foes.push({ x: 235 + i * 72, y: 88 + r * 50, kind: (r + V.wave) % 4, tier: Math.max(0, Math.min(3, lap + Math.floor(step / 2) + 1 - r)), hue: (r * 70 + V.wave * 40) % 360, pts: (rows - r) * 10 });
+    invText(`Level ${V.wave}`);
+  }
+  V.total = Math.max(1, V.foes.length); V.dir = 1;
 }
 function invBurst(x, y, hue, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 50 + Math.random() * 170; V.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .9, r: 2 + Math.random() * 4, c: `hsl(${hue} 85% ${55 + Math.random() * 25}%)` }); } }
+function invBomb(x, y, vx, vy, kind) { V.bombs.push({ x, y, vx, vy, kind, a: 0 }); }
+
+/* Fünf Bosse. step() steuert das Verhalten; safe = Schüsse prallen ab. Reihenfolge zufällig, keiner doppelt, bevor alle dran waren. */
+const INV_BOSSES = [
+  { name: "Der Eiserne Riese", hp: 13,   // hebt abwechselnd den Schild und wirft dann Äxte
+    step(b, dt) {
+      b.x += b.dir * 75 * dt; if (b.x < 90 || b.x > 810) b.dir = b.x < 90 ? 1 : -1;
+      const p = b.age % 4.2; b.safe = p < 1.7; if (b.safe) b.cd = .35;
+      else if ((b.cd -= dt) <= 0) { b.cd = .95; for (const v of [-110, 0, 110]) invBomb(b.x, b.y + 30, v, 185, "axt"); }
+    } },
+  { name: "Feuerdrache", hp: 16,         // fliegt weite Bögen und speit Feuer
+    step(b, dt) {
+      b.x = 450 + Math.sin(b.age * .85) * 340; b.y = 120 + Math.sin(b.age * 2.1) * 32;
+      b.fire = b.age % 2.7 > 1.8; if (b.fire && (b.cd -= dt) <= 0) { b.cd = .11; invBomb(b.x, b.y + 42, (Math.random() - .5) * 90, 250, "feuer"); }
+    } },
+  { name: "Dunkler Magier", hp: 12,      // verschwindet, taucht woanders auf und schickt Kugeln, die ihr folgen (abschießbar)
+    step(b, dt) {
+      if ((b.jump = (b.jump ?? 2.4) - dt) <= 0) { b.jump = 2.4; invBurst(b.x, b.y, 280, 18); b.x = 90 + Math.random() * 720; b.y = 85 + Math.random() * 80; invBurst(b.x, b.y, 280, 18); b.cd = .5; burgBeep("power"); }
+      if (b.cd > 0 && (b.cd -= dt) <= 0) for (const s of [-1, 1]) invBomb(b.x + s * 34, b.y + 16, s * 70, 125, "kugel");
+    } },
+  { name: "Geisterkönig", hp: 13,        // ruft neue Ritter herbei und ist dabei unverwundbar
+    step(b, dt) {
+      b.x += b.dir * 55 * dt; if (b.x < 110 || b.x > 790) b.dir = b.x < 110 ? 1 : -1; b.y = 105 + Math.sin(b.age * 1.7) * 14;
+      const p = b.age % 5.4, was = b.safe; b.safe = p > 3.8;
+      if (b.safe && !was && V.foes.length < 8) { for (const s of [-1, 0, 1]) V.foes.push({ x: Math.max(50, Math.min(850, b.x + s * 75)), y: b.y + 105, kind: 1 + s, tier: 1, hue: 190, pts: 10 }); V.total = Math.max(V.total, V.foes.length); burgBeep("power"); }
+      if (!b.safe && (b.cd -= dt) <= 0) { b.cd = 1.05; const d = Math.max(-150, Math.min(150, (V.x - b.x) * .55)); invBomb(b.x, b.y + 34, d, 200, "geist"); }
+    } },
+  { name: "Sturmbulle", hp: 17,          // zielt, warnt mit rotem Streifen und rammt dann von oben
+    step(b, dt) {
+      b.mode ??= "ziel"; b.w = (b.w ?? 1.9) - dt;
+      if (b.mode === "ziel") { b.x += Math.max(-170 * dt, Math.min(170 * dt, V.x - b.x)); if (b.w <= 0) { b.mode = "warnung"; b.w = .75; burgBeep("boss"); } }
+      else if (b.mode === "warnung") { if (b.w <= 0) b.mode = "ramme"; }
+      else if (b.mode === "ramme") { b.y += 760 * dt; if (Math.abs(b.x - V.x) < 58 && b.y > 425) invHit(); if (b.y >= 446) { b.y = 446; b.mode = "zurueck"; V.shake = .9; burgBeep("boom"); for (const s of [-1, 1]) invBomb(b.x + s * 46, 470, s * 230, 0, "stein"); } }
+      else { b.y -= 300 * dt; if (b.y <= 110) { b.y = 110; b.mode = "ziel"; b.w = 1.7; } }
+    } },
+];
+function invBoss() {
+  if (!V.bag.length) { V.bag = shuffle(INV_BOSSES.map((_, i) => i)); if (V.bag.at(-1) === V.lastBoss) V.bag.reverse(); }
+  const k = V.lastBoss = V.bag.pop(), lap = Math.floor(V.wave / 5) - 1, hp = INV_BOSSES[k].hp + lap * 5;
+  V.boss = { k, x: 450, y: 110, hp, max: hp, age: 0, cd: .8, dir: Math.random() < .5 ? 1 : -1, safe: false, flash: 0 };
+  for (let i = 0; i < 4; i++) V.foes.push({ x: 270 + i * 120, y: 232, kind: i, tier: 1 + Math.min(2, lap), hue: 350, pts: 20 });
+  invText(`Boss: ${INV_BOSSES[k].name}!`, "#c8382d", 330); burgBeep("boss");
+}
 function invStep(dt) {
   if (V.end) return;
-  V.dt = dt; V.left -= dt; if (V.left <= 0) return invEnd();
+  V.dt = dt;
+  if (V.dead) { V.dead -= dt; if (V.dead <= 0) invReset(); return; }   // kurze Pause nach dem letzten Leben, die Uhr steht
+  V.left -= dt; if (V.left <= 0) return invEnd();
   for (const k of ["cd", "hurt", "rapid", "dbl", "shield"]) V[k] = Math.max(0, V[k] - dt);
   const go = (V.keys.right ? 1 : 0) - (V.keys.left ? 1 : 0);
   if (go) V.x += go * 460 * dt; else if (V.aim != null) V.x += Math.max(-700 * dt, Math.min(700 * dt, V.aim - V.x));
   V.x = Math.max(30, Math.min(870, V.x));
-  if ((V.keys.fire || V.aim != null) && !V.cd) { V.cd = V.rapid ? .14 : .34; for (const d of V.dbl ? [-13, 13] : [0]) V.shots.push({ x: V.x + d, y: INV.y - 30 }); burgBeep("zap"); }
-  for (const s of V.shots) s.y -= 620 * dt;
+  if ((V.keys.fire || V.aim != null) && !V.cd) { V.cd = V.rapid ? .12 : .25; for (const d of V.dbl ? [-13, 13] : [0]) V.shots.push({ x: V.x + d, y: INV.y - 40 }); burgBeep("zap"); }
+  for (const s of V.shots) s.y -= 760 * dt;
   // Formation: hin und her, am Rand eine Stufe tiefer; je weniger übrig sind, desto schneller
-  const sp = (26 + V.wave * 9 + (1 - V.foes.length / V.total) * 90) * dt * V.dir; let turn = false;
+  const sp = (30 + V.wave * 8 + (1 - V.foes.length / V.total) * 90) * dt * V.dir; let turn = false;
   for (const f of V.foes) { f.x += sp; if (f.x < 34 && V.dir < 0 || f.x > 866 && V.dir > 0) turn = true; }
   if (turn) { V.dir *= -1; for (const f of V.foes) f.y += 15; }
-  if (V.foes.some(f => f.y > 425)) { invHit(true); const up = Math.max(...V.foes.map(f => f.y)) - 260; for (const f of V.foes) f.y -= up; }
-  if (V.foes.length && Math.random() < dt * (.5 + V.wave * .18)) { const f = V.foes[Math.floor(Math.random() * V.foes.length)]; V.bombs.push({ x: f.x, y: f.y + 6, v: 140 + V.wave * 14 }); }
-  for (const b of V.bombs) { b.y += b.v * dt; if (!b.gone && Math.abs(b.x - V.x) < 26 && Math.abs(b.y - INV.y + 8) < 20) { b.gone = true; invHit(); } }
+  if (V.foes.some(f => f.y > 425)) { invHit(true); if (V.dead) return; const up = Math.max(...V.foes.map(f => f.y)) - 260; for (const f of V.foes) f.y -= up; }
+  if (V.foes.length && Math.random() < dt * (V.boss ? .25 : .35 + V.wave * .08)) { const f = V.foes[Math.floor(Math.random() * V.foes.length)]; invBomb(f.x, f.y + 6, 0, 140 + V.wave * 8); }
+  const B = V.boss; if (B) { B.age += dt; B.flash = Math.max(0, B.flash - dt); INV_BOSSES[B.k].step(B, dt); if (V.dead) return; }
+  for (const b of V.bombs) {
+    if (b.kind === "kugel") b.vx += Math.max(-1, Math.min(1, (V.x - b.x) / 60)) * 210 * dt, b.vx = Math.max(-130, Math.min(130, b.vx));
+    b.x += b.vx * dt; b.y += b.vy * dt; b.a += dt * 9;
+    if (!b.gone && Math.abs(b.x - V.x) < 25 && Math.abs(b.y - INV.y + 8) < 20) { b.gone = true; invHit(); if (V.dead) return; }
+  }
   // Ufo mit Extrapunkten
-  V.ufoIn -= dt; if (!V.ufo && V.ufoIn <= 0) V.ufo = { x: -40, y: 30 };
+  V.ufoIn -= dt; if (!V.ufo && V.ufoIn <= 0 && !B) V.ufo = { x: -40, y: 30 };
   if (V.ufo) { V.ufo.x += 150 * dt; if (V.ufo.x > 950) { V.ufo = null; V.ufoIn = 16; } }
   for (const s of V.shots) {
-    const f = V.foes.find(f => !f.gone && Math.abs(f.x - s.x) < 22 && Math.abs(f.y - 14 - s.y) < 22);
-    if (f) { f.gone = s.gone = true; V.score += f.pts; invBurst(f.x, f.y - 14, f.hue, 12); V.shake = Math.max(V.shake, .12); burgBeep("pop"); if (Math.random() < .08) invDrop(f.x, f.y); }
+    const orb = V.bombs.find(b => b.kind === "kugel" && !b.gone && Math.abs(b.x - s.x) < 17 && Math.abs(b.y - s.y) < 18);
+    const f = !orb && V.foes.find(f => !f.gone && Math.abs(f.x - s.x) < 22 && Math.abs(f.y - 14 - s.y) < 22);
+    if (orb) { orb.gone = s.gone = true; V.score += 5; invBurst(orb.x, orb.y, 280, 10); burgBeep("pop"); }
+    else if (f) { f.gone = s.gone = true; V.score += f.pts; invBurst(f.x, f.y - 14, f.hue, 12); V.shake = Math.max(V.shake, .12); burgBeep("pop"); if (Math.random() < .1) invDrop(f.x, f.y); }
+    else if (V.boss && Math.abs(B.x - s.x) < 46 && Math.abs(B.y - s.y) < 40) {
+      s.gone = true;
+      if (B.safe) { V.fx.push({ x: s.x, y: s.y, vx: (Math.random() - .5) * 160, vy: 90, life: .5, r: 3, c: "#ffe98a" }); burgBeep("miss"); }
+      else { B.hp--; B.flash = .09; V.score += 10; burgBeep("pop"); if (B.hp <= 0) invBossDown(); }
+    }
     else if (V.ufo && Math.abs(V.ufo.x - s.x) < 32 && Math.abs(V.ufo.y - s.y) < 18) { s.gone = true; V.score += 150; invBurst(V.ufo.x, V.ufo.y, 50, 26); invDrop(V.ufo.x, V.ufo.y); V.fx.push({ x: V.ufo.x, y: V.ufo.y + 30, vx: 0, vy: 10, life: 1.4, text: "+150" }); V.ufo = null; V.ufoIn = 16; V.shake = .6; burgBeep("boom"); }
   }
   for (const d of V.drops) { d.y += 115 * dt; if (Math.abs(d.x - V.x) < 36 && Math.abs(d.y - INV.y + 8) < 24) { d.gone = true; V[{ R: "rapid", 2: "dbl", S: "shield" }[d.k]] = 12; V.score += 20; burgBeep("power"); } }
-  const keep = a => a.filter(o => !o.gone && o.y > -20 && o.y < 530);
+  const keep = a => a.filter(o => !o.gone && o.y > -20 && o.y < 530 && o.x > -40 && o.x < 940);
   V.shots = keep(V.shots); V.bombs = keep(V.bombs); V.drops = keep(V.drops); V.foes = V.foes.filter(f => !f.gone);
-  if (!V.foes.length) { V.score += 100; invWave(); }
-  const sec = Math.ceil(V.left), txt = `🚀 ${V.score} Bonuspunkte · ⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; if ($("burgScore").textContent !== txt) $("burgScore").textContent = txt;
+  if (!V.foes.length && !V.boss) { V.score += 50; invWave(); }
+  invHud();
+}
+function invHud() {
+  const sec = Math.max(0, Math.ceil(V.left)), txt = `Level ${V.wave} · ${V.score} Punkte · ⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`, l = "❤️".repeat(V.lives) + "🤍".repeat(Math.max(0, INV.lives - V.lives));
+  if ($("burgScore").textContent !== txt) $("burgScore").textContent = txt;
+  if ($("burgLives").textContent !== l) { $("burgLives").textContent = l; $("burgLives").setAttribute("aria-label", `${V.lives} Leben im Bonusspiel`); }
+}
+function invBossDown() {
+  const b = V.boss; V.boss = null; V.score += 300; V.shake = 1.2; burgBeep("fall"); burgBeep("win"); V.bombs = [];
+  V.fx.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 1.2, flash: true, s: 130 }, { x: b.x, y: b.y, vx: 0, vy: 0, life: 1, ring: true }); for (const h of [10, 40, 280]) invBurst(b.x, b.y, h, 22);
+  invText("Boss besiegt! +300", "#1e8e4e", 300); invDrop(b.x - 30, b.y); invDrop(b.x + 30, b.y);
 }
 function invDrop(x, y) { V.drops.push({ x, y, k: ["R", "2", "S"][Math.floor(Math.random() * 3)] }); }
 function invHit(force) {
-  if (V.hurt && !force) return;
-  if (V.shield && !force) { V.shield = 0; V.hurt = .6; invBurst(V.x, INV.y - 10, 200, 16); burgBeep("pop"); return; }
-  V.hurt = 1.6; V.rapid = V.dbl = 0; V.score = Math.max(0, V.score - 50); V.shake = .9; invBurst(V.x, INV.y - 10, 20, 30); V.fx.push({ x: V.x, y: INV.y - 50, vx: 0, vy: -30, life: 1.3, text: "−50", c: "#c8382d" }); burgBeep("boom");
+  if (V.dead || V.hurt && !force) return;
+  if (V.shield && !force) { V.shield = 0; V.hurt = .8; invBurst(V.x, INV.y - 10, 200, 16); burgBeep("pop"); return; }
+  V.lives--; V.hurt = 1.8; V.rapid = V.dbl = 0; V.shake = .9; invBurst(V.x, INV.y - 10, 20, 30); burgBeep("boom");
+  if (V.lives > 0) { V.fx.push({ x: V.x, y: INV.y - 50, vx: 0, vy: -30, life: 1.3, text: "−1 Leben", c: "#c8382d" }); invHud(); return; }
+  invKeep(); invHud(); V.dead = 1.5; V.shake = 1.3; V.fx.push({ x: V.x, y: INV.y - 10, vx: 0, vy: 0, life: 1.1, flash: true, s: 110 }); invText(`${V.score} Punkte! Neuer Versuch …`, "#c8382d", 320);
 }
 function invEnd() {
   if (!V || V.end) return;
-  V.end = true; const best = invBest(), rec = V.score > best, mine = { t: Date.now(), score: V.score, wave: V.wave };
-  if (V.score) (state.bonus = state.bonus || []).push(mine); save(); burgTune(); burgBeep("win");
-  burgPanel(el("h3", {}, "🌙 Nachtangriff vorbei!"), el("p", { class: "gradebig" }, `${V.score} Bonuspunkte`),
-    rec ? el("p", { class: "fbgood" }, "⭐ Neuer Bonus-Rekord!") : el("p", { class: "muted" }, `Bonus-Rekord: ${best}`), el("p", { class: "muted" }, `Du bist bis Welle ${V.wave} gekommen.`),
+  invKeep(); V.end = true; const old = invBest(), mine = { t: Date.now(), score: V.best.score, wave: V.best.wave };
+  if (mine.score) (state.bonus = state.bonus || []).push(mine); save(); burgTune(); burgBeep("win");
+  burgPanel(el("h3", {}, "🌙 Nachtangriff vorbei!"), el("p", { class: "gradebig" }, `${mine.score} Punkte`),
+    mine.score > old ? el("p", { class: "fbgood" }, "⭐ Neuer Bonus-Rekord!") : el("p", { class: "muted" }, `Bonus-Rekord: ${old}`),
+    el("p", { class: "muted" }, (V.tries > 1 ? `Dein bester von ${V.tries} Versuchen: ` : "") + `Du bist bis Level ${mine.wave} gekommen.`),
     burgBtn("🏰 Zurück zur Burg", () => { V = null; $("burgCanvas").classList.remove("space"); burgHud(); burgNext(); }), invScores(mine));
 }
 const invBest = () => Math.max(0, ...(state.bonus || []).map(g => g.score));
-/* Bestenliste des Bonusspiels: die zehn besten Ergebnisse, das eben gespielte ist markiert */
+/* Bestenliste des Bonusspiels: die fünf besten Ergebnisse, das eben gespielte ist markiert */
 function invScores(mine) {
-  const top = (state.bonus || []).slice().sort((a, b) => b.score - a.score || a.t - b.t).slice(0, 10); if (!top.length) return null;
+  const top = (state.bonus || []).slice().sort((a, b) => b.score - a.score || a.t - b.t).slice(0, 5); if (!top.length) return null;
   return el("div", { class: "binv" }, el("h3", {}, "🏆 Bestenliste Nachtangriff"), el("table", { class: "stats" },
-    el("thead", {}, el("tr", {}, ...["Platz", "Punkte", "Welle", "Datum"].map(x => el("th", {}, x)))),
+    el("thead", {}, el("tr", {}, ...["Platz", "Punkte", "Level", "Datum"].map(x => el("th", {}, x)))),
     el("tbody", {}, ...top.map((g, i) => el("tr", g === mine ? { class: "mine" } : {}, el("td", {}, ["🥇", "🥈", "🥉"][i] || `${i + 1}.`), el("td", {}, String(g.score)), el("td", {}, String(g.wave)), el("td", {}, new Date(g.t).toLocaleDateString("de-DE")))))));
+}
+/* Bosse zeichnen, Mittelpunkt bei (0, 0), etwa 100 breit */
+function invBossDraw(c, b, t) {
+  const { R, O, P } = burgPen(c), eyes = (y, d, r, col) => { for (const s of [-1, 1]) { P([[s * (d - r), y + r * .5], [s * (d + r), y - r * .7], [s * (d + r * .7), y + r * .7]], col); } };
+  if (b.k === 0) {
+    c.save(); c.translate(0, 38); c.scale(1.05, 1.05); burgEnemy(c, O, P, R, { kind: 2, tier: 3, hue: 0 }, 0, 0, 0); c.restore();
+    if (b.safe) { c.fillStyle = "rgba(255,210,74,.28)"; c.beginPath(); c.arc(0, 6, 56, .25, Math.PI - .25); c.fill(); c.strokeStyle = "#ffd24a"; c.lineWidth = 7; c.lineCap = "round"; c.beginPath(); c.arc(0, 0, 58, .3, Math.PI - .3); c.stroke(); c.strokeStyle = "#fff3c4"; c.lineWidth = 2; c.stroke(); }
+  } else if (b.k === 1) {
+    const f = Math.sin(t * 8) * 16;
+    for (const s of [-1, 1]) { P([[s * 14, -8], [s * 46, -34 + f], [s * 74, -14 + f], [s * 60, -6 + f * .7], [s * 54, 10 + f * .5], [s * 42, 2 + f * .4], [s * 34, 16], [s * 14, 14]], "#8e1f1f"); P([[s * 14, -8], [s * 46, -34 + f], [s * 74, -14 + f], [s * 44, -22 + f]], "#c0392b"); }
+    P([[-5, -26], [0, -50], [5, -26]], "#8e1f1f"); O(0, -2, 20, 27, "#c0392b"); O(0, 2, 11, 21, "#f0b45a"); for (let i = 0; i < 4; i++) R(-9, -10 + i * 8, 18, 1.6, "#c98a35");
+    P([[-10, 16], [-22, 6], [-13, 24]], "#e8dfc8"); P([[10, 16], [22, 6], [13, 24]], "#e8dfc8"); O(0, 27, 15, 14, "#d34a3a"); O(0, 35, 9, 7, "#e0705c"); O(-3.5, 36, 1.7, 1.7, "#3a0d0d"); O(3.5, 36, 1.7, 1.7, "#3a0d0d"); eyes(24, 7, 4.5, "#ffe14d");
+    if (b.fire) { O(0, 46, 9 + Math.random() * 4, 9, "#ff8a2b"); O(0, 45, 5, 5, "#ffe98a"); }
+  } else if (b.k === 2) {
+    O(0, 0, 50, 46, `rgba(150,80,220,${.16 + .08 * Math.sin(t * 5)})`); P([[-16, -14], [16, -14], [34, 38], [18, 32], [8, 40], [-6, 33], [-18, 40], [-34, 36]], "#3d2166"); P([[-16, -14], [-2, -14], [-8, 36], [-18, 40], [-34, 36]], "#573091"); R(-14, 8, 28, 4, "#d9a92e");
+    O(0, -16, 15, 14, "#140b22"); eyes(-15, 6, 4.5, "#c77dff"); P([[-27, -22], [27, -22], [15, -31], [10, -52], [22, -62], [2, -60], [-14, -31]], "#573091"); P([[-15, -31], [15, -31], [16, -25], [-16, -25]], "#d9a92e");
+    c.strokeStyle = "#7a5230"; c.lineWidth = 4; c.beginPath(); c.moveTo(33, 36); c.lineTo(38, -24); c.stroke(); O(38, -30, 9, 9, "#c77dff"); O(36, -33, 3, 3, "#fff"); O(-28, 8, 6, 6, "#c77dff"); O(33, 8, 5, 5, "#140b22");
+  } else if (b.k === 3) {
+    c.globalAlpha *= b.safe ? .38 : 1; c.fillStyle = "#dfe9ff"; c.beginPath(); c.moveTo(-36, 38); c.lineTo(-34, -8); c.arc(0, -8, 34, Math.PI, 0); c.lineTo(36, 38); for (let i = 0; i < 6; i++) c.lineTo(36 - (i + .5) * 12, 38 + (i % 2 ? 6 : -9) + Math.sin(t * 6 + i) * 2); c.fill();
+    O(-14, -18, 12, 14, "rgba(255,255,255,.7)"); eyes(-8, 13, 8, "#1b2550"); O(-12, -8, 2.5, 2.5, "#7de3ff"); O(12, -8, 2.5, 2.5, "#7de3ff"); O(0, 11, 9, 11 + Math.sin(t * 4) * 2, "#1b2550");
+    P([[-25, -32], [-29, -56], [-14, -44], [0, -62], [14, -44], [29, -56], [25, -32]], "#e3b52f"); R(-25, -36, 50, 5, "#b98a1c"); for (const x of [-15, 0, 15]) O(x, -34, 2.6, 2.6, "#e2432a");
+  } else {
+    const s0 = b.mode === "warnung" ? Math.sin(t * 60) * 3 : 0; c.translate(s0, 0);
+    for (const s of [-1, 1]) { c.fillStyle = "#efe6cf"; c.beginPath(); c.moveTo(s * 24, -20); c.quadraticCurveTo(s * 66, -26, s * 58, 14); c.quadraticCurveTo(s * 50, -8, s * 24, -4); c.fill(); O(s * 34, 0, 11, 6, "#5b3522"); }
+    P([[-28, -28], [28, -28], [30, 2], [17, 34], [-17, 34], [-30, 2]], "#6f412a"); P([[-22, -36], [22, -36], [30, -12], [0, 0], [-30, -12]], "#5d6472"); P([[-22, -36], [0, -36], [0, 0], [-30, -12]], "#8b93a3"); P([[0, -56], [5, -34], [-5, -34]], "#d9dce3");
+    eyes(2, 14, 7, b.mode === "ziel" ? "#ffc23d" : "#ff2f2f"); O(0, 25, 18, 12, "#c98f70"); O(-7, 24, 3.5, 4, "#3b1d10"); O(7, 24, 3.5, 4, "#3b1d10"); c.strokeStyle = "#e3b52f"; c.lineWidth = 3; c.beginPath(); c.arc(0, 32, 7, 0, Math.PI); c.stroke();
+  }
 }
 function invDraw(t) {
   const c = burgView(INV.h); if (!c) return;
   const { R, O, P } = burgPen(c), still = calm(); V.shake = Math.max(0, V.shake - V.dt * 2); c.save(); burgShake(c, V.shake, t, INV.h);
-  const g = c.createLinearGradient(0, 0, 0, INV.h); g.addColorStop(0, "#141433"); g.addColorStop(1, "#3b2f6b"); R(0, 0, 900, INV.h, g);
+  const g = c.createLinearGradient(0, 0, 0, INV.h), B = V.boss; g.addColorStop(0, B ? "#2b1030" : "#141433"); g.addColorStop(1, B ? "#5a2348" : "#3b2f6b"); R(0, 0, 900, INV.h, g);
   for (const [x, y, r] of V.stars) { c.globalAlpha = still ? .8 : .5 + .5 * Math.abs(Math.sin(t * r + x)); O(x, y, r, r, "#fff"); }
-  c.globalAlpha = 1; O(800, 70, 32, 32, "#f3ecc9"); O(788, 62, 27, 27, "#1b1a3f");
+  c.globalAlpha = 1; O(840, 60, 28, 28, "#f3ecc9"); O(829, 53, 24, 24, B ? "#2b1030" : "#1b1a3f");
+  if (B && B.mode === "warnung") { c.globalAlpha = .22 + .14 * Math.sin(t * 25); R(B.x - 55, B.y, 110, INV.h, "#ff2f2f"); c.globalAlpha = 1; }
   R(0, 496, 900, 24, "#7a808c"); for (let i = 0; i < 23; i++) R(i * 40, 486, 24, 12, "#7a808c");
   for (const f of V.foes) { c.save(); c.translate(f.x, f.y + (still ? 0 : Math.sin(t * 5 + f.x * .02) * 2)); c.scale(.5, .5); burgEnemy(c, O, P, R, f, 0, 0, 0); c.restore(); }
+  if (B) {
+    c.save(); c.translate(B.x, B.y); invBossDraw(c, B, still ? 0 : t); c.restore();
+    if (B.flash) { c.globalAlpha = .55; O(B.x, B.y, 44, 40, "#fff"); c.globalAlpha = 1; }
+    R(298, 10, 304, 14, "rgba(0,0,0,.5)"); R(300, 12, 300 * B.hp / B.max, 10, B.safe ? "#ffd24a" : "#e2432a"); c.fillStyle = "#fff"; c.font = "bold 15px system-ui, sans-serif"; c.textAlign = "center"; c.fillText(INV_BOSSES[B.k].name, 450, 39);
+  }
   if (V.ufo) { O(V.ufo.x, V.ufo.y - 8, 15, 10, "#9ee7ff"); O(V.ufo.x, V.ufo.y, 32, 11, "#ffd24a"); for (const d of [-18, 0, 18]) O(V.ufo.x + d, V.ufo.y + 2, 3, 3, "#e2432a"); }
   for (const s of V.shots) R(s.x - 2, s.y - 9, 4, 16, "#ffe98a");
-  for (const b of V.bombs) { O(b.x, b.y, 6, 8, "#ff6b57"); O(b.x, b.y - 2, 2.5, 3, "#ffd0c8"); }
+  for (const b of V.bombs) {
+    if (b.kind === "axt") { c.save(); c.translate(b.x, b.y); c.rotate(b.a); R(-2, -11, 4, 22, "#a87848"); P([[2, -11], [13, -14], [13, 0], [2, -3]], "#dfe4eb"); P([[-2, -11], [-13, -14], [-13, 0], [-2, -3]], "#dfe4eb"); c.restore(); }
+    else if (b.kind === "feuer") { O(b.x, b.y, 10, 12, "#ff6a1f"); O(b.x, b.y + 2, 5.5, 7, "#ffe14d"); }
+    else if (b.kind === "kugel") { O(b.x, b.y, 14, 14, "rgba(199,125,255,.35)"); O(b.x, b.y, 9, 9, "#a94ef0"); O(b.x - 3, b.y - 3, 3, 3, "#fff"); }
+    else if (b.kind === "geist") { O(b.x, b.y, 9, 11, "#7de3ff"); O(b.x - 3, b.y - 1, 1.8, 2.4, "#1b2550"); O(b.x + 3, b.y - 1, 1.8, 2.4, "#1b2550"); }
+    else if (b.kind === "stein") { c.save(); c.translate(b.x, b.y); c.rotate(b.a); P([[-10, -5], [-2, -10], [9, -6], [10, 5], [0, 10], [-9, 6]], "#a7adb8"); c.restore(); }
+    else { O(b.x, b.y, 6, 8, "#ff6b57"); O(b.x, b.y - 2, 2.5, 3, "#ffd0c8"); }
+  }
   c.textAlign = "center"; c.textBaseline = "middle"; c.font = "bold 17px system-ui, sans-serif";
   for (const d of V.drops) { O(d.x, d.y, 15, 15, { R: "#e2432a", 2: "#2f6fdb", S: "#1e8e4e" }[d.k]); c.fillStyle = "#fff"; c.fillText(d.k, d.x, d.y + 1); }
   c.textBaseline = "alphabetic";
-  if (!(V.hurt && !still && Math.floor(t * 12) % 2)) {
+  if (!V.dead && !(V.hurt && !still && Math.floor(t * 12) % 2)) {
     const x = V.x, y = INV.y;
     for (const d of V.dbl ? [-13, 13] : [0]) { const m = c.createLinearGradient(x + d - 9, 0, x + d + 9, 0); m.addColorStop(0, "#5c4a33"); m.addColorStop(.35, "#e0bd7c"); m.addColorStop(1, "#3a2b1d"); c.fillStyle = m;
       c.beginPath(); c.moveTo(x + d - 6, y - 38); c.lineTo(x + d + 6, y - 38); c.lineTo(x + d + 9, y - 6); c.lineTo(x + d - 9, y - 6); c.closePath(); c.fill(); c.fillRect(x + d - 8.5, y - 41, 17, 5); c.fillRect(x + d - 9, y - 24, 18, 3); O(x + d, y - 41, 5, 1.8, "#0e0c0a"); }
