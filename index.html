@@ -761,8 +761,114 @@ const TOPICS_EN = [
 
 /* Reihenfolge wie im Buch: zuerst Klasse 5 (Green Line 1), dann Klasse 6 (Green Line 2) Unit 1–6 */
 const TOPIC_ORDER = ["basics", "pres", "some", "sp", "spq", "irr", "modal", "goingto", "tags", "prep", "comp", "rel", "pprog", "pperf", "ppsp", "will", "if1"];
-/* Grammatik im 1. Lernjahr Französisch: folgt, sobald Buch und Lernstand feststehen */
-const TOPICS_FR = [];
+/* Grammatik im 1. Lernjahr Französisch (Reihenfolge nach Découvertes 1, alle Sätze selbst geschrieben).
+   unit: Unité; need: Vokabel, ab der das Thema drankommt. Ist sie nicht angehakt (oder ihre Unité „noch nicht“ dran), bleibt das Thema gesperrt. */
+const TOPICS_FR = [
+ { id: "f_un", unit: 1, name: "un oder une", note: "unbestimmter Artikel", s: [
+  "C'est {un|un / une} chat.", "Voilà {une|un / une} fille.", "C'est {un|un / une} garçon de Strasbourg.", "Filou est {un|un / une} chien.", "Emma est {une|un / une} amie de Paul.",
+  "Tim est {un|un / une} copain de Paul.", "C'est {une|un / une} chanson fantastique!", "Voilà {un|un / une} monsieur bizarre.", "C'est {une|un / une} dame de Nice.", "Filou est {un|un / une} animal bizarre!",
+  "Emma est {une|un / une} copine super.", "Tim est {un|un / une} ami de Léo." ] },
+ { id: "f_etre1", unit: 1, name: "être (Einzahl)", note: "je suis, tu es, il/elle est", s: [
+  "Je {suis|être} de Paris.", "Tu {es|être} de Nice?", "Voilà Paul. Il {est|être} super.", "Elle {est|être} de Strasbourg.", "Paul {est|être} un ami.", "Moi, je {suis|être} Emma.",
+  "Et toi, tu {es|être} un copain de Tim?", "Voilà Marie. {Elle|il / elle} est fantastique!", "Voilà Léo. {Il|il / elle} est de Paris.", "Oui, papa, je {suis|être} ici!", "Tu {es|être} Léo? – Non, je {suis|être} Tim.",
+  "Filou {est|être} un chien bizarre." ] },
+ { id: "f_le", unit: 2, need: "un magasin", name: "le, la oder l'", note: "bestimmter Artikel", s: [
+  "{Le|le / la / l'} chien est dans la rue.", "{La|le / la / l'} fille regarde une affiche.", "Tim cherche {le|le / la / l'} journal.", "{L'|le / la / l'}école est à Paris.", "J'aime {la|le / la / l'} musique.",
+  "Marie déteste {le|le / la / l'} sport.", "{L'|le / la / l'}ami de Paul habite à Nice.", "{Le|le / la / l'} livre est dans le sac à dos.", "{La|le / la / l'} gomme est là.", "Tu trouves {le|le / la / l'} cahier de Tim?",
+  "{L'|le / la / l'}affiche est super.", "{La|le / la / l'} maison de Paul est fantastique.", "J'écoute {la|le / la / l'} chanson de Léo.", "{Le|le / la / l'} magasin est dans la rue." ] },
+ { id: "f_etre", unit: 2, need: "être", name: "être (alle Formen)", note: "nous sommes, vous êtes, ils sont", s: [
+  "Nous {sommes|être} en vacances.", "Vous {êtes|être} de Strasbourg?", "Tim et Paul {sont|être} sympas.", "Emma et Marie {sont|être} devant la maison.", "On {est|être} à l'école.", "Je {suis|être} dans la rue.",
+  "Tu {es|être} où?", "Elles {sont|être} dans le magasin.", "Ils {sont|être} en vacances.", "Vous {êtes|être} d'accord?", "Nous {sommes|être} devant le magasin.", "Le stylo {est|être} dans le cahier.", "Qui {est|être} dans la maison?" ] },
+ { id: "f_er", unit: 2, need: "regarder (qc)", name: "Verben auf -er", note: "je cherche, nous cherchons …", s: [
+  "Je {cherche|chercher} un crayon.", "Tu {regardes|regarder} une BD?", "Il {porte|porter} un carton.", "Elle {écoute|écouter} la musique.", "On {travaille|travailler} pour l'école.", "Nous {parlons|parler} français.",
+  "Vous {habitez|habiter} où?", "Ils {aiment|aimer} le rugby.", "Emma et Marie {détestent|détester} le foot.", "Tim {entre|entrer} dans le magasin.", "Nous {trouvons|trouver} un chat dans la rue.", "Vous {cherchez|chercher} la rue de l'école?",
+  "J'{aime|aimer} le rap.", "Tu {arrives|arriver} avec Paul?", "Ils {travaillent|travailler} dans un magasin.", "Nous {écoutons|écouter} une chanson." ] },
+ { id: "f_frage", unit: 2, need: "où", name: "Fragen stellen", note: "où, qui, comment, qu'est-ce que", s: [
+  "Tu habites {où|wo}? – A Nice.", "{Qui|wer} est-ce? – C'est Paul.", "{Qu'est-ce que|was} tu cherches? – Un stylo.", "Tu t'appelles {comment|wie}? – Emma.", "{Que|was} fait Emma? – Elle travaille.", "{Qu'est-ce que|was} c'est? – C'est une gomme.",
+  "Tim est {où|wo}? – Dans le magasin.", "{Qu'est-ce que|was} vous aimez? – Le sport.", "{Qui|wer} cherche le chat? – Marie.", "Le journal est {où|wo}? – Là, dans le carton.", "{Que|was} fait Paul? – Il regarde une BD.", "{Qu'est-ce que|was} tu regardes? – Une affiche." ] },
+ { id: "f_plur", unit: 3, need: "des", name: "Mehrzahl der Nomen", note: "bougies, cadeaux, BD", s: [
+  "Voilà deux {bougies|bougie} pour le gâteau.", "J'achète trois {livres|livre}.", "Il y a deux {cadeaux|cadeau} pour toi.", "Emma cherche quatre {crayons|crayon}.", "Maman prépare deux {gâteaux|gâteau}.", "Il y a cinq {BD|BD} dans le carton.",
+  "Nous achetons deux {journaux|journal}.", "Tu aimes les {jeux|jeu} de Paul?", "Tim cherche trois {CD|CD}.", "On cherche des {idées|idée} pour un cadeau.", "Les {copains|copain} de Léo arrivent.", "Il y a six {chambres|chambre} dans la maison.",
+  "Les {trains|train} arrivent à Paris.", "Dans le magasin, il y a des {ordinateurs|ordinateur}.", "Emma écoute deux {chansons|chanson}." ] },
+ { id: "f_des", unit: 3, need: "des", name: "des und les", note: "Artikel in Einzahl und Mehrzahl", s: [
+  "Il y a {des|un / une / des} livres dans le carton.", "{Les|le / la / les} copains de Paul sont sympas.", "J'achète {des|un / une / des} bougies pour le gâteau.", "J'aime {les|le / la / les} jeux vidéo.", "C'est {une|un / une / des} idée super!",
+  "Voilà {les|le / la / les} cadeaux pour Emma.", "Tim cherche {un|un / une / des} stylo.", "Il y a {des|un / une / des} affiches dans ma chambre.", "{Les|le / la / les} chiens de Marie entrent dans la maison.", "Nous achetons {des|un / une / des} BD pour Léo.",
+  "Tu ranges {les|le / la / les} livres de Tim?", "On prépare {des|un / une / des} gâteaux.", "{Les|le / la / les} sœurs de Paul habitent en Allemagne.", "Il y a {un|un / une / des} ordinateur dans le magasin." ] },
+ { id: "f_ach", unit: 3, need: "acheter (qc)", name: "acheter und préférer", note: "Achte auf è und é!", s: [
+  "J'{achète|acheter} un CD.", "Tu {préfères|préférer} le foot ou le rugby?", "Nous {achetons|acheter} une BD pour Paul.", "Vous {préférez|préférer} le rap?", "Ils {achètent|acheter} des bougies.", "Emma {préfère|préférer} le judo.",
+  "On {achète|acheter} un cadeau?", "Nous {préférons|préférer} la maison de Tim.", "Elles {préfèrent|préférer} les chiens.", "Vous {achetez|acheter} un jeu vidéo?", "Tu {achètes|acheter} un vélo?", "Je {préfère|préférer} la musique classique.",
+  "Papa {achète|acheter} le journal.", "Paul et Tim {préfèrent|préférer} le rock." ] },
+ { id: "f_mon", unit: 3, need: "mon/ma/mes", name: "mon, ma, mes / ton, ta, tes", note: "mein und dein", s: [
+  "C'est {mon|mein(e)} frère.", "{Ma|mein(e)} sœur est sympa.", "{Mes|mein(e)} copains arrivent.", "Où est {ton|dein(e)} stylo?", "{Ta|dein(e)} chambre est super!", "Tu invites {tes|dein(e)} copines?", "Je range {ma|mein(e)} chambre.",
+  "{Mon|mein(e)} amie habite à Nice.", "{Ton|dein(e)} idée est fantastique!", "Tu cherches {tes|dein(e)} livres?", "{Mes|mein(e)} BD sont dans le carton.", "C'est {ton|dein(e)} anniversaire aujourd'hui?", "J'invite {mes|mein(e)} copines.", "{Ta|dein(e)} grand-mère est là." ] },
+ { id: "f_avoir", unit: 3, need: "avoir", name: "avoir", note: "haben; auch beim Alter: j'ai onze ans", s: [
+  "J'{ai|avoir} un frère.", "Tu {as|avoir} faim?", "Il {a|avoir} dix ans.", "Emma {a|avoir} un chat.", "On {a|avoir} une idée!", "Nous {avons|avoir} deux chiens.", "Vous {avez|avoir} des BD?", "Ils {ont|avoir} faim.",
+  "Mes parents {ont|avoir} une surprise pour moi.", "Elles {ont|avoir} treize ans.", "Tu {as|avoir} quel âge?", "Vous {avez|avoir} envie de manger un gâteau?", "J'{ai|avoir / être} onze ans.", "Elle {est|avoir / être} en vacances.", "Nous {sommes|avoir / être} dans le train.", "Ma sœur {a|avoir / être} quinze ans." ] },
+ { id: "f_son", unit: 3, need: "son/sa/ses", name: "son, sa, ses", note: "sein und ihr", s: [
+  "Emma range {sa|sein(e) / ihr(e)} chambre.", "Paul cherche {son|sein(e) / ihr(e)} livre.", "Tim invite {ses|sein(e) / ihr(e)} copains.", "Marie aime {son|sein(e) / ihr(e)} frère.", "Léo mange {son|sein(e) / ihr(e)} gâteau.", "Papa cherche {ses|sein(e) / ihr(e)} CD.",
+  "Emma prépare {son|sein(e) / ihr(e)} anniversaire.", "Tim et {sa|sein(e) / ihr(e)} tante habitent à Strasbourg.", "Marie invite {ses|sein(e) / ihr(e)} grands-parents.", "Paul écoute {sa|sein(e) / ihr(e)} mère.", "Tim est avec {son|sein(e) / ihr(e)} amie Emma.", "Emma souffle {ses|sein(e) / ihr(e)} bougies." ] },
+ { id: "f_neg", unit: 4, need: "ne … pas", name: "Verneinung", note: "ne … pas, plus, jamais, rien", s: [
+  "Je {ne trouve pas|trouver, nicht} ma clé.", "Il {ne range jamais|ranger, nie} sa chambre.", "Nous {n'habitons plus|habiter, nicht mehr} à Paris.", "Tu {ne manges rien|manger, nichts}?", "Elle {n'aime pas|aimer, nicht} le rugby.", "Vous {ne travaillez pas|travailler, nicht} aujourd'hui?",
+  "Ils {ne jouent plus|jouer, nicht mehr} avec moi.", "Emma {n'est pas|être, nicht} là.", "On {ne regarde jamais|regarder, nie} la télé.", "Tu {n'as pas|avoir, nicht} raison!", "Je {ne parle plus|parler, nicht mehr} avec Tim.", "Mes copains {ne sont jamais|être, nie} en retard.", "Nous {ne préparons rien|préparer, nichts}.", "Paul {ne cherche rien|chercher, nichts}." ] },
+ { id: "f_au", unit: 4, need: "aller", name: "au, aux, à la, à l'", note: "à + Artikel", s: [
+  "On va {au|à + Artikel} gymnase.", "Emma est {à la|à + Artikel} cantine.", "Tim est {à l'|à + Artikel}infirmerie.", "Il va {aux|à + Artikel} toilettes.", "Je retrouve Paul {au|à + Artikel} CDI.", "Les élèves sont {au|à + Artikel} collège.",
+  "Ma mère est {à la|à + Artikel} maison.", "Vous êtes {à l'|à + Artikel}école?", "On joue {au|à + Artikel} foot.", "Tu joues {au|à + Artikel} rugby?", "{A la/À la|à + Artikel} récréation, je parle avec Emma.", "Nous allons {au|à + Artikel} cours de français." ] },
+ { id: "f_aller", unit: 4, need: "aller", name: "aller", note: "je vais, tu vas, il va …", s: [
+  "Je {vais|aller} à la cantine.", "Tu {vas|aller} où?", "Il {va|aller} au CDI.", "Emma {va|aller} chez sa tante.", "On {va|aller} à la maison?", "Nous {allons|aller} au gymnase.", "Vous {allez|aller} chez Paul?", "Ils {vont|aller} à Strasbourg.",
+  "Les élèves {vont|aller} dans la cour.", "Mes parents {vont|aller} à Munich lundi.", "Tu ne {vas|aller} pas à l'école aujourd'hui?", "Je ne {vais|aller} jamais au CDI." ] },
+ { id: "f_faire", unit: 4, need: "faire (qc)", name: "faire", note: "je fais, vous faites, ils font …", s: [
+  "Je {fais|faire} mes devoirs.", "Qu'est-ce que tu {fais|faire}?", "Il {fait|faire} un exercice.", "Emma {fait|faire} un gâteau.", "On {fait|faire} quelque chose ensemble?", "Nous {faisons|faire} nos devoirs.", "Vous {faites|faire} l'exercice trois.", "Ils {font|faire} une surprise à Tim.",
+  "Qu'est-ce que vous {faites|faire} samedi?", "Les élèves {font|faire} un jeu.", "Mon frère ne {fait|faire} rien!", "Nous ne {faisons|faire} pas ça." ] },
+ { id: "f_notre", unit: 4, need: "notre/nos", name: "notre, votre, leur", note: "unser, euer, ihr", s: [
+  "Nous cherchons {notre|unser(e)} chien.", "Nous faisons {nos|unser(e)} devoirs.", "Vous rangez {votre|euer/eure} chambre?", "Où sont {vos|euer/eure} livres, les enfants?", "Tim et Paul cherchent {leur|ihr(e)} prof.", "Emma et Marie invitent {leurs|ihr(e)} copines.",
+  "{Notre|unser(e)} cours commence à huit heures.", "{Nos|unser(e)} parents sont à la maison.", "C'est {votre|euer/eure} maison?", "Les élèves ne trouvent pas {leurs|ihr(e)} cahiers.", "Mes copains aiment {leur|ihr(e)} école.", "Vous aimez {vos|euer/eure} profs?" ] },
+ { id: "f_futur", unit: 5, need: "aller faire (qc)", name: "Futur proche", note: "je vais regarder: Das werde ich tun", s: [
+  "Demain, je {vais regarder|regarder, Futur} un film.", "Tu {vas manger|manger, Futur} avec nous?", "Ce soir, on {va jouer|jouer, Futur} au foot.", "Samedi, nous {allons faire|faire, Futur} un gâteau.", "Vous {allez passer|passer, Futur} la nuit chez Paul?", "Ils {vont rentrer|rentrer, Futur} en voiture.",
+  "Emma {va acheter|acheter, Futur} un portable.", "Je {ne vais pas travailler|travailler, Futur, verneint} demain.", "Mes parents {vont préparer|préparer, Futur} le repas.", "Attention, tu {vas tomber|tomber, Futur}!", "Le film {va commencer|commencer, Futur} dans cinq minutes.", "Nous {n'allons pas quitter|quitter, Futur, verneint} la maison ce soir." ] },
+ { id: "f_du", unit: 5, need: "faire du judo", name: "du, des, de la, de l'", note: "de + Artikel", s: [
+  "Paul fait {du|de + Artikel} judo.", "Emma fait {de la|de + Artikel} natation.", "Tu fais {de l'|de + Artikel}athlétisme?", "C'est la photo {des|de + Artikel} filles.", "On fait {du|de + Artikel} vélo dans le parc.", "Je fais {de la|de + Artikel} danse le mardi.",
+  "Voilà l'entrée {du|de + Artikel} cinéma.", "Le numéro {de la|de + Artikel} maison, c'est le dix.", "Nous faisons {du|de + Artikel} théâtre au collège.", "Où est la chambre {des|de + Artikel} parents?", "Le portable {du|de + Artikel} prof est sur la table.", "La cour {de l'|de + Artikel}école est loin." ] },
+ { id: "f_imp", unit: 5, need: "tourner", name: "Imperativ", note: "Regarde! Regardons! Regardez!", s: [
+  "{Regarde|regarder, tu}, Emma! Un chat!", "{Écoutez/Ecoutez|écouter, vous}, les enfants!", "Paul et moi: « {Mangeons|manger, nous} une crêpe! »", "{Tourne|tourner, tu} à droite, papa.", "{Traversez|traverser, vous} la rue, s'il vous plaît.", "{Va|aller, tu} à la maison, Tim!",
+  "{Fais|faire, tu} tes devoirs, Marie!", "{Rangez|ranger, vous} vos affaires, les enfants!", "Vite, {rentrons|rentrer, nous}! Il est tard.", "{Prenez|prendre, vous} la rue à gauche, madame.", "Léo, {cherche|chercher, tu} ton sac!", "{Posez|poser, vous} vos questions, s'il vous plaît." ] },
+ { id: "f_estce", unit: 5, need: "est-ce que", name: "Fragen mit est-ce que", note: "où, quand, pourquoi, comment + est-ce que", s: [
+  "{Est-ce que|est-ce que / est-ce qu'} tu aimes la danse?", "{Est-ce qu'|est-ce que / est-ce qu'}il a mal?", "{Où est-ce que|wo + est-ce que} tu habites? – A Paris.", "{Pourquoi est-ce que|warum + est-ce que} tu rentres? – Parce que j'ai faim.", "{Quand est-ce que|wann + est-ce que} vous mangez? – A midi.", "{Comment est-ce que|wie + est-ce que} tu rentres? – A pied.",
+  "{Où est-ce qu'|wo + est-ce que}elle travaille? – A la poste.", "{Est-ce que|est-ce que / est-ce qu'} vous avez soif?", "{Pourquoi est-ce qu'|warum + est-ce que}il ne mange rien? – Parce qu'il a mal.", "{Quand est-ce que|wann + est-ce que} le film commence? – A huit heures.", "{Est-ce qu'|est-ce que / est-ce qu'}on va au cinéma?", "{Comment est-ce que|wie + est-ce que} vous allez à Nice? – En voiture." ] },
+ { id: "f_prendre", unit: 5, need: "prendre (qc)", name: "prendre", note: "nous prenons, ils prennent …", s: [
+  "Je {prends|prendre} un jus d'orange.", "Tu {prends|prendre} une crêpe?", "Il {prend|prendre} un taxi.", "Emma {prend|prendre} une gaufre.", "On {prend|prendre} la voiture?", "Nous {prenons|prendre} des spaghettis.", "Vous {prenez|prendre} un coca?", "Ils {prennent|prendre} une eau minérale.",
+  "Mes copains {prennent|prendre} des photos.", "Qu'est-ce que vous {prenez|prendre}, madame?", "Nous ne {prenons|prendre} rien, merci.", "Les clients {prennent|prendre} un café." ] },
+ { id: "f_adj", unit: 6, need: "content/contente", name: "Adjektive angleichen", note: "content, contente, contents, contentes", s: [
+  "Emma est {contente|content}.", "Tim et Paul sont {contents|content}.", "Marie et Emma sont {contentes|content}.", "J'ai une {petite|petit} sœur.", "C'est une {bonne|bon} idée!", "Tu as une voiture {bleue|bleu}?", "La maison est {blanche|blanc}.", "Voilà deux {grandes|grand} boulangeries.",
+  "Papa porte un t-shirt {noir|noir}.", "Les voitures sont {vertes|vert}.", "L'histoire est {longue|long}.", "Ce sont des films {intéressants|intéressant}.", "Ma copine {allemande|allemand} s'appelle Lena.", "Voilà les {jolis|joli} chats {gris|gris} de Tim.", "Emma et Tim sont {contents|content}.", "C'est une {mauvaise|mauvais} journée!" ] },
+ { id: "f_dre", unit: 6, need: "attendre (qn/qc)", name: "Verben auf -dre", note: "j'attends, il attend, ils attendent", s: [
+  "J'{attends|attendre} mon copain.", "Tu {entends|entendre} le bruit?", "Il {répond|répondre} à la question.", "Emma {perd|perdre} toujours ses clés.", "On {descend|descendre} à la gare?", "Nous {attendons|attendre} le train.", "Vous {entendez|entendre} la musique?", "Ils {répondent|répondre} au prof.",
+  "Mes parents {descendent|descendre} dans la rue.", "Pourquoi est-ce que tu ne {réponds|répondre} pas?", "Nous ne {perdons|perdre} jamais!", "Les gens {attendent|attendre} devant le cinéma." ] },
+ { id: "f_dire", unit: 6, need: "dire (qc à qn)", name: "dire", note: "vous dites, ils disent …", s: [
+  "Je {dis|dire} bonjour à la dame.", "Qu'est-ce que tu {dis|dire}?", "Il {dit|dire} merci à sa grand-mère.", "Emma ne {dit|dire} rien.", "On {dit|dire} au revoir à Paul.", "Nous {disons|dire} oui!", "Vous {dites|dire} non?", "Ils {disent|dire} toujours ça.",
+  "Mes parents {disent|dire} bonjour aux profs.", "Qu'est-ce que vous {dites|dire}, monsieur?", "{Dis|dire, tu} bonjour, Léo!", "{Dites|dire, vous} merci, les enfants!" ] },
+ { id: "f_obj", unit: 6, need: "donner (qc à qn)", name: "Mit oder ohne à", note: "direktes und indirektes Objekt; ohne à: – eintragen", s: [
+  "Emma téléphone {à|à / –} sa tante.", "Tim aide {–|à / –} son père.", "Je donne un cadeau {à|à / –} ma mère.", "Nous attendons {–|à / –} le train.", "Paul montre sa photo {à|à / –} Marie.", "Tu écoutes {–|à / –} la musique?",
+  "Le garçon demande l'heure {à|à / –} un monsieur.", "Je cherche {–|à / –} ma sœur.", "L'élève répond {à|à / –} la dame.", "Emma raconte une histoire {à|à / –} son frère.", "Nous invitons {–|à / –} nos copains.", "Il dit merci {à|à / –} son oncle." ] },
+ { id: "f_menge", unit: 6, need: "beaucoup de (+ Nomen)", name: "Mengen mit de", note: "beaucoup de, peu de, pas de, combien de", s: [
+  "J'ai {beaucoup de|viele} copains.", "Je n'ai {pas de|kein} frère.", "{Combien de|wie viele} chats est-ce que tu as?", "Il y a {peu de|wenige} gens dans la rue.", "Nous n'avons {plus de|kein … mehr} coca.", "Tu as {beaucoup de|viele} devoirs?",
+  "Il n'y a {pas de|kein} train ce soir.", "Elle a {peu de|wenige} jeux.", "Vous avez {combien de|wie viele} cours aujourd'hui?", "Paul n'a {plus de|keine … mehr} questions.", "Au concert, il y a {beaucoup de|viele} musiciens.", "Mon oncle n'a {pas d'|keine}enfants." ] },
+ { id: "f_quel", unit: 7, need: "quel/quelle/quels/quelles", name: "quel, quelle, quels, quelles", note: "welcher, welche, welches", s: [
+  "{Quel|quel?} film est-ce que tu préfères?", "{Quelle|quel?} heure est-il?", "Tu cherches {quels|quel?} livres?", "{Quelles|quel?} photos est-ce que tu prends?", "Tu as {quel|quel?} âge?", "{Quelle|quel?} ville est-ce que vous visitez?",
+  "{Quel|quel?} est ton problème?", "{Quelles|quel?} sont tes couleurs préférées?", "{Quels|quel?} musées est-ce qu'on visite?", "Vous prenez {quel|quel?} bus?", "{Quelle|quel?} est ta chanson préférée?", "{Quels|quel?} sont tes jeux préférés?" ] },
+ { id: "f_ce", unit: 7, need: "ce/cet/cette/ces", name: "ce, cet, cette, ces", note: "dieser, diese, dieses", s: [
+  "J'aime {ce|dieser/diese/dieses} musée.", "{Cette|dieser/diese/dieses} ville est super.", "{Cet|dieser/diese/dieses} arbre est très grand.", "{Ces|dieser/diese/dieses} touristes sont fatigués.", "Je n'aime pas {cette|dieser/diese/dieses} église.", "{Ce|dieser/diese/dieses} restaurant est cher.",
+  "{Cet|dieser/diese/dieses} endroit est génial!", "On prend {ces|dieser/diese/dieses} billets?", "{Cette|dieser/diese/dieses} boutique est nulle.", "Qui est {ce|dieser/diese/dieses} monsieur?", "{Ces|dieser/diese/dieses} cartes postales sont jolies.", "{Cet|dieser/diese/dieses} après-midi, on va à la piscine." ] },
+ { id: "f_pron", unit: 7, need: "intéresser (qn)", name: "Objektpronomen", note: "me, te, le, la, les, nous, vous", s: [
+  "Tu {me|mich} regardes?", "Je {t'|dich}aime!", "Où est Paul? – Je ne {le|ihn} trouve pas.", "Voilà ma sœur. Tu {la|sie} trouves sympa?", "J'ai deux chats. Je {les|sie} regarde toujours.", "Le prof {nous|uns} aide.", "Les enfants, je {vous|euch} attends ici.", "Maman {m'|mich}attend devant l'école.",
+  "Ton livre? Je {l'|es}ai dans mon sac.", "Mes clés? Je {les|sie} cherche encore.", "Je voudrais {te|dich} rencontrer.", "Cette chanson? Je {la|sie} trouve nulle." ] },
+ { id: "f_lire", unit: 7, need: "lire (qc)", name: "lire und écrire", note: "nous lisons, ils écrivent …", s: [
+  "Je {lis|lire} une BD.", "Tu {écris|écrire} à ta grand-mère?", "Il {lit|lire} le journal.", "Emma {écrit|écrire} une carte postale.", "On {lit|lire} le texte ensemble.", "Nous {écrivons|écrire} un poème.", "Vous {lisez|lire} beaucoup de livres?", "Ils {écrivent|écrire} des textos.",
+  "Les élèves {lisent|lire} un texte.", "Vous {écrivez|écrire} votre nom ici.", "Nous {lisons|lire} une histoire.", "J'{écris|écrire} un courriel à Tim." ] },
+ { id: "f_vouloir", unit: 7, need: "vouloir (faire qc)", name: "vouloir und pouvoir", note: "wollen und können", s: [
+  "Je {veux|vouloir} visiter la ville.", "Tu {peux|pouvoir} m'aider?", "Il {veut|vouloir} une crêpe.", "On {peut|pouvoir} prendre le bus.", "Nous {voulons|vouloir} rester ici.", "Vous {pouvez|pouvoir} répéter, s'il vous plaît?", "Ils {veulent|vouloir} aller au musée.", "Mes copains ne {peuvent|pouvoir} pas jouer ce soir.",
+  "Vous {voulez|vouloir} un café, madame?", "Nous ne {pouvons|pouvoir} pas entrer.", "Elles {veulent|vouloir} danser.", "Je ne {peux|pouvoir} pas trouver ma clé." ] },
+ { id: "f_konj", unit: 2, name: "Konjugieren", note: "alle sechs Formen eines Verbs, das sie schon gelernt hat", s: [] },
+];
 const TOPICS = FR ? TOPICS_FR : TOPICS_EN;
 if (!FR) TOPICS.sort((a, b) => (TOPIC_ORDER.indexOf(a.id) + 1 || 99) - (TOPIC_ORDER.indexOf(b.id) + 1 || 99));
 
@@ -950,7 +1056,7 @@ async function autoUnlockVault() {
   try {
     const key = await crypto.subtle.importKey("raw", b64d(state.vaultKey), "AES-GCM", false, ["decrypt"]);
     applyVault(await openVault(key));
-    renderUnits(); renderVocabInfo(); renderStart(); if (!G) burgMenu();
+    renderUnits(); renderVocabInfo(); renderTopics(); renderStart(); if (!G) burgMenu();
   } catch (e) { state.vaultKey = null; save(); }   // Passwort wurde geändert → neu eingeben
   renderVault();
 }
@@ -968,7 +1074,7 @@ function renderVault() {
   const msg = el("span", { class: "muted" });
   const go = async () => {
     msg.textContent = "Prüfe …";
-    try { await unlockVault(pw.value); renderUnits(); renderVocabInfo(); renderStart(); renderVault(); }
+    try { await unlockVault(pw.value); renderUnits(); renderVocabInfo(); renderTopics(); renderStart(); renderVault(); }
     catch (e) { msg.textContent = "✘ Passwort falsch."; }
   };
   pw.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
@@ -978,7 +1084,7 @@ function renderVault() {
 
 /* Welche Grammatik-Themen gehören zu welcher Unit (für die Schnellauswahl) */
 /* Grammatik-Themen je Unit der 6. Klasse (nach Inhaltsverzeichnis Green Line 2) – für „Wo ist sie gerade?“ und die Probe-Schulaufgabe */
-const UNIT_TOPICS = FR ? {} : {
+const UNIT_TOPICS = FR ? Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, TOPICS.filter(t => t.unit === n || (t.id === "f_konj" && n > 1)).map(t => t.id)])) : {
   1: ["goingto", "tags", "prep"],
   2: ["comp", "rel"],
   3: ["pprog", "sp", "spq", "irr"],
@@ -998,6 +1104,7 @@ function load() {
   const defaults = { topics: FR ? [] : ["comp", "rel", "goingto", "tags"], count: 12, vocabShare: 40, hintMode: "both" };
   const s = readRaw(LANG) || { units: [], settings: {}, stats: {}, stories: [] };
   s.settings = { ...defaults, ...(s.settings || {}) };
+  if (FR && !s.settings.topicsSet) { s.settings.topics = UNIT_TOPICS[3]; s.settings.topicsSet = true; }   // Lernstand beim Start: Unité 3
   migrate(s, true);
   // Alte, nie bearbeitete Beispiel-Units entfernen; fehlende Vorlage-Units (Unit 1, Focus 1, Unit 2) ergänzen
   s.units = s.units.filter(u => !(u.name.startsWith("Beispiel:") && !u.updatedAt));
@@ -1409,11 +1516,28 @@ const VOCAB_MIX = {
   mixed:  { cur: 0.4, g6: 0.3, g5: 0.3 },    // gemischte Wiederholung
   grade5: { g5: 1 },                         // nur 5. Klasse
 };
+/* Französisch: Ein Grammatik-Thema kommt erst dran, wenn die zugehörige Vokabel freigegeben ist (siehe TOPICS_FR) */
+function topicReady(t, vocab) { return !t.need || (vocab || activeVocab()).some(v => v.en === t.need); }
+const readyTopics = ids => { const vocab = FR ? activeVocab() : []; return TOPICS.filter(t => ids.includes(t.id) && (!FR || topicReady(t, vocab))); };
+/* Konjugationsübung: alle sechs Formen eines schon gelernten Verbs */
+const NO_VERB = new Set(["super", "cher", "janvier", "février", "hiver"]);
+function frKonjItems(vocab, tag) {
+  const verbs = new Map();
+  for (const v of vocab) for (const { w, noun } of frHeads(v.en)) {
+    const inf = w[0]; if (noun || w.length > 1 || verbs.has(inf) || NO_VERB.has(inf) || !(FR_VERBS[inf] || /.er$|dre$/.test(inf))) continue;
+    verbs.set(inf, v.de);
+  }
+  if (!verbs.size) for (const [inf, de] of [["chercher", "suchen"], ["regarder", "ansehen"], ["parler", "sprechen"], ["habiter", "wohnen"], ["aimer", "mögen"]]) verbs.set(inf, de);
+  return [...verbs].map(([inf, de]) => {
+    const f = frConj(inf).p, je = /^[aeiouh]/.test(plain(f[0])) ? "j'" : "je ";
+    return { key: "k:" + inf, kind: "grammar", tag, text: `${inf} (${de}): ` + [je, "tu ", "il/elle/on ", "nous ", "vous ", "ils/elles "].map((p, i) => `${p}{${f[i]}|}`).join(" · ") };
+  });
+}
 function buildExercise() {
   const set = state.settings;
   const n = Math.max(4, Math.min(40, +set.count || 12));
   const vocab = activeVocab();
-  const topics = TOPICS.filter(t => set.topics.includes(t.id));
+  const topics = readyTopics(set.topics);
   // Vokabel-Gruppen nach der gewählten Mischung; gibt es in keiner gewählten Gruppe Wörter, gibt es nur Grammatik
   const mix = VOCAB_MIX[set.vocabMix] || VOCAB_MIX.focus;
   const groups = { cur: vocab.filter(v => v.current), g6: vocab.filter(v => !v.current && v.grade !== 5), g5: vocab.filter(v => !v.current && v.grade === 5) };
@@ -1436,7 +1560,8 @@ function buildExercise() {
       const withPP = set.topics.includes("pperf") || set.topics.includes("ppsp");
       cands = knownIrregulars().map(v => ({ key: "i:" + v.b, kind: "irr", tag: t.name,
         text: `${v.b} (${v.de}) → simple past: {${v.p}|}` + (withPP ? ` → past participle: {${v.pp}|}` : "") }));
-    } else {
+    } else if (t.id === "f_konj") cands = frKonjItems(vocab, t.name);
+    else {
       cands = t.s.map((s, idx) => ({ key: `g:${t.id}:${idx}`, kind: "grammar", tag: t.name, text: s }));
     }
     cands = cands.filter(c => !used.has(c.key));
@@ -1869,7 +1994,7 @@ $("nav").addEventListener("click", e => { if (e.target.dataset.tab) showTab(e.ta
 $("subnav").addEventListener("click", e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
 
 /* Grammatik-Auswahl, gruppiert wie im Buch. Jedes Thema steht genau einmal: dort, wo es eingeführt wird. */
-const TOPIC_GROUPS = FR ? [] : [
+const TOPIC_GROUPS = FR ? [1, 2, 3, 4, 5, 6, 7].map(n => ({ title: `Unité ${n}`, items: TOPICS.filter(t => t.unit === n).map(t => [t.id, ""]) })) : [
   { title: "Klasse 5", items: [["basics", "Unit 1–4"], ["pres", "Unit 3 und 5"], ["some", "Unit 5"], ["sp", "Unit 6 · wieder in Kl. 6 Unit 3"],
     ["spq", "Unit 6 · wieder in Kl. 6 Unit 3"], ["irr", "Unit 6 · nur Verben, die sie schon gelernt hat; 3. Form ab Unit 4"]] },
   { title: "Klasse 6 · Unit 1", items: [["goingto", "wieder in Unit 6"], ["tags", ""], ["prep", ""]] },
@@ -1886,7 +2011,7 @@ function renderTopics() {
     el("button", { class: "btn", onclick: () => setTopics(TOPICS.map(t => t.id)) }, "Alle"),
     el("button", { class: "btn", onclick: () => setTopics([]) }, "Keine"),
     el("span", { class: "muted" }, "Tipp: „Wo ist sie gerade?“ oben wählt die Themen der aktuellen Unit automatisch.")));
-  if (!TOPICS.length) { box.innerHTML = ""; box.append(el("p", { class: "muted" }, "Die Grammatik-Themen für Französisch kommen noch. Bis dahin gibt es nur Vokabel-Lücken.")); return; }
+  if (FR) box.append(el("p", { class: "muted" }, "🔒 Gesperrte Themen kommen von selbst dazu, sobald die genannte Vokabel unter Vokabeln → ☑ Auswahl angehakt ist und ihre Unité „aktuell“ oder „gelernt“ ist."));
   const sel = new Set(state.settings.topics);
   for (const g of TOPIC_GROUPS) {
     const ids = g.items.map(([id]) => id).filter(id => TOPICS.some(t => t.id === id));
@@ -1899,7 +2024,7 @@ function renderTopics() {
       const cb = el("input", { type: "checkbox" }); cb.checked = sel.has(id);
       cb.addEventListener("change", () => setTopics(cb.checked ? [...sel, id] : [...sel].filter(x => x !== id)));
       const note = t.note.replace(/\s*·.*$/, "");
-      grp.append(el("label", { class: "titem" }, cb, el("span", {}, t.name, el("br"), el("small", {}, [note, where].filter(Boolean).join(" · ")))));
+      grp.append(el("label", { class: "titem" }, cb, el("span", {}, t.name, el("br"), el("small", {}, [FR ? t.note : note, where, FR && !topicReady(t) ? `🔒 bis „${t.need.replace(/\s*\(.*?\)/g, "")}“ freigegeben ist` : ""].filter(Boolean).join(" · ")))));
     }
     box.append(grp);
   }
@@ -1921,6 +2046,8 @@ function unitPos(name) {
 }
 /* „Wo ist sie gerade?“: Grammatik der Unit anhaken, Vokabel-Units der 6. Klasse auf gelernt / aktuell / noch nicht stellen */
 const shortName = u => u.name.replace(/\s*[–-]\s*Buch-Vokabeln$/, "");
+/* Grammatik-Themen der Unit mit dieser Nummer bzw. (Französisch) diesem Namen */
+const topicsOf = n => UNIT_TOPICS[FR ? (String(n).match(/\d/) || [])[0] : n];
 /* Name der aktuellen Unit für Überschriften */
 function curLabel() {
   if (!FR) return `Unit ${state.settings.curUnit || 2}`;
@@ -1937,13 +2064,15 @@ function fillCurUnit() {
 }
 function applyCurrentUnit(n) {
   state.settings.curUnit = n;
-  state.settings.topics = TOPICS.map(t => t.id).filter(id => (UNIT_TOPICS[n] || []).includes(id));
+  state.settings.topics = TOPICS.map(t => t.id).filter(id => (topicsOf(FR ? state.units[n - 1].name : n) || []).includes(id));
   const now = Date.now();
   for (const u of state.units) {
     if ((u.grade || 6) === 5) continue;
     const k = unitPos(u.name); if (k === null) continue;
     const st = k < n ? "done" : k === n ? "current" : "todo";
     if (u.status !== st) { u.status = st; u.statusAt = now; }
+    // Französisch: Ist die Unité fertig, werden ihre vorab abgewählten Abschnitte freigegeben (außer den freiwilligen)
+    if (FR && st === "done") for (const v of parseUnit(u)) if (v.off && !state.toggles[v.key] && !/freiwillig/.test(v.section)) state.toggles[v.key] = { off: false, t: now };
   }
   save(); renderTopics(); renderUnits(); renderVocabInfo(); renderStart();
 }
@@ -2050,17 +2179,17 @@ let timerId = null;
 function startExam() {
   // Aufbau wie eine Schulaufgabe: A Vokabeln, B Grammatik, C zusammenhängender Text – alles aus der aktuellen Unit
   const keep = state.settings; const n = FR ? curLabel() : keep.curUnit || 2; const size = keep.examSize || 40;
-  const base = { ...keep, examMode: true, topics: UNIT_TOPICS[n] || keep.topics, vocabMix: "only", hintMode: "none", gramHint: "en", wordBox: false };
+  const base = { ...keep, examMode: true, topics: topicsOf(n) || keep.topics, vocabMix: "only", hintMode: "none", gramHint: "en", wordBox: false };
   const stories = allStories().filter(s => s.unit === curLabel());
   const story = stories.length ? stories[Math.floor(Math.random() * stories.length)] : null;
   const storyGaps = story ? (story.paras.join(" ").match(/\{[^{}|]*\|[^{}]*\}/g) || []).length : 0;
   const rest = Math.max(10, size - storyGaps);
-  state.settings = base;
+  state.settings = base; const gram = readyTopics(base.topics).length;
   const hasVocab = activeVocab().some(v => v.current);
-  state.settings = { ...base, count: TOPICS.length ? Math.round(rest * 0.45) : Math.min(40, rest), vocabShare: 100 };
+  state.settings = { ...base, count: gram ? Math.round(rest * 0.45) : Math.min(40, rest), vocabShare: 100 };
   const vocabItems = hasVocab ? buildExercise() : [];
   state.settings = { ...base, count: rest - vocabItems.length, vocabShare: 0 };
-  const gramItems = TOPICS.length ? buildExercise() : [];
+  const gramItems = gram ? buildExercise() : [];
   if (!vocabItems.length && !gramItems.length) { state.settings = keep; return alert("In der aktuellen Unit sind noch keine Vokabeln angehakt."); }
   const sections = [];
   const letter = () => "ABC"[sections.length];
@@ -2100,9 +2229,8 @@ $("btnPrint").addEventListener("click", () => {
 });
 $("btnTest").addEventListener("click", () => {
   const keep = state.settings;
-  state.settings = { ...keep, topics: TOPICS.map(t => t.id), count: TOPICS.length * 2, vocabShare: 0 };
-  const items = TOPICS.length ? buildExercise() : []; state.settings = keep;
-  if (!items.length) return alert("Die Grammatik-Themen für Französisch kommen noch.");
+  state.settings = { ...keep, topics: TOPICS.map(t => t.id), count: readyTopics(TOPICS.map(t => t.id)).length * 2, vocabShare: 0 };
+  const items = buildExercise(); state.settings = keep;
   showExercise(items, "Schwächen-Test: alle Themen");
 });
 $("btnCheck").addEventListener("click", () => check(false));
@@ -2151,7 +2279,7 @@ function renderSelect(u) {
   const oldList = box.querySelector(".vlist"); const scroll = oldList ? oldList.scrollTop : 0;
   box.innerHTML = "";
   const vs = parseUnit(u);
-  const refresh = () => { renderSelect(u); renderVocabInfo(); };
+  const refresh = () => { renderSelect(u); renderVocabInfo(); if (FR) renderTopics(); };
   $("unitCount").textContent = `${vs.filter(v => !isOff(v)).length} von ${vs.length} Vokabeln werden abgefragt`;
   if (!vs.length) { box.append(el("p", { class: "muted" }, "Noch keine Vokabeln – über „Liste bearbeiten“ eintragen.")); return; }
   box.append(el("div", { class: "row" },
@@ -2180,7 +2308,7 @@ $("modeEdit").addEventListener("click", () => { unitMode = "edit"; renderUnits()
 function curUnit() { return state.units.find(x => x.id === selUnit); }
 $("unitName").addEventListener("input", () => { const u = curUnit(); u.name = $("unitName").value; u.updatedAt = Date.now(); save(); renderUnitsListOnly(); });
 $("unitGrade").addEventListener("change", () => { const u = curUnit(); u.grade = +$("unitGrade").value; u.updatedAt = Date.now(); save(); renderUnits(); renderVocabInfo(); });
-$("unitStatus").addEventListener("change", () => { const u = curUnit(); u.status = $("unitStatus").value; u.statusAt = Date.now(); save(); renderUnits(); renderVocabInfo(); });
+$("unitStatus").addEventListener("change", () => { const u = curUnit(); u.status = $("unitStatus").value; u.statusAt = Date.now(); save(); renderUnits(); renderVocabInfo(); if (FR) renderTopics(); });
 $("unitText").addEventListener("input", () => { const u = curUnit(); u.text = $("unitText").value; u.updatedAt = Date.now(); save(); $("unitCount").textContent = parseUnit(u).length + " Vokabeln erkannt"; });
 function renderUnitsListOnly() { const t = $("unitText").value; renderUnits(); $("unitText").value = t; }
 $("btnAddUnit").addEventListener("click", () => {
