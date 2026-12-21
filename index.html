@@ -376,7 +376,7 @@
       <h2>Kurz erklärt</h2>
       <ul>
         <li><b>Für die Tochter:</b> Startseite <b>🏠 Üben</b> – „Heute üben“, „Geschichte“, „Fehler wiederholen“ oder „Probe-Schulaufgabe“. Mehr muss sie nicht einstellen.</li>
-        <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck mit 30 Wörtern pro Spiel. Es nimmt immer die neuesten Vokabeln, die noch nicht sitzen (aktuelle Unit zuerst, von hinten nach vorn). Was im Unterricht noch nicht dran war, unter <b>Eltern → Vokabeln → ☑ Auswahl</b> abwählen. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Ab 2000 Punkten gibt es ein 2-Minuten-Bonusspiel ohne Vokabeln, höchstens einmal pro Spiel.</li>
+        <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck mit 30 Wörtern pro Spiel. Die Wörter werden jedes Mal neu ausgelost: aus der aktuellen Unit und nur solche, die noch nicht sitzen. Sind dort weniger als 30 übrig, kommen Wörter aus der Unit davor dazu. Was im Unterricht noch nicht dran war, unter <b>Eltern → Vokabeln → ☑ Auswahl</b> abwählen. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Ab 2000 Punkten gibt es ein 2-Minuten-Bonusspiel ohne Vokabeln, höchstens einmal pro Spiel.</li>
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Lesehilfen</b> (abschaltbar): Signalwörter wie <i>yesterday, already, at the moment</i> sind unterstrichen; vor dem Prüfen kommt eine <b>Kontrollrunde</b>, in der jeder Satz noch einmal ganz gelesen und abgehakt wird.</li>
@@ -1963,7 +1963,7 @@ $("btnKiPrint").addEventListener("click", () => { const s = storyFromInput(); if
 
 /* ============================================================
    BURGVERTEIDIGUNG (Vokabelspiel)
-   Ein Spiel = eine Runde mit 30 Wörtern: die neuesten, die noch nicht sitzen. Treffer = Gegner weg.
+   Ein Spiel = eine Runde mit 30 Wörtern: zufällig aus der aktuellen Unit, nur solche, die noch nicht sitzen. Treffer = Gegner weg.
    Fehlschuss = Gegner rückt vor und kommt erst wieder, wenn alle anderen dran waren. Nach 3 Fehlschüssen
    explodiert er an der Burg (1 von 5 Leben, neue Risse), beim 5. Mal stürzt sie ein.
    „Sitzt“ = 3× in Folge richtig, gezählt über mehrere Spiele und Übungen (siehe sits()).
@@ -1998,16 +1998,16 @@ function burgSynonym(v, input) {
   const all = G ? G.vocab || (G.vocab = activeVocab().map(o => ({ en: o.en, de: o.de, ex: o.ex, unit: o.unit, parts: parts(o.de) }))) : activeVocab().map(o => ({ ...o, parts: parts(o.de) }));
   return all.some(o => o.en !== v.en && o.parts.some(d => mine.has(d)) && burgMatches(o, input));
 }
-/* Alle aktiven Vokabeln, neueste zuerst: aktuelle Unit, dann rückwärts durchs Buch, in jeder Unit von hinten nach vorn */
+/* Alle aktiven Vokabeln, neueste Unit zuerst: aktuelle Unit, dann rückwärts durchs Buch, innerhalb jeder Unit zufällig gemischt */
 function burgNewest() {
   const units = state.units.filter(u => u.status !== "todo");
   const rank = (u, i) => (u.status === "current" ? 1000 : 0) + ((u.grade || 6) === 5 ? i / 100 - 100 : (unitPos(u.name) ?? 0)) - (SAMPLE_UNITS.some(s => s.id === u.id) ? .1 : 0);
   const seen = new Set(), out = [];
   for (const [u] of units.map((u, i) => [u, rank(u, i)]).sort((a, b) => b[1] - a[1]))
-    for (const v of parseUnit(u).reverse()) { const k = v.en.toLowerCase(); if (!isOff(v) && !seen.has(k)) { seen.add(k); out.push(v); } }
+    for (const v of shuffle(parseUnit(u))) { const k = v.en.toLowerCase(); if (!isOff(v) && !seen.has(k)) { seen.add(k); out.push(v); } }
   return out;
 }
-/* Genau 30: die neuesten, die noch nicht sitzen. Reicht das nicht, kommen die am längsten nicht geübten dazu. */
+/* Genau 30: zufällige aus der neuesten Unit, die noch nicht sitzen; hat sie zu wenige, kommt die nächste Unit dazu. Reicht das nicht, kommen die am längsten nicht geübten dazu. */
 function burgPick() {
   const stat = v => statOf("v:" + v.en), all = burgNewest(), open = all.filter(v => !sits(stat(v))).slice(0, BURG.words);
   if (open.length < BURG.words) open.push(...all.filter(v => sits(stat(v))).sort((a, b) => stat(a).t - stat(b).t).slice(0, BURG.words - open.length));
