@@ -1967,11 +1967,11 @@ $("btnKiPrint").addEventListener("click", () => { const s = storyFromInput(); if
    Fehlschuss = Gegner rückt vor und kommt erst wieder, wenn alle anderen dran waren. Nach 3 Fehlschüssen
    explodiert er an der Burg (1 von 5 Leben, neue Risse), beim 5. Mal stürzt sie ein.
    „Sitzt“ = 3× in Folge richtig, gezählt über mehrere Spiele und Übungen (siehe sits()).
-   Bonusspiel nach BURG.bonus Punkten, höchstens einmal pro Spiel; Punkte werden dafür über Spiele gesammelt.
+   Bonusspiel nach BURG.bonus Punkten, höchstens einmal pro Spiel; jedes Spiel beginnt dafür bei null.
    ============================================================ */
 const BURG = { words: 30, lives: 5, steps: 3, bonus: 2000, bonusSecs: 120, x: [765, 580, 390] };
 let G = null, V = null, burgLoop = 0, burgAudio = null;
-const burgSet = () => { const s = state.settings.burg || (state.settings.burg = {}); s.sound ??= true; s.music ??= true; s.bank ??= 0; return s; };
+const burgSet = () => { const s = state.settings.burg || (state.settings.burg = {}); s.sound ??= true; s.music ??= true; delete s.bank; return s; };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Im Spiel erst speichern, wenn der Browser gerade nichts zu tun hat; beim Schließen der Seite sofort */
@@ -2029,7 +2029,7 @@ function burgSetup() {
   if (!list.length) { alert("Hier gibt es noch keine Vokabeln."); return null; }
   V = null; $("burgCanvas").classList.remove("space");
   G = { words: list.map((v, i) => ({ v, miss: 0, wrong: 0, syn: new Set(), kind: i % 4, hue: (i * 67 + 10) % 360, lane: i % 3, off: (i * 43) % 110, x: 980, was: sits(statOf("v:" + v.en)), tier: burgTier(v) })),
-    queue: [], lives: BURG.lives, score: 0, combo: 0, best: 0, shots: 0, hits: 0, locked: true, over: false, bonusDone: false, fx: [], ball: null, shake: 0, recoil: 0, ruin: null, start: Date.now() };
+    queue: [], lives: BURG.lives, score: 0, bank: 0, combo: 0, best: 0, shots: 0, hits: 0, locked: true, over: false, bonusDone: false, fx: [], ball: null, shake: 0, recoil: 0, ruin: null, start: Date.now() };
   G.queue = [...G.words];
   $("burgMenu").classList.add("hidden"); $("burgGame").classList.remove("hidden");
   burgHud(); burgRun(); burgTune(); return pick;
@@ -2062,11 +2062,11 @@ function burgHud() {
   $("burgScore").textContent = `${G.score} Punkte`;
   $("burgCombo").textContent = !V && G.combo >= 3 ? `🔥 ${G.combo} in Folge${burgMult() > 1 ? ` · ×${burgMult()}` : ""}` : "";
   $("burgBonus").classList.toggle("hidden", G.bonusDone);
-  $("burgBonus").querySelector(".bar > div").style.width = Math.min(100, 100 * s.bank / BURG.bonus) + "%";
+  $("burgBonus").querySelector(".bar > div").style.width = Math.min(100, 100 * G.bank / BURG.bonus) + "%";
 }
 function burgNext() {
   if (G.over) return;
-  if (!G.bonusDone && burgSet().bank >= BURG.bonus) return invOffer();
+  if (!G.bonusDone && G.bank >= BURG.bonus) return invOffer();
   if (!G.queue.length) return burgEnd("won");
   const w = G.queue[0]; G.locked = false; burgHud();
   const sent = w.v.ex ? parseGaps(vocabItem(w.v).text).map(p => typeof p === "string" ? p : "_____").join("") : "";
@@ -2093,7 +2093,7 @@ function burgShoot(input) {
   G.queue.shift();
   if (right) {
     G.combo++; G.hits++; G.best = Math.max(G.best, G.combo); w.done = true; w.dying = true;
-    const pts = [100, 60, 30][w.miss] * burgMult(); G.score += pts; if (!G.bonusDone) burgSet().bank += pts;
+    const pts = [100, 60, 30][w.miss] * burgMult(); G.score += pts; if (!G.bonusDone) G.bank += pts;
     burgFire(w, true, `+${pts}`);
     const s = burgStreak(w); burgMsg(`✔ Treffer! ${burgStars(s)}${s >= 3 ? (w.was ? " Sitzt immer noch!" : " Dieses Wort sitzt jetzt!") : w.tier > burgTier(w.v) ? ` Beim nächsten Mal ist er nur noch ${["ein Knappe", "ein Ritter", "ein Hauptmann"][burgTier(w.v)]}.` : ""}`, "good");
     burgSave(); burgHud();
@@ -2516,9 +2516,9 @@ function invOffer() {
     el("p", { class: "muted" }, "Steuern: Pfeiltasten ← → und Leertaste. Am Handy oder mit der Maus: gedrückt halten und ziehen, geschossen wird von selbst."),
     el("div", { class: "row" }, burgBtn("🚀 Los geht's!", invStart), burgBtn("Überspringen", invSkip, "")));
 }
-function invSkip() { G.bonusDone = true; burgSet().bank = 0; save(); burgNext(); }
+function invSkip() { G.bonusDone = true; burgNext(); }
 function invStart() {
-  G.bonusDone = true; if (!G.test) burgSet().bank = 0; save();
+  G.bonusDone = true; save();
   V = { left: BURG.bonusSecs, keys: {}, aim: null, tries: 0, best: { score: 0, wave: 1 }, bag: [], fx: [], shake: 0, dt: .016, end: false,
     stars: Array.from({ length: 70 }, () => [Math.random() * 900, Math.random() * 430, Math.random() * 1.6 + .4]) };
   $("burgCanvas").classList.add("space"); invReset(); invWarm(); burgHud(); burgTune(); burgRun();
