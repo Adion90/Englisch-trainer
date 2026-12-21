@@ -1469,6 +1469,26 @@ function isNear(input, answer) {
   const n = norm(input); if (!n) return false;
   return answer.split("/").map(norm).some(a => a.length >= 4 && editDistance(a, n) === 1);
 }
+/* Richtiges Wort, nur in einer anderen Form (settle statt settled, drum statt drums)? Das ist Grammatik und sagt nichts darüber, ob die Vokabel sitzt. */
+function wordForms(w) {
+  const out = new Set([w]), add = (...x) => x.forEach(f => out.add(f));
+  for (const v of IRREGULAR) if (v.b === w) [v.p, v.pp].forEach(f => f && f.split("/").forEach(x => add(x.trim())));
+  if (w === "be") add("am", "is", "are", "was", "were", "been", "being");
+  if (w === "have") add("has");
+  if (w.length < 2 || w === "be") return out;
+  const stem = w.replace(/e$/, "");
+  add(w + "s", stem + "ing");
+  if (w.length > 2) add(w.endsWith("e") ? w + "d" : w + "ed", w + "es", w + w.at(-1) + "ing", w + w.at(-1) + "ed");
+  if (/[^aeiou]y$/.test(w)) add(w.slice(0, -1) + "ies", w.slice(0, -1) + "ied");
+  return out;
+}
+function isOtherForm(input, item) {
+  if (!item || item.kind !== "vocab") return false;
+  const cut = s => norm(s).replace(/^(to|the|a|an) (?=\S)/, "").split(" ");
+  const head = cut(item.key.slice(2).replace(/\(.*?\)/g, " ")), have = cut(input);
+  if (!have[0] || have.length !== head.length) return false;
+  return head.filter((w, i) => w !== have[i]).length <= 1 && head.every((w, i) => wordForms(w).has(have[i]));
+}
 function check(force) {
   if (!current) return;
   // Kontrollrunde: beim ersten Klick auf „Prüfen“ erst alle Sätze noch einmal lesen und abhaken lassen
@@ -1476,23 +1496,24 @@ function check(force) {
   current.reviewing = false; $("btnCheck").textContent = "Prüfen"; $("btnCheck").disabled = false;
   $("exBody").classList.remove("reviewing");
   document.querySelectorAll("#exBody .rv").forEach(r => r.remove());
-  let ok = 0, near = 0; const itemOk = new Map(); const wrongByTag = {};
+  let ok = 0, near = 0, form = 0; const itemOk = new Map(), unknown = new Set(); const wrongByTag = {};
   for (const inp of current.inputs) {
     const right = isCorrect(inp.value, inp._gap.answer);
-    const almost = !right && isNear(inp.value, inp._gap.answer);
+    const other = !right && isOtherForm(inp.value, inp._item), almost = !right && (other || isNear(inp.value, inp._gap.answer));
+    if (!right && !other && inp._item) unknown.add(inp._item);
     inp.classList.toggle("ok", right); inp.classList.toggle("bad", !right && !almost); inp.classList.toggle("near", almost);
     const next = inp.nextSibling;
     if (next && next.classList && next.classList.contains("sol")) next.remove();
     if (right) ok++;
     else {
-      inp.after(el("span", { class: "sol" + (almost ? " solnear" : "") }, "→ " + inp._gap.answer.split("/")[0] + (almost ? " (Rechtschreibung)" : "")));
-      if (almost) near++;
+      inp.after(el("span", { class: "sol" + (almost ? " solnear" : "") }, "→ " + inp._gap.answer.split("/")[0] + (other ? " (richtiges Wort, andere Form)" : almost ? " (Rechtschreibung)" : "")));
+      if (other) form++; else if (almost) near++;
       else { const tag = inp._item ? inp._item.tag : "Geschichte"; wrongByTag[tag] = (wrongByTag[tag] || 0) + 1; }
     }
     if (inp._item) itemOk.set(inp._item, (itemOk.get(inp._item) ?? true) && right);
   }
   const first = !current.checked;
-  if (first) { for (const [it, right] of itemOk) recordStat(it, right); current.checked = true; }
+  if (first) { for (const [it, right] of itemOk) if (right || unknown.has(it)) recordStat(it, right); current.checked = true; }
   stopTimer();
   const total = current.inputs.length;
   const pct = total ? Math.round(100 * ok / total) : 0;
@@ -1507,10 +1528,11 @@ function check(force) {
   if (current.exam && current.exam.grade) fb.append(el("p", { class: "gradebig" }, `Note ${current.exam.grade} (${pct} %)`),
     el("p", { class: "muted" }, "Richtwert nach einer üblichen Prozent-Staffel: ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5."));
   const rows = Object.entries(wrongByTag).sort((a, b) => b[1] - a[1]);
-  if (!rows.length && !near) fb.append(el("p", { class: "fbgood" }, "Alles richtig – super! 🎉"));
+  if (!rows.length && !near && !form) fb.append(el("p", { class: "fbgood" }, "Alles richtig – super! 🎉"));
   else {
     const ul = el("ul", { class: "fb" });
     for (const [tag, n] of rows) ul.append(el("li", {}, `🔴 ${n} × ${tag}`));
+    if (form) ul.append(el("li", {}, `🟡 ${form} × richtiges Wort, aber in der falschen Form. Achte auf Zeitform, Einzahl und Mehrzahl. Für „sitzt“ zählt das nicht als Fehler.`));
     if (near) ul.append(el("li", {}, `🟡 ${near} × fast richtig – nur ein Buchstabe anders. Hier lohnt es sich, die Schreibweise zu üben.`));
     fb.append(el("h3", {}, "Woran es lag"), ul);
   }
