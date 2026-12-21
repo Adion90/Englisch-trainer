@@ -1600,6 +1600,12 @@ function renderVocabInfo() {
     : "Noch keine Vokabeln eingetragen – es gibt nur Grammatik-Lücken.";
   if (VAULT && state.vaultVersion !== VAULT.v) $("vocabInfo").textContent += " 🔒 Die Buch-Vokabeln sind noch nicht freigeschaltet (Elternbereich → Vokabeln).";
 }
+/* Buch-Reihenfolge Green Line 2: Focus 1 kommt nach Unit 1, Across cultures 1 nach Unit 2 usw. */
+const SECTION_POS = { "focus 1": 1.5, "across cultures 1": 2.5, "across cultures 2": 3.5, "focus 2": 4.5, "focus 3": 5.5, "across cultures 3": 6.5 };
+function unitPos(name) {
+  const m = name.match(/^(Unit|Focus|Across cultures)\s*(\d)/i); if (!m) return null;
+  return /^unit/i.test(m[1]) ? +m[2] : SECTION_POS[m[1].toLowerCase() + " " + m[2]] ?? null;
+}
 /* „Wo ist sie gerade?“: Grammatik der Unit anhaken, Vokabel-Units der 6. Klasse auf gelernt / aktuell / noch nicht stellen */
 function applyCurrentUnit(n) {
   state.settings.curUnit = n;
@@ -1607,8 +1613,7 @@ function applyCurrentUnit(n) {
   const now = Date.now();
   for (const u of state.units) {
     if ((u.grade || 6) === 5) continue;
-    const m = u.name.match(/^(Unit|Focus|Across cultures)\s*(\d)/i); if (!m) continue;
-    const k = +m[2] + (/^unit/i.test(m[1]) ? 0 : 0.5);   // Focus 1 kommt nach Unit 1
+    const k = unitPos(u.name); if (k === null) continue;
     const st = k < n ? "done" : k === n ? "current" : "todo";
     if (u.status !== st) { u.status = st; u.statusAt = now; }
   }
@@ -1778,8 +1783,8 @@ function renderUnits() {
   const list = $("unitList"); list.innerHTML = "";
   for (const grade of [5, 6]) {
     const units = state.units.filter(u => (u.grade || 6) === grade);
-    // Klasse 6 nach Unit-Nummer sortieren (Focus k nach Unit k), Klasse 5 bleibt in Buch-Reihenfolge
-    const num = u => { const m = u.name.match(/^(Unit|Focus|Across cultures)\s*(\d)/i); return m ? +m[2] + (/^unit/i.test(m[1]) ? 0 : 0.5) : 99; };
+    // Klasse 6 nach Unit-Nummer sortieren (siehe unitPos), Klasse 5 bleibt in Buch-Reihenfolge
+    const num = u => unitPos(u.name) ?? 99;
     if (grade === 6) units.sort((a, b) => num(a) - num(b));
     if (!units.length) continue;
     list.append(el("div", { class: "gradehead" }, `Klasse ${grade}`));
