@@ -209,8 +209,8 @@
       <p>30 Gegner greifen deine Burg an! Jeder trägt ein deutsches Wort. Tippe das <span class="only-en">englische</span><span class="only-fr">französische</span> Wort und feuere die Kanone ab.</p>
       <ul>
         <li>Richtig: Treffer! Falsch: Der Gegner rückt näher und kommt wieder, wenn alle anderen dran waren.</li>
-        <li class="only-fr">Bei Nomen gehört der Artikel dazu, zum Beispiel „la maison“. Für é, è, ç und die anderen gibt es Knöpfe unter dem Eingabefeld.</li>
-        <li class="only-fr">Fehlt der Artikel oder stimmt nur ein Akzent nicht, bekommst du pro Wort einmal einen Hinweis. Beim nächsten Mal ist es ein Fehlschuss.</li>
+        <li class="only-fr">Schreib, was in die Lücke passt. Bei Nomen gehört der Artikel dazu („la maison“), außer im Satz steht schon ein Wort wie „ma“, „mon“ oder „au“ davor. Die Form aus der Vokabelliste zählt immer. Für é, è, ç und die anderen gibt es Knöpfe unter dem Eingabefeld.</li>
+        <li class="only-fr">Fehlt der Artikel, passt die Form nicht oder stimmt nur ein Akzent nicht, bekommst du pro Wort einmal einen Hinweis. Beim nächsten Mal ist es ein Fehlschuss.</li>
         <li>Nach 3 Fehlschüssen explodiert er an deiner Burg. Beim 5. Mal stürzt sie ein.</li>
         <li>Neue Wörter kommen als Ritter. Mit jedem Treffer wird der Gegner eine Stufe harmloser, bei vielen Fehlern wird er bis zum Schwarzen Ritter gefährlicher.</li>
         <li>Mehrere Treffer hintereinander bringen mehr Punkte. Mit 2000 Punkten schaltest du ein Bonusspiel frei!</li>
@@ -394,7 +394,7 @@
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Sprache:</b> Oben links zwischen Englisch und Französisch wählen. Vokabeln, Fortschritt, Einstellungen und Bestenlisten sind getrennt; das Passwort und die Sicherungsdatei gelten für beide.</li>
-        <li class="only-fr"><b>Artikel und Akzente:</b> Bei Nomen gehört der Artikel dazu; <i>le/un</i> und <i>la/une</i> sind gleichwertig. Fehlt der Artikel oder ist nur ein Akzent falsch, gibt es im Burgspiel pro Wort einmal einen Hinweis ohne Strafe, danach ist es ein Fehlschuss. In Übungen ist es „fast richtig“ und zählt für „sitzt“ nicht. Ein falscher Artikel ist ein Fehler.</li>
+        <li class="only-fr"><b>Artikel und Akzente:</b> Bei Nomen gehört der Artikel dazu; <i>le/un</i> und <i>la/une</i> sind gleichwertig. Fehlt der Artikel oder ist nur ein Akzent falsch, gibt es im Burgspiel pro Wort einmal einen Hinweis ohne Strafe, danach ist es ein Fehlschuss. Steht im Beispielsatz schon ein Wort wie <i>ma</i>, <i>mon</i> oder <i>au</i> vor der Lücke, geht es dort auch ohne Artikel. In Übungen ist es „fast richtig“ und zählt für „sitzt“ nicht. Ein falscher Artikel ist ein Fehler.</li>
         <li class="only-en"><b>Lesehilfen</b> (abschaltbar): Signalwörter wie <i>yesterday, already, at the moment</i> sind unterstrichen; vor dem Prüfen kommt eine <b>Kontrollrunde</b>, in der jeder Satz noch einmal ganz gelesen und abgehakt wird.</li>
         <li><b>Gelb</b> markierte Antworten sind „fast richtig“ (ein Buchstabe anders) und zählen als Fehler, zeigen aber: Rechtschreibung üben.</li>
       </ul>
@@ -1374,7 +1374,8 @@ function frJudge(en, input, form) {
   return rests.some(x => plain(x) === plain(frBare(n))) ? "gender" : "";
 }
 const FR_SOFT = { accent: ["accent"], article: ["article"], both: ["accent", "article"] };
-const FR_NOTE = { accent: "Achte auf die Akzente!", article: "Welcher Artikel gehört dazu?" };
+const BURG_SOFT = { ...FR_SOFT, form: ["form"] };
+const FR_NOTE = { form: "Das Wort stimmt, aber die Form passt so nicht in den Satz.", accent: "Achte auf die Akzente!", article: "Welcher Artikel gehört dazu?" };
 
 /* Unregelmäßige Verben im Präsens: je, tu, il/elle, nous, vous, ils/elles | participe passé */
 const FR_VERBS = Object.fromEntries(`être|suis es est sommes êtes sont|été
@@ -2404,10 +2405,36 @@ function burgAnswers(v) {
   return [v.en.replace(/\(.*?\)/g, " "), v.en.replace(/[()]/g, " "), v.ex && gap && gap.hint !== (FR ? "französisch" : "englisch") ? gap.answer : ""].map(burgNorm).filter(Boolean);
 }
 function burgNorm(s) { if (FR) return norm(s); return norm(String(s).replace(/\s+/g, " ").trim()).replace(/^(to|the|a|an) (?=\S)/, ""); }
-/* Französisch: Artikel und Akzente bewerten, siehe frJudge() */
+/* Französisch: Lücke im Beispielsatz und das, was hineinpasst. Ein Artikel direkt vor dem Nomen gehört mit in die Lücke
+   („Le chat est ici.“ → „_____ est ici.“). Steht dort „ma“, „mes“, „au“, „trois“ …, passt das Nomen ohne Artikel. */
+function burgSlot(v) {
+  const parts = v.ex ? parseGaps(vocabItem(v).text) : [], i = parts.findIndex(p => typeof p !== "string");
+  if (i < 0 || parts[i].hint === "französisch") return null;
+  const alts = frAlts(v.en), own = alts.map(a => (a.match(FR_ART) || [""])[0].trim()).filter(Boolean);
+  let before = parts.slice(0, i).join(""), form = parts[i].answer, art = "";
+  if (own.length && !FR_ART.test(norm(form))) {
+    const m = [...own.sort((a, b) => b.length - a.length), "l'", "les", "une", "un", "le", "la"]
+      .map(a => before.match(new RegExp(`(?<![\\p{L}\\p{N}'’-])${a.replace(/'/g, "['’]")}${a.endsWith("'") ? "" : "\\s+"}$`, "iu"))).find(Boolean);
+    if (m) { art = m[0]; before = before.slice(0, m.index); }
+  }
+  return { sent: before + "_____" + parts.slice(i + 1).join(""), before: norm(before), form: norm(art + form), noun: !!own.length };
+}
+/* Es zählt, was in den Satz passt, und immer auch das Wort wie in der Vokabelliste. Werte wie frJudge(), dazu „form“ (richtiges Wort, passt so nicht) */
 function burgJudge(v, input) {
-  const gap = v.ex && parseGaps(vocabItem(v).text).find(p => typeof p !== "string");
-  return frJudge(v.en, input, gap && gap.hint !== "französisch" ? gap.answer : "");
+  const n = norm(input), s = n && burgSlot(v); if (!s) return frJudge(v.en, input);
+  const dict = frJudge(v.en, input); if (dict === "ok") return dict;
+  const arts = frAlts(v.en).map(a => (a.match(/^(?:la|une|le|un) /) || [""])[0].trim()), is = (...x) => arts.every(a => x.includes(a));
+  const g = frGender(v.en) || (is("la", "une") ? "f" : is("le", "un") ? "m" : ""), fits = frEquiv(s.form, g), words = s.before.split(" ");
+  // „ma grand-mère“ statt „grand-mère“: Wort davor mitgeschrieben
+  if (s.before) { const w = words.at(-1); fits.push(w.endsWith("'") ? w + s.form : w + " " + s.form); }
+  if (fits.includes(n)) return "ok";
+  if (fits.some(x => plain(x) === plain(n))) return "accent";
+  const bare = frBare(s.form), needs = FR_ART.test(s.form);
+  if (s.noun && needs && !FR_ART.test(n)) { if (bare === n) return "article"; if (plain(bare) === plain(n)) return "both"; }
+  if (dict === "article" || dict === "both") return needs ? dict : "form";
+  if (dict) return dict;
+  if (s.noun && FR_ART.test(n) && plain(frBare(n)) === plain(bare)) return "gender";
+  return frCheck(input, { answer: s.form, hint: "" }, { kind: "vocab", key: "v:" + v.en }) === "form" ? "form" : "";
 }
 function burgMatches(v, input) { if (FR) return burgJudge(v, input) === "ok"; const n = burgNorm(input); return !!n && burgAnswers(v).includes(n); }
 const burgHead = v => v.en.replace(/\s*\(.*?\)/g, "").trim();
@@ -2416,7 +2443,7 @@ function burgSynonym(v, input) {
   const parts = de => de.toLowerCase().replace(/\(.*?\)/g, "").split(/[,;]/).map(x => x.trim()).filter(Boolean);
   const mine = new Set(parts(v.de));
   const all = G ? G.vocab || (G.vocab = activeVocab().map(o => ({ en: o.en, de: o.de, ex: o.ex, gap: o.gap, unit: o.unit, parts: parts(o.de) }))) : activeVocab().map(o => ({ ...o, parts: parts(o.de) }));
-  return all.some(o => o.en !== v.en && o.parts.some(d => mine.has(d)) && (FR ? ["ok", ...Object.keys(FR_SOFT)].includes(burgJudge(o, input)) : burgMatches(o, input)));
+  return all.some(o => o.en !== v.en && o.parts.some(d => mine.has(d)) && (FR ? ["ok", ...Object.keys(BURG_SOFT)].includes(burgJudge(o, input)) : burgMatches(o, input)));
 }
 /* Alle aktiven Vokabeln, neueste Unit zuerst: aktuelle Unit, dann rückwärts durchs Buch, innerhalb jeder Unit zufällig gemischt */
 function burgNewest() {
@@ -2511,8 +2538,8 @@ function burgNext() {
   if (!G.bonusDone && G.bank >= BURG.bonus) return invOffer();
   if (!G.queue.length) return burgEnd("won");
   const w = G.queue[0]; G.locked = false; burgHud();
-  const sent = w.v.ex ? parseGaps(vocabItem(w.v).text).map(p => typeof p === "string" ? p : "_____").join("") : "";
-  const inp = el("input", { type: "text", id: "burgInput", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder: FR ? "französisches Wort (mit Artikel)" : "englisches Wort", "aria-label": (FR ? "Französisches" : "Englisches") + " Wort für " + w.v.de });
+  const slot = FR ? burgSlot(w.v) : null, sent = FR ? (slot ? slot.sent : "") : w.v.ex ? parseGaps(vocabItem(w.v).text).map(p => typeof p === "string" ? p : "_____").join("") : "";
+  const inp = el("input", { type: "text", id: "burgInput", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder: FR ? (slot ? "Was passt in die Lücke?" : FR_ART.test(norm(w.v.en)) ? "französisches Wort mit Artikel" : "französisches Wort") : "englisches Wort", "aria-label": (FR ? "Französisches" : "Englisches") + " Wort für " + w.v.de });
   const form = el("form", { class: "bform", onsubmit: e => { e.preventDefault(); burgShoot(inp.value); } }, inp,
     el("button", { class: "btn primary", type: "submit" }, "💥 Feuer!"), burgBtn("Weiß ich nicht", () => burgShoot(null), ""));
   if (FR) form.append(el("div", { style: "flex-basis:100%" }, accentBar(() => $("burgInput"))));
@@ -2526,8 +2553,8 @@ function burgShoot(input) {
   const w = G.queue[0], giveUp = input === null, n = giveUp ? "" : burgNorm(input);
   if (!giveUp && !n) return;
   const judged = FR && !giveUp ? burgJudge(w.v, input) : "", right = !giveUp && (FR ? judged === "ok" : burgMatches(w.v, input));
-  // Nur Akzent oder Artikel falsch: pro Wort einmal ein Hinweis ohne Strafe, danach ein Fehlschuss
-  const soft = FR_SOFT[judged] || [];
+  // Nur Akzent, Artikel oder Form falsch: pro Wort einmal ein Hinweis ohne Strafe, danach ein Fehlschuss
+  const soft = BURG_SOFT[judged] || [];
   if (soft.some(k => !w.syn.has("#" + k))) {
     soft.forEach(k => w.syn.add("#" + k));
     burgMsg("Fast! " + soft.map(k => FR_NOTE[k]).join(" "), "warn");
@@ -2546,7 +2573,7 @@ function burgShoot(input) {
     G.combo++; G.hits++; G.best = Math.max(G.best, G.combo); w.done = true; w.dying = true;
     const pts = [100, 60, 30][w.miss] * burgMult(); G.score += pts; if (!G.bonusDone) G.bank += pts;
     burgFire(w, true, `+${pts}`);
-    const s = burgStreak(w); burgMsg(`✔ Treffer! ${burgStars(s)}${s >= 3 ? (direct ? " Gleich beim ersten Mal gewusst, das sitzt!" : w.was ? " Sitzt immer noch!" : " Dieses Wort sitzt jetzt!") : w.tier > burgTier(w.v) ? ` Beim nächsten Mal ist er nur noch ${["ein Knappe", "ein Ritter", "ein Hauptmann"][burgTier(w.v)]}.` : ""}`, "good");
+    const s = burgStreak(w); burgMsg(`✔ Treffer! ${FR && norm(input) !== norm(burgHead(w.v)) ? burgHead(w.v) + " " : ""}${burgStars(s)}${s >= 3 ? (direct ? " Gleich beim ersten Mal gewusst, das sitzt!" : w.was ? " Sitzt immer noch!" : " Dieses Wort sitzt jetzt!") : w.tier > burgTier(w.v) ? ` Beim nächsten Mal ist er nur noch ${["ein Knappe", "ein Ritter", "ein Hauptmann"][burgTier(w.v)]}.` : ""}`, "good");
     burgSave(); burgHud();
     setTimeout(() => { if (G === game) { w.dying = false; burgNext(); } }, fly + 550);
     return;
