@@ -146,6 +146,17 @@
     #printArea .pb { page-break-before: always; }
     #printArea .story p { font-size: 12.5pt; line-height: 2.2; }
   }
+  /* Meine Straße */
+  #stMiniBox { display: block; width: 100%; padding: 0; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0 0 16px; cursor: pointer; }
+  #stMiniBox:hover { border-color: var(--accent); } #stMini { display: block; width: 100%; height: 170px; } #stMiniText { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 18px; padding: 10px 16px 12px; }
+  #stMiniBox.hidden { display: none; } #tab-strasse .frame { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #d3e9f7; } #stStreet { display: block; width: 100%; height: 400px; touch-action: pan-y; cursor: grab; }
+  #tab-strasse .arrow { position: absolute; bottom: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; } #stLeft { left: 10px; } #stRight { right: 10px; } #stNight { position: absolute; top: 10px; left: 10px; } #stSound { position: absolute; top: 10px; right: 10px; }
+  .sthead, .oldbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin: 0 0 12px; } .sthead h2 { margin: 0; font-size: 1.3rem; }
+  #stCard, #stTray { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 14px 18px; margin-top: 12px; } #stTray { background: #fff8e8; border-color: #ecd9a8; } #stCard > .row { margin: 10px 0; } #stCard .muted, #stTray .muted { color: #5d6975; } #stCard .intro { margin: 8px 0 12px; padding-left: 20px; }
+  #tab-strasse .wfr { font-size: 1.35rem; font-weight: 700; } #tab-strasse .newhouse { color: var(--ok); font-weight: 700; } #tab-strasse .say { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } #tab-strasse .say input { flex: 1 1 200px; min-width: 0; font-size: 1.1rem; }
+  .wins, .shops { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .win { font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; min-width: 104px; max-width: 190px; padding: 10px 12px 8px; background: #fff; border: 2px solid var(--line); border-radius: 10px; cursor: pointer; } .win[aria-pressed=true] { border-color: #c98a1c; background: #fff1cd; }
+  .win .pane { width: 26px; height: 34px; margin-bottom: 6px; border: 3px solid #8a5a30; background: linear-gradient(#8a5a30,#8a5a30) center/2px 100% no-repeat, linear-gradient(#8a5a30,#8a5a30) 0 34%/100% 2px no-repeat, #ffd566; } .shops .btn { display: flex; flex-direction: column; align-items: center; min-width: 130px; } .shopic { font-size: 2rem; line-height: 1.3; }
+  #tab-strasse .lab { min-width: 112px; } #tab-strasse .dot { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #9aa5b3; cursor: pointer; padding: 0; } #tab-strasse .dot[aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink); } #tab-strasse .folk { padding: 7px 12px; } #tab-strasse .folk[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 </style>
 </head>
 <body>
@@ -173,6 +184,7 @@
 <main>
   <!-- ÜBEN -->
   <section id="tab-ueben">
+    <button id="stMiniBox" class="hidden" type="button" aria-label="Meine Straße öffnen"><canvas id="stMini"></canvas><span id="stMiniText"></span></button>
     <div class="card" id="startCard">
       <h2>Hallo! Was möchtest du heute machen?</h2>
       <p class="muted hidden" id="startNote"></p>
@@ -199,6 +211,16 @@
         <button class="btn" id="btnNew">Neue Übung</button>
       </div>
     </div>
+  </section>
+
+
+  <!-- MEINE STRASSE -->
+  <section id="tab-strasse" class="hidden">
+    <div class="sthead"><h2>Meine Straße</h2><button class="btn" id="stBack" type="button">← Zurück</button></div>
+    <div class="oldbar" id="stOldBar"><span class="muted" id="stOldText"></span><button class="btn" id="stOldBtn" type="button">Frühere Wörter nachsehen</button></div>
+    <div class="frame"><canvas id="stStreet" tabindex="0"></canvas><button class="btn" id="stNight" type="button" aria-pressed="false">Abend</button><button class="btn" id="stSound" type="button">Ton aus</button><button class="arrow" id="stLeft" type="button" aria-label="Nach links">‹</button><button class="arrow" id="stRight" type="button" aria-label="Nach rechts">›</button></div>
+    <div id="stCard" class="hidden" aria-live="polite"></div>
+    <div id="stTray" class="hidden" aria-live="polite"></div>
   </section>
 
   <!-- BURGVERTEIDIGUNG -->
@@ -391,6 +413,7 @@
       <ul>
         <li><b>Für die Tochter:</b> Startseite <b>🏠 Üben</b> – „Heute üben“, „Geschichte“, „Fehler wiederholen“ oder „Probe-Schulaufgabe“. Mehr muss sie nicht einstellen.</li>
         <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck mit 30 Wörtern pro Spiel. Die Wörter werden jedes Mal neu ausgelost: aus der aktuellen Unit und nur solche, die noch nicht sitzen. Sind dort weniger als 30 übrig, kommen Wörter aus der Unit davor dazu. Bis zu 10 der 30 sind ältere Wörter: zuerst solche, die aus der vorigen Unit noch offen sind, dann Auffrischungen. Was sitzt, wird nach 7 Tagen wieder abgefragt, danach in immer größeren Abständen. Was im Unterricht noch nicht dran war, unter <b>Eltern → Vokabeln → ☑ Auswahl</b> abwählen. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Wörter aus älteren Units sitzen im Spiel sofort, wenn der allererste Versuch stimmt und die Wortliste vorher nicht angesehen wurde. Ab 2000 Punkten gibt es ein 2-Minuten-Bonusspiel ohne Vokabeln, höchstens einmal pro Spiel.</li>
+        <li><b>🏘 Meine Straße</b> (oben auf der Startseite): Jedes Wort, das sitzt, wird ein Fenster, das sie selbst einsetzt. Häuser mit geschlossenen Läden und Knospen im Park sind Wörter aus früheren Units, bei denen noch offen ist, ob sie sie kann. Beim Anklopfen wird jedes einmal abgefragt: gleich gewusst sitzt sofort, sonst kommt es in die Übungen. Geht irgendwo das Licht aus, war das Wort zuletzt falsch.</li>
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Sprache:</b> Oben links zwischen Englisch und Französisch wählen. Vokabeln, Fortschritt, Einstellungen und Bestenlisten sind getrennt; das Passwort und die Sicherungsdatei gelten für beide.</li>
@@ -1220,6 +1243,7 @@ function mergeState(inc) {
   // Spiele der Burgverteidigung und Bonusspiele
   for (const g of (inc.bonus || [])) if (!(state.bonus || []).some(x => x.t === g.t)) (state.bonus = state.bonus || []).push(g);
   for (const g of (inc.games || [])) if (!(state.games || []).some(x => x.t === g.t)) (state.games = state.games || []).push(g);
+  STREET.merge(inc.street);
   // An/Aus-Auswahl: die zuletzt geänderte Einstellung gewinnt
   for (const [k, t] of Object.entries(inc.toggles)) if (!state.toggles[k] || t.t > state.toggles[k].t) state.toggles[k] = t;
   // Geschichten
@@ -1917,6 +1941,7 @@ function check(force) {
     if (near) ul.append(el("li", {}, `🟡 ${near} × fast richtig – nur ein Buchstabe anders. Hier lohnt es sich, die Schreibweise zu üben.`));
     fb.append(el("h3", {}, "Woran es lag"), ul);
   }
+  const win = first && STREET.hint(); if (win) fb.append(el("p", {}, win));
   current.wrongItems = [...itemOk].filter(([, r]) => !r).map(([it]) => it);
   $("btnRetry").classList.toggle("hidden", !current.wrongItems.length);
 }
@@ -2023,7 +2048,7 @@ function parseStory(txt) {
    ============================================================ */
 const ELTERN_TABS = ["eltern", "vokabeln", "kiauftrag", "hilfe"];
 function showTab(name) {
-  const main = ELTERN_TABS.includes(name) ? "eltern" : name;
+  const main = ELTERN_TABS.includes(name) ? "eltern" : name === "strasse" ? "ueben" : name;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === main));
   document.querySelectorAll("#subnav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   $("subnav").classList.toggle("hidden", main !== "eltern");
@@ -2031,6 +2056,7 @@ function showTab(name) {
   if (name === "statistik") renderStats();
   if (name === "eltern") renderVocabInfo();
   if (name === "ueben") renderStart();
+  if (name === "strasse") STREET.open();
   if (name === "burg") { if (G) burgRun(); else burgMenu(); }
   burgTune();
 }
@@ -2185,6 +2211,7 @@ function mistakeItems(n) {
 }
 function allStories() { return [...BUILTIN_STORIES.map(s => ({ ...s, builtin: true })), ...state.stories]; }
 function renderStart() {
+  STREET.mini();
   const s = state.settings;
   $("todayInfo").textContent = ["Klasse 6", curLabel(), `${s.count || 12} Aufgaben`].filter(Boolean).join(" · ");
   const empty = FR && !activeVocab().length;
@@ -2632,7 +2659,7 @@ function burgEnd(how) {
     el("p", { class: "gradebig" }, `${G.score} Punkte`),
     G.score > before ? el("p", { class: "fbgood" }, "⭐ Neuer Rekord!") : el("p", { class: "muted" }, `Rekord: ${before} Punkte`),
     el("p", {}, `${G.hits} von ${G.words.length} Gegnern abgeschossen, längste Serie: ${G.best}.` + (how === "won" && G.lives ? ` Dazu ${G.lives * 100} Punkte für ${G.lives} übrige Leben.` : "")),
-    fresh ? el("p", { class: "fbgood" }, fresh === 1 ? "⭐ 1 Wort sitzt jetzt neu!" : `⭐ ${fresh} Wörter sitzen jetzt neu!`) : null,
+    fresh ? el("p", { class: "fbgood" }, fresh === 1 ? "⭐ 1 Wort sitzt jetzt neu!" : `⭐ ${fresh} Wörter sitzen jetzt neu!`) : null, STREET.hint(),
     el("div", { class: "row" }, burgBtn("⚔ Neues Spiel", burgStart), burgBtn("Zur Übersicht", () => { G = null; burgMenu(); }, "")),
     hard.length ? el("h3", {}, "Diese Wörter brauchen noch Übung") : null, hard.length ? burgWords(hard) : null,
     good.length ? el("details", {}, el("summary", {}, `${good.length} Wörter auf Anhieb getroffen`), burgWords(good)) : null);
@@ -3552,7 +3579,7 @@ function renderStats() {
   }
   box.append(el("table", { class: "stats" }, el("thead", {}, el("tr", {}, el("th", {}, "Satz / Vokabel"), el("th", {}, "Thema"), el("th", {}, "Bilanz"))), tb));
 }
-$("btnResetStats").addEventListener("click", () => { if (confirm("Den gesamten Fortschritt in " + LANG_NAME + " auf diesem Gerät löschen?\n\nHinweis: Liest du danach eine ältere Sicherung ein, kommt deren Fortschritt wieder dazu.")) { state.stats = {}; state.round = 0; save(); renderStats(); } });
+$("btnResetStats").addEventListener("click", () => { if (confirm("Den gesamten Fortschritt in " + LANG_NAME + " auf diesem Gerät löschen?\n\nHinweis: Liest du danach eine ältere Sicherung ein, kommt deren Fortschritt wieder dazu.")) { delete state.street; state.stats = {}; state.round = 0; save(); renderStats(); } });
 
 /* Sprache umschalten: laufendes Spiel oder laufende Probe erst sauber beenden, dann neu laden */
 $("lang").value = LANG;
@@ -3568,6 +3595,495 @@ if (FR) {
   $("unitText").placeholder = "la maison = das Haus | J'habite dans une maison.\nl'école (f.) = die Schule | Je vais à l'école.";
   $("kiTheme").placeholder = "z. B. Ein Tag in Paris"; $("kiAnswer").placeholder = "# Un samedi à Paris\nLéa {habite|habiter} dans une {maison|DE: Haus} à Paris. ...";
 }
+
+/* ============================================================
+   MEINE STRASSE   Paris (Mr Croissant) oder London (Mr Teapot): Jedes Fenster ist ein Wort, das sitzt.
+   ============================================================ */
+const STREET = (() => {
+const HOUSES_EN = [
+  ["Bakery", "Die Bäckerei", "zur Bäckerei", "🥐", "#c98a5e", "#2f5d46"], ["Bookshop", "Die Buchhandlung", "zur Buchhandlung", "📚", "#b5654a", "#2450a4"], ["Tea Room", "Die Teestube", "zur Teestube", "🫖", "#e8d3b0", "#d0567d"], ["Fish & Chips", "Der Fischladen", "zum Fischladen", "🐟", "#d9b48a", "#1e7f86"], ["Pet Shop", "Der Tierladen", "zum Tierladen", "🐹", "#c47a58", "#c98a1c"], ["Toy Shop", "Der Spielzeugladen", "zum Spielzeugladen", "🧸", "#e6c49c", "#d3303a"], ["Sweet Shop", "Der Süßigkeitenladen", "zum Süßigkeitenladen", "🍬", "#d8a68c", "#e0709a"],
+  ["Music Shop", "Der Musikladen", "zum Musikladen", "🎸", "#b5654a", "#6b4fa0"], ["Cinema", "Das Kino", "zum Kino", "🎬", "#cf9a72", "#8e1620"], ["Post Office", "Die Post", "zur Post", "📮", "#d9b48a", "#d3303a"], ["Bike Shop", "Der Fahrradladen", "zum Fahrradladen", "🚲", "#c98a5e", "#2f7a55"], ["Museum", "Das Museum", "zum Museum", "🦖", "#e8dcc4", "#4a5870"], ["Cat Hotel", "Das Katzenhotel", "zum Katzenhotel", "🐈", "#c47a58", "#6b4fa0"], ["Ice Cream", "Die Eisdiele", "zur Eisdiele", "🍨", "#ecd6bd", "#e0709a"],
+  ["Hat Shop", "Der Hutladen", "zum Hutladen", "🎩", "#b5654a", "#3a4150"], ["Football Shop", "Der Fußballladen", "zum Fußballladen", "⚽", "#d0a07a", "#2f7a55"], ["Flower Shop", "Der Blumenladen", "zum Blumenladen", "🌷", "#e6c49c", "#4b8a3a"], ["Theatre", "Das Theater", "zum Theater", "🎭", "#c98a5e", "#7a1f1c"], ["Pizza Place", "Die Pizzeria", "zur Pizzeria", "🍕", "#d8a68c", "#c8662e"], ["Library", "Die Bücherei", "zur Bücherei", "📖", "#cbb190", "#2f5d46"], ["Game Shop", "Der Spieleladen", "zum Spieleladen", "🎲", "#c47a58", "#1e7f86"],
+  ["School", "Die Schule", "zur Schule", "🔔", "#b5654a", "#24407e"], ["Station", "Der Bahnhof", "zum Bahnhof", "🚉", "#cf9a72", "#4a5870"], ["Magic Shop", "Der Zauberladen", "zum Zauberladen", "🪄", "#d9b48a", "#6b4fa0"], ["Umbrellas", "Der Schirmladen", "zum Schirmladen", "☂️", "#e8d3b0", "#2450a4"], ["Cake Shop", "Die Konditorei", "zur Konditorei", "🧁", "#ecd6bd", "#d0567d"], ["Art Shop", "Der Malladen", "zum Malladen", "🎨", "#c98a5e", "#c98a1c"], ["Hairdresser", "Der Friseur", "zum Friseur", "💈", "#d0a07a", "#b23a63"], ["Dance School", "Die Tanzschule", "zur Tanzschule", "🩰", "#d8a68c", "#d0567d"], ["Robot Shop", "Der Roboterladen", "zum Roboterladen", "🤖", "#cbb190", "#1e7f86"], ["Dog Café", "Das Hundecafé", "zum Hundecafé", "🐕", "#c47a58", "#8a5a30"], ["Observatory", "Die Sternwarte", "zur Sternwarte", "🔭", "#b5654a", "#24407e"]];
+const SIGHTS_EN = [["Big Ben", "Big Ben"], ["Tower Bridge", "Die Tower Bridge"], ["The London Eye", "Das Riesenrad London Eye"], ["Nelson's Column", "Die Nelson-Säule"], ["Buckingham Palace", "Der Buckingham-Palast"], ["The Shard", "Der Wolkenkratzer The Shard"], ["St Paul's", "Die St.-Pauls-Kathedrale"], ["The Gherkin", "Die „Gurke“ The Gherkin"], ["Tower of London", "Der Tower of London"], ["Cutty Sark", "Das Segelschiff Cutty Sark"], ["Wembley", "Das Wembley-Stadion"], ["The Globe", "Shakespeares Globe-Theater"]];
+
+/* Mr Teapot: gleiche Angaben wie burgCroissant(), damit er überall einspringen kann */
+function burgTeapot(c, x, y, size, o) {
+  const t = o.t, still = o.still, up = o.hop || 0, ink = "#23170d", pot = "#f7f4ea", blue = "#2f5fa8", { O, R } = burgPen(c), shape = (f, fill) => { c.beginPath(); f(); c.fillStyle = fill; c.fill(); c.strokeStyle = ink; c.lineWidth = 2.6; c.lineJoin = "round"; c.stroke(); };
+  const limb = (p, hand) => { for (const [col, lw] of [[ink, 10], ["#dbe5f0", 6]]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); c.moveTo(...p[0]); c.quadraticCurveTo(...p[1], ...p[2]); c.stroke(); } if (hand) shape(() => c.ellipse(p[2][0], p[2][1], 6.4, 6.4, 0, 0, 7), "#fff"); };
+  c.save(); c.translate(x, y); c.scale(size, size); c.rotate(o.lean || 0);
+  for (const s of [-1, 1]) { limb([[s * 12, -40 - up], [s * 14, -24 - up / 2], [s * 12, -6 - up * .8]]); shape(() => c.ellipse(s * 15, -4 - up * .8, 9, 5.4, 0, 0, 7), "#3a2c2a"); }
+  c.translate(0, -60 - up);
+  for (const [col, lw] of [[ink, 13], [blue, 8]]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); c.moveTo(-32, -16); c.bezierCurveTo(-66, -26, -64, 22, -32, 14); c.stroke(); }
+  shape(() => { c.moveTo(28, 10); c.quadraticCurveTo(50, 8, 56, -24); c.lineTo(67, -21); c.quadraticCurveTo(62, 24, 28, 24); }, pot);
+  shape(() => c.ellipse(0, 0, 40, 31, 0, 0, 7), pot); c.save(); c.beginPath(); c.ellipse(0, 0, 38.6, 29.6, 0, 0, 7); c.clip(); R(-42, 13, 84, 5, blue); for (let i = -3; i <= 3; i++) { O(i * 12, 23, 2.6, 2.6, i % 2 ? "#d3303a" : blue); } O(-30, -10, 12, 22, "rgba(255,255,255,.7)"); c.restore();
+  // Melone
+  shape(() => { c.moveTo(-19, -31); c.bezierCurveTo(-21, -58, 21, -58, 19, -31); c.closePath(); }, "#2c2f3a"); R(-18, -37, 36, 5, "#7a2a34"); shape(() => c.ellipse(0, -30, 30, 5, 0, 0, 7), "#2c2f3a");
+  c.save(); c.translate(0, 3); croiFace(c, t, o.mood, still); c.restore();
+  c.strokeStyle = "#c98a1c"; c.lineWidth = 2; c.beginPath(); c.arc(9.5, -12, 8, 0, 7); c.stroke(); burgLine(c, [[17, -9], [24, 6]], "#c98a1c", 1.2);
+  if (!still) for (let i = 0; i < 2; i++) { const q = (t * .5 + i / 2) % 1; c.globalAlpha = (1 - q) * .6; O(63 + Math.sin(q * 6 + i) * 4, -30 - q * 24, 3 + q * 5, 3 + q * 4, "#fff"); c.globalAlpha = 1; }
+  for (const [s, h] of [[-1, o.left], [1, o.right]]) if (h) limb([[s * 36, 8], [s * 46 + (h[0] - s * 46) * .3, h[1] + 12], h], true);
+  c.restore();
+}
+function umbrella(c, x, y, s) {
+  burgLine(c, [[x, y], [x, y - 58 * s]], "#5b3a18", 2.4); for (let i = 0; i < 4; i++) { c.fillStyle = ["#d3303a", "#fffaf0", "#2450a4", "#d3303a"][i]; c.beginPath(); c.moveTo(x, y - 66 * s); c.quadraticCurveTo(x + (-40 + i * 20) * s, y - 62 * s, x + (-44 + i * 22) * s, y - 34 * s); c.quadraticCurveTo(x + (-33 + i * 22) * s, y - 42 * s, x + (-22 + i * 22) * s, y - 34 * s); c.quadraticCurveTo(x + (-20 + i * 20) * s, y - 62 * s, x, y - 66 * s); c.fill(); c.strokeStyle = "#23170d"; c.lineWidth = 1.2; c.stroke(); }
+}
+const rain = t => calm() ? 0 : Math.max(0, Math.min(1, Math.min((t % 90) - 62, 88 - (t % 90)) / 3));
+function drawRain(c, W, H, t) {
+  const q = rain(t); if (!q) return; c.fillStyle = `rgba(70,90,125,${.16 * q})`; c.fillRect(0, 0, W, H); c.strokeStyle = `rgba(225,238,255,${.6 * q})`; c.lineWidth = 1.3; c.beginPath();
+  for (let i = 0; i < 90; i++) { const x = (i * 137.5 + t * -60) % (W + 40), y = (i * 71.3 + t * 520) % (H + 30) - 15, xx = x < 0 ? x + W + 40 : x; c.moveTo(xx, y); c.lineTo(xx - 2.4, y + 12); } c.stroke();
+}
+function drawTraffic(c, W, base, n, t) {
+  if (calm()) return; const { R, O } = burgPen(c), y = base + 45, wheel = (x, r) => { O(x, y, r, r, "#1d1f28"); O(x, y, r * .45, r * .45, "#b9bfc9"); };
+  const bx = (t * 72) % (W + 1500) - 200; if (bx < W + 20) { const red = dk("#cf2430", n), win = mixCol("#cfe6f4", "#ffd97a", n); c.fillStyle = red; c.beginPath(); c.roundRect(bx, y - 70, 134, 68, 7); c.fill(); R(bx, y - 37, 134, 3, dk("#f3e6cc", n)); for (let i = 0; i < 5; i++) { R(bx + 7 + i * 25, y - 63, 20, 18, win); if (i < 4) R(bx + 7 + i * 25, y - 30, 20, 15, win); } R(bx + 108, y - 32, 21, 19, win); for (let i = 0; i < 4; i++) { O(bx + 17 + i * 25, y - 50, 4, 4.4, dk(["#7c5636", "#f1c9a3", "#c98d62", "#e8b48c"][i], n * .4)); } c.font = "bold 8.5px system-ui"; c.textAlign = "center"; c.fillStyle = "#ffe98a"; c.fillText("22 GREENWICH", bx + 60, y - 38.5 + 1); wheel(bx + 26, 8.5); wheel(bx + 106, 8.5); if (n > .3) { c.globalAlpha = n * .4; O(bx + 150, y - 10, 26, 8, "#fff2b8"); c.globalAlpha = 1; } }
+  const tx = (t * 105 + 900) % (W + 2300) - 120; if (tx < W + 20) { const k = dk("#22242e", n); c.fillStyle = k; c.beginPath(); c.moveTo(tx, y - 3); c.lineTo(tx, y - 20); c.quadraticCurveTo(tx + 8, y - 36, tx + 22, y - 36); c.lineTo(tx + 48, y - 36); c.lineTo(tx + 58, y - 22); c.lineTo(tx + 78, y - 18); c.lineTo(tx + 80, y - 3); c.fill(); R(tx + 10, y - 31, 18, 12, mixCol("#cfe6f4", "#ffd97a", n)); R(tx + 32, y - 31, 16, 12, mixCol("#cfe6f4", "#ffd97a", n)); R(tx + 24, y - 42, 18, 6, "#ffb02e"); wheel(tx + 17, 6.6); wheel(tx + 64, 6.6); }
+}
+function drawSightEN(c, p, m, base, n, t, fin, st, sd) {
+  const { O, R, P } = burgPen(c), gold = fin ? dk("#d9b65c", n) : sd, lit = mixCol("#fffbe6", "#ffe27a", n);
+  if (p.ui === 0) {   // Big Ben, die Uhr geht richtig
+    const s = fin ? dk("#d8bd86", n) : st; R(m - 60, base - 46, 120, 46, s); for (let i = 0; i < 8; i++) if (Math.abs(i - 3.5) > 1.3) { R(m - 56 + i * 15, base - 38, 7, 26, fin ? mixCol("#7d8fa3", "#ffcf6b", n) : sd); P([[m - 60 + i * 15, base - 46], [m - 56 + i * 15, base - 55], [m - 52 + i * 15, base - 46]], s); }
+    R(m - 18, base - 176, 36, 176, s); for (const q of [-12, -4, 4, 12]) burgLine(c, [[m + q, base - 6], [m + q, base - 128]], sd, 1.6); for (const y of [30, 62, 96]) R(m - 20, base - y, 40, 4, sd); R(m - 22, base - 172, 44, 42, s); R(m - 22, base - 174, 44, 4, gold); R(m - 22, base - 131, 44, 4, gold);
+    O(m, base - 151, 16.5, 16.5, dk("#2c2f3a", n * .3)); O(m, base - 151, 14.5, 14.5, fin ? lit : st); const d = new Date(), a = (d.getHours() % 12 + d.getMinutes() / 60) * Math.PI / 6, b = d.getMinutes() * Math.PI / 30; for (let i = 0; i < 12; i++) O(m + Math.sin(i * .5236) * 12, base - 151 - Math.cos(i * .5236) * 12, 1, 1, "#333"); burgLine(c, [[m, base - 151], [m + Math.sin(a) * 7, base - 151 - Math.cos(a) * 7]], "#222", 2.4); burgLine(c, [[m, base - 151], [m + Math.sin(b) * 11, base - 151 - Math.cos(b) * 11]], "#222", 1.6);
+    R(m - 17, base - 188, 34, 14, s); for (const q of [-11, -3, 5]) R(m + q, base - 186, 6, 11, fin ? mixCol("#5d6472", "#ffcf6b", n) : sd); P([[m - 20, base - 188], [m - 7, base - 212], [m + 7, base - 212], [m + 20, base - 188]], fin ? dk("#4d6573", n) : sd); P([[m - 7, base - 212], [m, base - 240], [m + 7, base - 212]], fin ? dk("#4d6573", n) : sd); burgLine(c, [[m, base - 240], [m, base - 249]], gold, 2); O(m, base - 249, 2.4, 2.4, gold);
+  }
+  if (p.ui === 1) {   // Tower Bridge, hebt ab und zu die Fahrbahn
+    const s = fin ? dk("#d3c3a0", n) : st, blue = fin ? dk("#5fa3cf", n) : sd, q = t % 24, up = fin && !calm() ? Math.max(0, Math.min(1, Math.min(q - 10, 22 - q) / 3)) : 0; R(m - 84, base - 18, 168, 18, mixCol("#7fb4d4", "#24406b", n)); for (let i = 0; i < 6; i++) burgLine(c, [[m - 78 + i * 28 + Math.sin(t + i) * 4, base - 9 + i % 2 * 4], [m - 64 + i * 28 + Math.sin(t + i) * 4, base - 9 + i % 2 * 4]], "rgba(255,255,255,.4)", 1.6);
+    for (const k of [-1, 1]) { R(m + k * 40 - 17, base - 26, 34, 26, sd); c.strokeStyle = blue; c.lineWidth = 3.4; c.beginPath(); c.moveTo(m + k * 52, base - 96); c.quadraticCurveTo(m + k * 66, base - 54, m + k * 85, base - 44); c.stroke(); R(k > 0 ? m + 52 : m - 85, base - 38, 33, 6, blue); for (const u of [60, 70]) burgLine(c, [[m + k * u, base - 38], [m + k * u, base - (u < 65 ? 70 : 55)]], blue, 1.4);
+      c.save(); c.translate(m + k * 27, base - 35); c.rotate(k * up * .95); R(k > 0 ? -27 : 0, -3, 27, 6, blue); c.restore(); R(m + k * 40 - 14, base - 128, 28, 102, s); for (const y of [52, 78, 104]) { R(m + k * 40 - 8, base - y - 10, 6, 13, fin ? lit : sd); R(m + k * 40 + 2, base - y - 10, 6, 13, fin ? lit : sd); R(m + k * 40 - 15, base - y + 8, 30, 3, sd); } for (const e of [-13, 13]) P([[m + k * 40 + e - 4, base - 128], [m + k * 40 + e, base - 148], [m + k * 40 + e + 4, base - 128]], s); P([[m + k * 40 - 10, base - 128], [m + k * 40, base - 164], [m + k * 40 + 10, base - 128]], fin ? dk("#5a6b7a", n) : sd); }
+    for (const y of [104, 94]) R(m - 27, base - y, 54, 4, blue); for (let i = 0; i < 5; i++) burgLine(c, [[m - 26 + i * 11, base - 91], [m - 17 + i * 11, base - 103]], blue, 1.4);
+    if (up > .1) { const x = m - 60 + (q - 10) / 12 * 120; P([[x - 11, base - 14], [x + 11, base - 14], [x + 7, base - 7], [x - 7, base - 7]], dk("#8a4b2a", n)); P([[x, base - 42], [x, base - 16], [x + 10, base - 16]], dk("#fffaf0", n)); burgLine(c, [[x, base - 43], [x, base - 14]], "#5b3a18", 1.4); }
+  }
+  if (p.ui === 2) {   // London Eye
+    const cx = m, cy = base - 112, r = 84, rot = fin && !calm() ? t * .16 : .2, wh = fin ? dk("#f3f6fa", n * .6) : st; for (const k of [-1, 1]) burgLine(c, [[cx, cy], [cx + k * 44, base]], fin ? dk("#dfe5ee", n) : sd, 5); c.strokeStyle = wh; c.lineWidth = 4; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke(); c.lineWidth = 1.6; c.beginPath(); c.arc(cx, cy, r - 8, 0, 7); c.stroke();
+    for (let i = 0; i < 16; i++) { const a = rot + i * Math.PI / 8, X = cx + Math.cos(a) * r, Y = cy + Math.sin(a) * r; burgLine(c, [[cx, cy], [X, Y]], fin ? "rgba(150,165,185,.6)" : sd, 1); const col = ["#d3303a", "#2450a4", "#ffb02e", "#2f7a55"][i % 4]; if (fin && n > .4) { c.globalAlpha = .35; O(X, Y, 13, 13, col); c.globalAlpha = 1; } O(X, Y, 8, 6, "#23303f"); O(X, Y, 6.6, 4.6, fin ? mixCol("#bfe2f5", col, n * .7) : st); } O(cx, cy, 7, 7, fin ? dk("#d3303a", n) : sd); R(cx - 50, base - 7, 100, 7, sd);
+  }
+}
+/* Park: jede Unit aus der 5. Klasse ist ein Baum, jedes Wort eine Knospe */
+function drawTree(c, p, x, base, n, t, hits) {
+  const { O, R } = burgPen(c), y = base - 104, N = p.words.length, good = p.words.filter(w => w.sits).length, sway = calm() ? 0 : Math.sin(t * .9 + p.x) * 1.6; O(x, base + 2, 34, 5, "rgba(0,0,0,.14)");
+  R(x - 5, base - 62, 10, 64, dk("#7a5230", n)); burgLine(c, [[x, base - 52], [x - 20, base - 78]], dk("#7a5230", n), 5); burgLine(c, [[x, base - 58], [x + 20, base - 82]], dk("#7a5230", n), 5);
+  for (const [a, b, r] of [[-26, 10, 29], [26, 10, 29], [0, -14, 38], [0, 16, 30]]) O(x + a + sway, y + b, r, r * .9, dk("#5f8f4e", n));
+  p.words.forEach((w, i) => { const r = Math.sqrt((i + .5) / N), a = i * 2.39996, X = x + sway + Math.cos(a) * r * 47, Y = y + Math.sin(a) * r * 41, big = w.pop > 0 ? 1 + w.pop : 1;
+    if (!w.sits) { O(X, Y, w.seen ? 2.6 : 1.7, w.seen ? 2.6 : 2.2, dk(w.seen ? "#ffd24a" : "#a9c98d", n)); return; } if (w.off) { O(X, Y, 3.2, 3.2, dk("#9a7450", n)); return; }
+    O(X, Y, 4.3 * big, 4.3 * big, dk(i % 3 ? "#f7b6cf" : "#fff1f5", n * .6)); O(X, Y, 1.5 * big, 1.5 * big, "#d0567d"); });
+  c.font = "bold 11px system-ui"; c.textAlign = "center"; const txt = p.unit, tw = Math.max(c.measureText(txt).width, 50) + 14; c.fillStyle = good === N ? "#c98a1c" : "#fffdf5"; c.strokeStyle = "#8a5420"; c.lineWidth = 1.4; c.beginPath(); c.roundRect(x - tw / 2, base - 26, tw, 29, 5); c.fill(); c.stroke(); c.fillStyle = good === N ? "#fff" : "#5b3a18"; c.fillText(txt, x, base - 14); c.font = "10px system-ui"; c.fillText(`${good} von ${N}`, x, base - 2.4);
+  hits && hits.push({ x: x - 54, y: y - 50, w: 108, h: 156, tree: p });
+}
+function drawExtrasEN(c, p, x, base, n, t) {
+  const { O, R } = burgPen(c), red = dk("#cf2430", n), rd = dk("#9c1822", n);
+  if (p.kind === "phone") { R(x - 13, base - 66, 26, 68, red); R(x - 15, base - 70, 30, 6, rd); O(x, base - 70, 13, 5, red); R(x - 11, base - 62, 22, 6, "#fffaf0"); c.font = "bold 4.6px system-ui"; c.textAlign = "center"; c.fillStyle = "#222"; c.fillText("TELEPHONE", x, base - 57.4, 20); for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) R(x - 9.4 + k * 6.6, base - 53 + i * 9, 5.4, 7.6, mixCol("#d5e8f2", "#ffd97a", n)); R(x - 15, base - 1, 30, 4, rd); }
+  if (p.kind === "post") { R(x - 9, base - 36, 18, 38, red); O(x, base - 36, 11, 5, rd); O(x, base - 39, 9, 4, red); R(x - 6, base - 29, 12, 2.6, "#1d1f28"); R(x - 5, base - 23, 10, 7, "#fffaf0"); R(x - 10, base - 2, 20, 4, "#1d1f28"); }
+  if (p.kind === "gate") { for (const q of [-46, 46]) { R(x + q - 6, base - 76, 12, 78, dk("#b98a62", n)); R(x + q - 8, base - 80, 16, 5, dk("#e8dcc4", n)); O(x + q, base - 85, 5, 5, dk("#e8dcc4", n)); } c.strokeStyle = dk("#22303a", n); c.lineWidth = 3.4; c.beginPath(); c.arc(x, base - 62, 40, Math.PI, 0); c.stroke(); c.fillStyle = dk("#22303a", n); c.beginPath(); c.roundRect(x - 48, base - 116, 96, 32, 6); c.fill(); c.fillStyle = "#ffe6a6"; c.textAlign = "center"; c.font = "bold 13px Georgia, serif"; c.fillText("THE PARK", x, base - 102); c.font = "10.5px system-ui"; c.fillText("5. Klasse", x, base - 89.5); }
+  if (p.kind === "bench") { const w = dk("#8a5a30", n); R(x - 20, base - 16, 40, 4, w); R(x - 20, base - 26, 40, 3.6, w); R(x - 20, base - 32, 40, 3.6, w); for (const q of [-17, 15]) R(x + q, base - 32, 3, 34, dk("#22303a", n)); }
+}
+/* Backstein, Schieferdach mit Schornsteinen */
+function brick(c, x, top, w, h, n) { c.strokeStyle = `rgba(${n > .5 ? "10,14,34" : "90,40,20"},.17)`; c.lineWidth = 1; c.beginPath(); for (let y = top + 6, r = 0; y < top + h; y += 7, r++) { c.moveTo(x, y); c.lineTo(x + w, y); for (let q = x + (r % 2 ? 7 : 14); q < x + w; q += 14) { c.moveTo(q, y); c.lineTo(q, y - 7); } } c.stroke(); }
+function roofEN(c, b, x, top, w, n, t) {
+  const { O, R, P } = burgPen(c), trim = dk("#fffaf0", n), rf = dk("#59616f", n); for (const q of [x + 8, x + w - 30]) { R(q, top - 48, 22, 34, dk("#a8583c", n)); R(q - 2, top - 50, 26, 4, dk("#7f3f2b", n)); for (let i = 0; i < 3; i++) R(q + 2 + i * 7, top - 59, 4.6, 9, dk("#d08a5a", n)); }
+  P([[x - 3, top], [x + 12, top - 28], [x + w - 12, top - 28], [x + w + 3, top]], rf); c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = 1; for (let y = 7; y < 28; y += 7) { c.beginPath(); c.moveTo(x - 3 + y * .54, top - y); c.lineTo(x + w + 3 - y * .54, top - y); c.stroke(); } R(x + w / 2 - 9, top - 22, 18, 13, trim); R(x + w / 2 - 7, top - 20, 14, 9, mixCol("#cfe6f4", "#ffc04d", n)); R(x - 4, top - 4, w + 8, 6, trim);
+  if (!calm()) for (let i = 0; i < 3; i++) { const q = (t * .3 + i / 3 + b.i * .13) % 1; c.globalAlpha = (1 - q) * .45; O(x + w - 20 + q * 12, top - 62 - q * 30, 4 + q * 7, 3 + q * 6, "#fff"); c.globalAlpha = 1; }
+}
+function person(c, x, y, o, t) {
+  const ink = "#23170d", still = calm(), b = still ? 0 : Math.sin(t * 2 + x) * 1.2, talk = o.talk && !still ? Math.abs(Math.sin(t * 13)) : 0, { O } = burgPen(c), shape = (f, fill) => { c.beginPath(); f(); c.fillStyle = fill; c.fill(); c.strokeStyle = ink; c.lineWidth = 2.6; c.lineJoin = "round"; c.stroke(); };
+  c.save(); c.translate(x, y); c.scale(o.s || 1, o.s || 1); O(0, 0, 32, 6, "rgba(0,0,0,.16)");
+  for (const s of [-1, 1]) { burgLine(c, [[s * 9, -34], [s * 10, -5]], ink, 12); burgLine(c, [[s * 9, -34], [s * 10, -5]], o.legs, 7.6); shape(() => c.ellipse(s * 12, -4, 10, 5.4, 0, 0, 7), o.shoes || "#3a2c2a"); }
+  c.translate(0, b); const arm = (s, hx, hy) => { for (const [col, lw] of [[ink, 12], [o.top, 7.6]]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); c.moveTo(s * 18, -78); c.quadraticCurveTo(s * 33, -64, hx, hy); c.stroke(); } shape(() => c.ellipse(hx, hy, 6, 6, 0, 0, 7), o.skin); };
+  if (!o.front) { arm(-1, -30, -48 + (o.wave ? -46 + Math.sin(t * 8) * 5 : 0)); arm(1, 30, -48); }
+  if (o.dress) shape(() => { c.moveTo(-17, -86); c.lineTo(17, -86); c.lineTo(30, -26); c.quadraticCurveTo(0, -18, -30, -26); c.closePath(); }, o.top); else shape(() => c.roundRect(-21, -88, 42, 58, 13), o.top);
+  if (o.print) { c.save(); c.translate(0, -58); c.scale(.24, .24); croiBody(c, 1); croiFace(c, t, "", true); c.restore(); } if (o.apron) { shape(() => c.roundRect(-14, -72, 28, 40, 6), "#fffaf0"); }
+  // Kopf
+  if (o.long) for (const s of [-1, 1]) shape(() => c.ellipse(s * 21, -100, 9, 19, s * -.12, 0, 7), o.hair); if (o.hairBack) shape(() => c.ellipse(0, -119, 26, 23, 0, 0, 7), o.hair); shape(() => c.ellipse(0, -112, 22, 23, 0, 0, 7), o.skin);
+  if (o.hairBack) { c.beginPath(); c.moveTo(-22, -112); c.quadraticCurveTo(-20, -139, 0, -137); c.quadraticCurveTo(21, -139, 22, -112); c.quadraticCurveTo(15, -128, -3, -126); c.quadraticCurveTo(-16, -125, -22, -112); c.fillStyle = o.hair; c.fill(); c.strokeStyle = ink; c.lineWidth = 2.2; c.stroke(); }
+  if (o.bun) shape(() => c.ellipse(0, -145, 11, 10, 0, 0, 7), o.hair); if (o.bow) { for (const s of [-1, 1]) shape(() => { c.moveTo(14, -134); c.lineTo(14 + s * 11, -142); c.lineTo(14 + s * 11, -127); c.closePath(); }, "#e0445c"); }
+  const blink = !still && (t + x) % 4.1 < .13; for (const s of [-1, 1]) { if (blink) burgLine(c, [[s * 8 - 3, -112], [s * 8 + 3, -112]], ink, 2.2); else { O(s * 8, -112, 3, 3.6, ink); O(s * 8 - 1, -113.4, 1, 1, "#fff"); } O(s * 14, -104, 4, 2.6, "rgba(230,110,90,.35)"); if (o.glasses) { c.strokeStyle = ink; c.lineWidth = 1.8; c.beginPath(); c.arc(s * 8, -112, 7, 0, 7); c.stroke(); } }
+  if (o.beret) { shape(() => c.ellipse(3, -132, 27, 9, -.12, 0, 7), o.beret); burgLine(c, [[6, -141], [8, -147]], ink, 3); }
+  if (o.tash) { for (const s of [-1, 1]) { c.strokeStyle = o.hair; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -103); c.quadraticCurveTo(s * 7, -107, s * 12, -100); c.stroke(); } if (talk > .3) O(0, -96, 3.4, 1 + talk * 2.6, "#7a1f1c"); } else if (talk) O(0, -100, 4, 1 + talk * 3.6, "#7a1f1c"); else { c.strokeStyle = ink; c.lineWidth = 2; c.beginPath(); c.arc(0, -104, 5.4, .4, Math.PI - .4); c.stroke(); }
+  if (o.paper) { arm(-1, -27, -62); arm(1, 27, -62); shape(() => { c.moveTo(-32, -92); c.lineTo(0, -86); c.lineTo(32, -92); c.lineTo(32, -48); c.lineTo(0, -42); c.lineTo(-32, -48); c.closePath(); }, "#f7f3e8"); burgLine(c, [[0, -86], [0, -42]], "#b9b2a2", 1.6); c.font = "bold 8px Georgia"; c.textAlign = "center"; c.fillStyle = ink; c.fillText("LE JOURNAL", -15, -77, 28); for (let i = 0; i < 4; i++) { burgLine(c, [[-27, -70 + i * 6], [-5, -67 + i * 6]], "#a39c8c", 1.4); burgLine(c, [[5, -80 + i * 8], [27, -83 + i * 8]], "#a39c8c", 1.4); } }
+  c.restore();
+}
+function cat(c, x, y, t, talk) {
+  const ink = "#23170d", { O, P } = burgPen(c), s = calm() ? 0 : Math.sin(t * 2.6), shape = (f, fill) => { c.beginPath(); f(); c.fillStyle = fill; c.fill(); c.strokeStyle = ink; c.lineWidth = 2.4; c.stroke(); }; c.save(); c.translate(x, y); O(0, 0, 22, 4.5, "rgba(0,0,0,.16)");
+  for (const [col, lw] of [[ink, 9], ["#e08a3c", 5]]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); c.moveTo(14, -8); c.quadraticCurveTo(34, -10, 30 + s * 4, -34); c.stroke(); } shape(() => c.ellipse(0, -17, 17, 18, 0, 0, 7), "#e08a3c"); O(0, -13, 9, 11, "#fbe4c4");
+  for (const q of [-1, 1]) shape(() => { c.moveTo(q * 6, -52); c.lineTo(q * 16, -62); c.lineTo(q * 17, -44); c.closePath(); }, "#e08a3c"); shape(() => c.ellipse(0, -42, 18, 15, 0, 0, 7), "#e08a3c"); for (const q of [-5, 0, 5]) burgLine(c, [[q, -56], [q * .8, -50]], "#a85a1c", 2.2);
+  for (const q of [-1, 1]) { O(q * 7, -43, 3.6, 4.2, "#d8ef8a"); O(q * 7, -43, 1.5, 3.6, ink); burgLine(c, [[q * 10, -36], [q * 23, -38]], ink, 1); burgLine(c, [[q * 10, -34], [q * 22, -32]], ink, 1); shape(() => c.ellipse(q * 7, -2, 6, 4, 0, 0, 7), "#fbe4c4"); } P([[-2.6, -38], [2.6, -38], [0, -35]], "#d0567d"); if (talk) O(0, -31, 3, 3.4, "#7a1f1c"); c.restore();
+}
+function dog(c, x, y, t, talk, has) {
+  const ink = "#23170d", col = "#f4ead6", { O } = burgPen(c), shape = (f, fill) => { c.beginPath(); f(); c.fillStyle = fill; c.fill(); c.strokeStyle = ink; c.lineWidth = 2.8; c.lineJoin = "round"; c.stroke(); }, s = calm() ? 0 : Math.sin(t * 13); c.save(); c.translate(x, y); O(4, 0, 46, 7, "rgba(0,0,0,.16)");
+  for (const [k, lw] of [[ink, 12], ["#7a5230", 7]]) { c.strokeStyle = k; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); c.moveTo(38, -44); c.quadraticCurveTo(54, -52, 52 + s * 6, -72); c.stroke(); }
+  for (const q of [-18, -4, 20, 34]) { burgLine(c, [[q, -26], [q, -5]], ink, 13); burgLine(c, [[q, -26], [q, -5]], col, 8); } shape(() => c.ellipse(9, -38, 36, 22, 0, 0, 7), col); O(22, -44, 13, 10, "#7a5230");
+  shape(() => c.ellipse(-26, -70, 25, 22, 0, 0, 7), col); shape(() => c.ellipse(-8, -70, 9, 19, -.25, 0, 7), "#7a5230"); shape(() => c.ellipse(-42, -60, 16, 11, 0, 0, 7), "#fffaf0"); O(-54, -65, 5.4, 4.4, ink); O(-32, -76, 3.4, 4, ink); O(-33, -77.4, 1.2, 1.2, "#fff"); burgLine(c, [[-30, -48], [-10, -50]], "#d3303a", 7); O(-21, -44, 4.4, 4.4, "#ffd24a"); if (talk) O(-43, -51, 6, 5, "#7a1f1c"); c.restore();
+}
+/* Sehenswürdigkeiten der späteren Units (fin = Unit komplett) */
+function drawSightMore(c, p, m, base, n, t, fin, st, sd) {
+  const { O, R, P } = burgPen(c), F = (col, q) => fin ? dk(col, n) : q || st, win = fin ? mixCol("#7d8fa3", "#ffcf6b", n) : sd, dome = (x, y, r, h, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, r, h, 0, Math.PI, 0); c.fill(); }, arch = (x, w, h, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - w / 2, base); c.lineTo(x - w / 2, base - h + w / 2); c.arc(x, base - h + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w / 2, base); c.fill(); };
+  const id = (FR ? "f" : "e") + p.ui, flag = (x, y, cols) => { const s = fin && !calm() ? Math.sin(t * 3 + x) * 2 : 0; burgLine(c, [[x, y], [x, y - 24]], F("#5d6472", sd), 1.8); cols.forEach((col, i) => P([[x + i * 6, y - 24 + s * i * .3], [x + 6 + i * 6, y - 24 + s * (i + 1) * .3], [x + 6 + i * 6, y - 12 + s * (i + 1) * .3], [x + i * 6, y - 12 + s * i * .3]], F(col, sd))); };
+  if (id === "e3") { for (const [w, h] of [[84, 10], [62, 20], [44, 32]]) R(m - w / 2, base - h, w, h, F(h > 25 ? "#cfc6b2" : "#bdb39c")); R(m - 7, base - 168, 14, 136, F("#d8cfba")); for (const q of [-3, 1, 4]) burgLine(c, [[m + q, base - 36], [m + q, base - 164]], sd, 1); R(m - 12, base - 174, 24, 7, F("#cfc6b2")); R(m - 3, base - 200, 6, 26, F("#8a8f99")); O(m, base - 204, 4, 4.6, F("#8a8f99")); P([[m - 9, base - 206], [m, base - 214], [m + 9, base - 206]], F("#5d6472")); for (const s of [-1, 1]) { O(m + s * 56, base - 9, 17, 8, F("#5d6472", sd)); O(m + s * 70, base - 19, 8, 8, F("#5d6472", sd)); R(m + s * 58 - 20, base - 4, 40, 4, F("#bdb39c")); } }
+  if (id === "e4") { R(m - 84, base - 74, 168, 74, F("#ddd2ba")); R(m - 87, base - 79, 174, 6, F("#c9bda2", sd)); R(m - 24, base - 88, 48, 88, F("#e6dcc6")); P([[m - 27, base - 88], [m, base - 103], [m + 27, base - 88]], F("#c9bda2", sd)); for (let i = 0; i < 10; i++) { const x = m - 78 + i * 16.4; if (Math.abs(x + 4 - m) < 26) continue; for (const y of [66, 42]) R(x, base - y, 8, 14, win); R(x, base - 20, 8, 20, win); } for (const q of [-17, -5, 7]) R(m + q, base - 66, 9, 18, win); R(m - 26, base - 44, 52, 5, F("#fffaf0", sd)); arch(m, 14, 30, win); flag(m, base - 101, ["#2450a4", "#d3303a", "#2450a4"]); for (const s of [-1, 1]) { R(m + s * 34 - 5, base - 14, 10, 14, F("#cf2430", sd)); O(m + s * 34, base - 19, 4, 4, F("#f1c9a3", sd)); O(m + s * 34, base - 25, 5, 7, F("#1d1b1f", sd)); } }
+  if (id === "e5") { P([[m - 34, base], [m - 5, base - 206], [m + 1, base - 198], [m + 6, base - 212], [m + 34, base]], F("#a9cbe0")); P([[m + 1, base - 198], [m + 6, base - 212], [m + 34, base], [m + 6, base]], F("#86aeca", sd)); for (let i = 1; i < 17; i++) { const y = i * 12, w = 34 - y * .143; burgLine(c, [[m - w, base - y], [m + w, base - y]], "rgba(255,255,255,.4)", 1); if (fin && n > .3) for (let k = 0; k < 4; k++) if ((i * 7 + k * 3) % 4) { c.globalAlpha = n; R(m - w + 4 + k * w * .46, base - y + 3, w * .28, 5, "#ffd97a"); c.globalAlpha = 1; } } R(m - 44, base - 8, 88, 8, sd); }
+  if (id === "e6") { R(m - 72, base - 56, 144, 56, F("#d9d2c2")); for (const s of [-1, 1]) { R(m + s * 58 - 11, base - 96, 22, 96, F("#e2dbcb")); dome(m + s * 58, base - 96, 10, 14, F("#7d8f9a", sd)); R(m + s * 58 - 5, base - 88, 10, 16, win); } R(m - 34, base - 98, 68, 44, F("#e2dbcb")); for (let i = 0; i < 8; i++) R(m - 30 + i * 8, base - 94, 3, 34, sd); dome(m, base - 98, 34, 48, F("#8498a5", sd)); R(m - 7, base - 162, 14, 18, F("#e2dbcb")); dome(m, base - 162, 7, 8, F("#8498a5", sd)); burgLine(c, [[m, base - 168], [m, base - 184]], F("#d9b65c", sd), 2.4); burgLine(c, [[m - 5, base - 179], [m + 5, base - 179]], F("#d9b65c", sd), 2.4); P([[m - 30, base - 56], [m, base - 72], [m + 30, base - 56]], F("#c9c1ae", sd)); for (let i = 0; i < 6; i++) R(m - 26 + i * 9.6, base - 54, 4, 46, F("#f3eee0", sd)); arch(m, 12, 26, win); }
+  if (id === "e7") { c.save(); c.beginPath(); c.moveTo(m - 27, base); c.bezierCurveTo(m - 50, base - 90, m - 32, base - 178, m, base - 184); c.bezierCurveTo(m + 32, base - 178, m + 50, base - 90, m + 27, base); c.closePath(); c.fillStyle = F("#7fa9bd"); c.fill(); c.clip(); for (let i = -7; i < 14; i++) { burgLine(c, [[m - 60, base - i * 20], [m + 60, base - i * 20 - 62]], F("#d8ecf4", sd), 1.6); burgLine(c, [[m + 60, base - i * 20], [m - 60, base - i * 20 - 62]], F("#4d7488", sd), 1.6); } if (fin && n > .3) { c.fillStyle = `rgba(255,205,110,${n * .35})`; c.fillRect(m - 60, base - 190, 120, 190); } c.restore(); }
+  if (id === "e8") { const s = F("#cfc4ab"); R(m - 40, base - 104, 80, 104, F("#ddd3bd")); for (const q of [-46, 32]) { R(m + q, base - 122, 14, 122, s); dome(m + q + 7, base - 122, 8, 13, F("#5d7480", sd)); burgLine(c, [[m + q + 7, base - 134], [m + q + 7, base - 146]], F("#d9b65c", sd), 1.8); } for (let i = 0; i < 6; i++) R(m - 32 + i * 11, base - 110, 6, 7, F("#ddd3bd")); for (const y of [88, 60]) for (const q of [-24, -6, 12]) R(m + q, base - y, 11, 15, win); R(m - 84, base - 36, 168, 36, s); for (let i = 0; i < 12; i++) R(m - 83 + i * 14.4, base - 43, 8, 8, s); arch(m, 20, 28, F("#4a3a2c", sd)); if (fin) for (const [x, k] of [[-62, 0], [-70, 2], [60, 1]]) { const h = calm() ? 0 : Math.abs(Math.sin(t * 2 + k)) * 3; O(m + x, base - 48 - h, 5, 3.6, "#1d1f28"); O(m + x + 4, base - 51 - h, 2.6, 2.4, "#1d1f28"); P([[m + x + 6, base - 52 - h], [m + x + 10, base - 50.6 - h], [m + x + 6, base - 50 - h]], "#c98a1c"); } }
+  if (id === "e9") { const s = fin && !calm() ? Math.sin(t * .9) * 1.4 : 0; R(m - 85, base - 14, 170, 14, mixCol("#7fb4d4", "#24406b", n)); c.save(); c.translate(m, base - 12 + s); for (const [x, h] of [[-42, 112], [0, 132], [40, 106]]) { R(x - 1.8, -h - 22, 3.6, h, F("#7a5230", sd)); for (let i = 0; i < 4; i++) { const w = 21 - i * 3.6, y = -h - 12 + (3 - i) * h * .22; P([[x - w, y + h * .19], [x - w + 3, y], [x + w - 3, y], [x + w, y + h * .19]], F("#fffaf0")); burgLine(c, [[x - w + 3, y], [x + w - 3, y]], F("#7a5230", sd), 1.6); } } P([[-74, -28], [66, -28], [84, -38], [62, 4], [-58, 4]], F("#22303a", sd)); P([[-73, -25], [68, -25], [70, -21], [-71, -21]], F("#d9b65c", sd)); P([[-62, -3], [66, -3], [62, 5], [-58, 5]], F("#b0653f", sd)); c.restore(); }
+  if (id === "e10") { c.strokeStyle = F("#eef2f7", sd); c.lineWidth = 5; c.beginPath(); c.ellipse(m, base - 58, 76, 88, 0, Math.PI, 0); c.stroke(); for (let i = -4; i <= 4; i++) burgLine(c, [[m + i * 17, base - 58 - 86 * Math.sqrt(1 - (i * 17 / 78) ** 2)], [m + i * 12, base - 62]], F("#cfd7e2", sd), 1); c.fillStyle = F("#c3ccd8"); c.beginPath(); c.moveTo(m - 84, base); c.lineTo(m - 80, base - 52); c.quadraticCurveTo(m, base - 78, m + 80, base - 52); c.lineTo(m + 84, base); c.fill(); for (let i = 0; i < 12; i++) R(m - 76 + i * 13, base - 44, 9, 13, win); R(m - 82, base - 25, 164, 4, F("#d3303a", sd)); for (let i = 0; i < 7; i++) R(m - 70 + i * 21, base - 18, 13, 18, win); if (fin && n > .3) for (const q of [-60, 60]) { c.globalAlpha = n * .5; O(m + q, base - 60, 16, 10, "#fff6c4"); c.globalAlpha = 1; } }
+  if (id === "e11") { R(m - 64, base - 84, 128, 84, F("#f6eedd")); for (let i = 0; i < 9; i++) R(m - 64 + i * 15.5, base - 84, 3.6, 84, F("#5b3a22", sd)); for (const y of [84, 57, 29]) R(m - 64, base - y, 128, 3.6, F("#5b3a22", sd)); for (let i = 0; i < 7; i++) for (const y of [74, 47]) if (i % 2 === 0) R(m - 56 + i * 15.5, base - y, 7, 11, win); P([[m - 74, base - 82], [m - 54, base - 112], [m + 54, base - 112], [m + 74, base - 82]], F("#c9a45c", sd)); for (let i = 0; i < 12; i++) burgLine(c, [[m - 66 + i * 12, base - 84], [m - 50 + i * 9, base - 110]], F("#a9843e", st), 1.2); arch(m, 20, 27, F("#4a2e18", sd)); flag(m, base - 111, ["#fffaf0", "#d3303a", "#fffaf0"]); }
+  if (id === "f4") { const s = F("#d3c9b2"); for (const k of [-1, 1]) { R(m + k * 36 - 17, base - 138, 34, 138, s); for (const q of [-9, 2]) { R(m + k * 36 + q, base - 128, 7, 38, win); } } R(m - 20, base - 84, 40, 84, s); R(m - 54, base - 88, 108, 5, sd); R(m - 54, base - 42, 108, 5, sd); O(m, base - 64, 16, 16, F("#8a7f6b", sd)); O(m, base - 64, 13.5, 13.5, fin ? mixCol("#7fa9d8", "#ffcf6b", n) : st); for (let i = 0; i < 6; i++) burgLine(c, [[m + Math.cos(i * .5236) * 13, base - 64 + Math.sin(i * .5236) * 13], [m - Math.cos(i * .5236) * 13, base - 64 - Math.sin(i * .5236) * 13]], F("#d3303a", sd), 1.2); for (const q of [-36, 0, 36]) arch(m + q, 20, 34, F("#5b4a36", sd)); burgLine(c, [[m, base - 84], [m, base - 176]], F("#7d8c93", sd), 3); P([[m - 5, base - 84], [m, base - 172], [m + 5, base - 84]], F("#7d8c93", sd)); }
+  if (id === "f5") { R(m - 84, base - 52, 168, 52, F("#dccfb2")); R(m - 86, base - 58, 172, 7, F("#7d8f9a", sd)); for (let i = 0; i < 10; i++) R(m - 78 + i * 16.6, base - 42, 7, 24, win); P([[m - 60, base], [m, base - 92], [m + 60, base]], fin ? mixCol("#bfe2f0", "#ffe19a", n * .8) : sd); c.save(); c.beginPath(); c.moveTo(m - 60, base); c.lineTo(m, base - 92); c.lineTo(m + 60, base); c.clip(); for (let i = -6; i < 7; i++) { burgLine(c, [[m + i * 20, base], [m + i * 20 + 60, base - 92]], "rgba(255,255,255,.75)", 1.2); burgLine(c, [[m + i * 20, base], [m + i * 20 - 60, base - 92]], "rgba(255,255,255,.75)", 1.2); } c.restore(); burgLine(c, [[m - 60, base], [m, base - 92], [m + 60, base]], F("#6f8a99", st), 2); }
+  if (id === "f6") { const s = F("#f7f3ea"); R(m - 74, base - 22, 148, 22, F("#8fb573", sd)); for (let i = 0; i < 4; i++) R(m - 20 - i * 5, base - 22 + i * 5.5, 40 + i * 10, 5, F("#e2dccb", st)); R(m - 56, base - 74, 112, 52, s); for (const k of [-1, 1]) { R(m + k * 42 - 11, base - 96, 22, 24, s); dome(m + k * 42, base - 96, 12, 24, s); R(m + k * 42 - 4, base - 92, 8, 14, win); } R(m - 22, base - 106, 44, 36, s); for (let i = 0; i < 4; i++) R(m - 18 + i * 10.4, base - 100, 5, 18, win); dome(m, base - 106, 24, 54, s); R(m - 5, base - 172, 10, 16, s); dome(m, base - 172, 5, 8, s); c.strokeStyle = sd; c.lineWidth = 1.2; for (const q of [8, 16]) { c.beginPath(); c.ellipse(m, base - 106, q, 53, 0, Math.PI, 0); c.stroke(); } for (const q of [-20, 0, 20]) { c.save(); c.translate(0, -22); arch(m + q, 13, 30, win); c.restore(); } }
+  if (id === "f7") { const s = fin && !calm() ? Math.sin(t) * 1.4 : 0; R(m - 85, base - 20, 170, 20, mixCol("#7fb4d4", "#24406b", n)); for (let i = 0; i < 6; i++) burgLine(c, [[m - 80 + i * 28, base - 6], [m - 66 + i * 28, base - 6]], "rgba(255,255,255,.45)", 1.6); c.save(); c.translate(m, base - 14 + s); P([[-78, -20], [80, -20], [64, 2], [-68, 2]], F("#fffaf0")); P([[-75, -13], [75, -13], [72, -8], [-73, -8]], F("#2450a4", sd)); c.fillStyle = fin ? mixCol("#bfe2f0", "#ffd97a", n) : sd; c.beginPath(); c.roundRect(-62, -44, 112, 24, [9, 16, 0, 0]); c.fill(); for (let i = 0; i < 8; i++) R(-62 + i * 14.6, -44, 2, 24, F("#fffaf0")); if (fin) for (let i = 0; i < 6; i++) { O(-48 + i * 15, -28, 4, 4.6, ["#7c5636", "#f1c9a3", "#c98d62", "#e8b48c", "#f3cda8", "#a3402f"][i]); O(-48 + i * 15, -21, 5, 4, ["#d3303a", "#2450a4", "#ffb02e", "#2f7a55", "#8b5fbf", "#1e7f86"][i]); } R(-66, -48, 120, 5, F("#d3303a", sd)); c.translate(-m, -base); flag(m + 62, base - 20, ["#2450a4", "#fffaf0", "#d3303a"]); c.restore(); }
+}
+const BASE = 330, VIEW_H = 400, COL = 30, ROW = 42, GROUND = 56;
+const HOUSES_FR = [   // Name, deutsch fertig, „bis …“, Zeichen, Fassade, Markise
+  ["Boulangerie", "Die Bäckerei", "zur Bäckerei", "🥐", "#f3dcae", "#c8662e"], ["Café", "Das Café", "zum Café", "☕", "#e9c9b4", "#2f7a55"],
+  ["Hôtel des chats", "Das Katzenhotel", "zum Katzenhotel", "🐈", "#d9d3ea", "#6b4fa0"], ["Crêperie", "Die Crêperie", "zur Crêperie", "🥞", "#f6e3a4", "#d3303a"], ["Cinéma", "Das Kino", "zum Kino", "🎬", "#e8b9b0", "#8e1620"], ["Librairie", "Die Buchhandlung", "zur Buchhandlung", "📚", "#cfe0d2", "#2f5d46"], ["Vélos", "Der Fahrradladen", "zum Fahrradladen", "🚲", "#bfd6e6", "#2450a4"],
+  ["Presse", "Der Zeitungsladen", "zum Zeitungsladen", "📰", "#efe6d6", "#3a4150"], ["Fromagerie", "Der Käseladen", "zum Käseladen", "🧀", "#fbe6a2", "#c98a1c"], ["Musée", "Das Museum", "zum Museum", "🎨", "#e4dfd2", "#7d5a86"], ["Coiffeur", "Der Friseur", "zum Friseur", "💈", "#f2c9d2", "#b23a63"], ["Poste", "Die Post", "zur Post", "📮", "#f7e08c", "#2450a4"], ["Pâtisserie", "Die Konditorei", "zur Konditorei", "🧁", "#f9d6df", "#d0567d"], ["École", "Die Schule", "zur Schule", "🔔", "#e0c3a2", "#8a4b2a"],
+  ["Jeux", "Der Spieleladen", "zum Spieleladen", "🎲", "#c9e2dd", "#1e7f86"], ["Glacier", "Die Eisdiele", "zur Eisdiele", "🍨", "#d6ecf5", "#e0709a"], ["Théâtre", "Das Theater", "zum Theater", "🎭", "#e6c6c0", "#7a1f1c"], ["Restaurant", "Das Restaurant", "zum Restaurant", "🍝", "#efd7b8", "#2f7a55"], ["Fleurs", "Der Blumenladen", "zum Blumenladen", "🌷", "#dcebc6", "#4b8a3a"], ["Gare", "Der Bahnhof", "zum Bahnhof", "🚉", "#d8d3c8", "#4a5870"]];
+const SIGHTS_FR = [["le manège", "Das Karussell"], ["le moulin", "Die Windmühle"], ["l'Arc de triomphe", "Der Triumphbogen"], ["la tour Eiffel", "Der Eiffelturm"], ["Notre-Dame", "Notre-Dame"], ["la pyramide du Louvre", "Die Pyramide des Louvre"], ["le Sacré-Cœur", "Sacré-Cœur"], ["le bateau-mouche", "Das Ausflugsschiff auf der Seine"]];
+
+/* ---------- Stadt: Paris oder London ---------- */
+const HOUSES = FR ? HOUSES_FR : HOUSES_EN, SIGHTS = FR ? SIGHTS_FR : SIGHTS_EN, hero = FR ? burgCroissant : burgTeapot, PER = FR ? 10 : 12;
+const SAY = FR ? { bravo: "Bravo!", super: "Super!", voll: "Oh là là!", fertig: "Magnifique!", weg: "Zut!", zu: "fermé" } : { bravo: "Well done!", super: "Brilliant!", voll: "Oh my!", fertig: "Lovely!", weg: "Oh dear!", zu: "closed" };
+const bare = w => burgHead(w.v), kurz = w => w.de.replace(/\(.*?\)/g, "").split(",")[0].trim() || w.de;
+/* Gespeichert wird in state.street = { t, old: [Units, die beim Start schon vorbei waren], w: { wort: [Haus, Zeit] }, h: { haus: { d, wall, awn, who, roof, open, t } } }.
+   Was ein Wort kann, steht nur in state.stats; hier steht nur, wo sein Fenster ist.
+   Altstadt (old): Die Häuser stehen, die Läden sind zu, bis nachgesehen ist, ob sie das Wort noch kann. Die 5. Klasse ist der Park.
+   Zustand eines Worts: ungeklärt | seen = wird geübt | wait = sitzt, Fenster noch nicht eingesetzt | sits = eingesetzt | off = eingesetzt, zuletzt falsch */
+let WORDS = [], UNITS = [], PLOTS = [], WORLD = 0, houses = [], newHouses = [], oldHouses = [], OLD = [];
+const lit = w => w.sits && !w.wait, unklar = w => w.old && !w.sits && !w.seen, done = b => b.old ? b.open : b.roof;
+const sightDone = p => houses.filter(b => b.ui === p.g).every(done), count = () => WORDS.filter(w => w.sits).length;
+const nextHouse = () => newHouses.filter(b => b.d && !b.roof).sort((a, b) => space(a) - space(b))[0] || newHouses.find(b => !b.roof);
+const unitName = u => shortName(u).split(/ [–-] /)[0].trim() || "Eigene Wörter", EN_POS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5];
+const put = (w, id) => { state.street.w[w.k] = [id, Date.now()]; };
+function saveHouse(b) { state.street.h[b.id] = { d: b.d[0], ...b.look, ...(b.old ? { open: b.open } : { roof: b.roof }), t: Date.now() }; burgSave(); }
+/* Straße aus Vokabellisten und Lernstand aufbauen. Wird bei jedem Öffnen neu gerechnet. */
+function sync() {
+  if (S.quiz || S.anim) return WORDS.length > 0;
+  const active = new Map(activeVocab().map(v => [v.en.toLowerCase(), v])), map = new Map(), all = [];
+  state.units.forEach((u, i) => {
+    if (u.status === "todo") return; const park = (u.grade || 6) === 5, name = unitName(u), id = (park ? "5:" : "") + name; let g = map.get(id); if (!g) map.set(id, g = { id, name, park, pos: park ? i : unitPos(u.name) ?? 900 + i, words: [] }); if (u.status === "current") g.cur = true;
+    for (const v of parseUnit(u)) { const k = v.en.toLowerCase(), a = active.get(k); if (a && a.key === v.key && active.delete(k)) all.push({ v, k, fr: v.en, de: v.de, ex: v.ex, g, park, pop: 0 }); }
+  });
+  WORDS = []; S.hand = []; S.sel = null; if (!all.length) return false;
+  const now = Date.now(), first = !state.street, st = state.street || (state.street = { t: now, old: [...map.values()].filter(g => !g.park && !g.cur).map(g => g.id), w: {}, h: {} }); let dirty = first;
+  for (const w of all) { const p = st.w[w.k], g = p && map.get(p[0].split("#")[0]); if (g) w.g = g; w.g.words.push(w); }   // eingesetzte Fenster bleiben in ihrem Haus
+  for (const g of map.values()) { if (g.park) continue; const i = st.old.indexOf(g.id);
+    if (g.cur && i >= 0) { st.old.splice(i, 1); dirty = true; }
+    if (!g.cur && i < 0 && !g.words.some(w => st.w[w.k])) { st.old.push(g.id); dirty = true; } }   // übersprungene Unit: auch ungeklärt
+  UNITS = [...map.values()].filter(g => g.words.length).sort((a, b) => b.park - a.park || a.pos - b.pos);
+  for (const g of UNITS) { g.old = g.park || st.old.includes(g.id); for (const w of g.words) {
+    Object.assign(w, { park: g.park, old: g.old, ui: g.id, unit: g.name, b: null }); const s = statOf("v:" + w.fr), p = st.w[w.k]; let ok = !!p && (g.old || (p[0].startsWith(g.id + "#") && !p[0].endsWith("#alt")));
+    if (!ok && g.old && sits(s) && (first || g.park || !s.w)) { put(w, w.ui + "#alt"); ok = dirty = true; }   // auf Anhieb gewusst: das Licht geht von selbst an
+    w.sits = ok || sits(s); w.wait = !ok && sits(s); w.off = ok && !!s && !s.streak; w.seen = !w.sits && !!s; } }
+  UNITS.forEach(g => WORDS.push(...g.words)); OLD = WORDS.filter(w => w.old);
+  plan(st); S.hand = [...WORDS.filter(w => w.wait && !w.old), ...WORDS.filter(w => w.wait && w.old)]; S.sel = S.hand[0] || null; if (dirty) burgSave(); return true;
+}
+/* Wie viele Häuser braucht eine Unit, und wie viele Fenster hat jedes? Fertige Häuser bleiben, wie sie sind, auch wenn Wörter dazukommen oder wegfallen. */
+function sizes(g, st) {
+  const N = g.words.length, at = {}; for (const w of g.words) { const p = st.w[w.k]; if (w.sits && !w.wait && p) (at[+p[0].split("#")[1]] ||= []).push(w); }
+  const used = [...Object.keys(at), ...Object.keys(st.h).filter(id => id.startsWith(g.id + "#")).map(id => id.split("#")[1])].map(Number); let n = Math.max(1, Math.round(N / PER), ...used.map(k => k + 1));
+  const H = Array.from({ length: n }, (_, k) => { const got = (at[k] || []).sort((a, b) => st.w[a.k][1] - st.w[b.k][1]), h = st.h[g.id + "#" + k], fix = !!(h && h.roof); return { k, got, fix, cap: fix ? got.length : Math.max(got.length, Math.round((k + 1) * N / n) - Math.round(k * N / n)) }; });
+  let sum = H.reduce((a, h) => a + h.cap, 0);
+  while (sum > N) { const x = H.findLast(h => !h.fix && h.cap > h.got.length); if (!x) break; x.cap--; sum--; }
+  while (sum < N) { let x = H.filter(h => !h.fix && h.cap < 16).sort((a, b) => a.cap - b.cap)[0]; if (!x) H.push(x = { k: n++, got: [], cap: 0 }); x.cap++; sum++; }
+  return H.filter(h => h.cap);
+}
+function plan(st) {
+  PLOTS = []; let x = 190, h = 0; const trees = UNITS.filter(g => g.park);
+  if (trees.length) { PLOTS.push({ kind: "gate", x: x - 60, w: 40 }); x += 70; trees.forEach((g, i) => { const p = { kind: "oak", x, w: 54, unit: g.name, words: g.words }; g.words.forEach(w => w.tree = p); PLOTS.push(p); if (i % 3 === 1) PLOTS.push({ kind: "bench", x: x + 60, w: 0 }); x += 120; }); x += 70; }
+  for (const g of UNITS) { if (g.park) continue; const ws = g.words, unit = g.name; PLOTS.push({ kind: "sign", x: x - 40, w: 60, unit }); x += 34;
+    const n = Math.max(1, Math.round(ws.length / PER)), list = g.old ? Array.from({ length: n }, (_, k) => ({ k, words: ws.slice(Math.round(k * ws.length / n), Math.round((k + 1) * ws.length / n)) })) : sizes(g, st).map(s => ({ k: s.k, words: Array(s.cap).fill(null), got: s.got }));
+    list.forEach((s, k) => { const id = g.id + "#" + s.k, r = st.h[id] || {}, cols = s.words.length > 9 ? 4 : 3, d = HOUSES.find(d => d[0] === r.d) || (g.old || s.got.length ? HOUSES[h % HOUSES.length] : null);
+      const b = { kind: "house", id, ui: g.id, old: g.old, open: !!r.open, words: s.words, got: s.got || [], cols, x, w: cols * COL + 18, d, look: null, roof: g.old || !!r.roof, roofT: 0, i: h, unit }; if (d) { giveLook(b); if (r.wall) b.look = { wall: r.wall, awn: r.awn, who: FOLK[r.who] ? r.who : b.look.who }; }
+      if (g.old) s.words.forEach(w => { w.home = w.b = b; }); else b.got.forEach(w => { w.b = b; }); PLOTS.push(b); x += b.w + (k % 2 ? 34 : 5); if (k % 2) PLOTS.push({ kind: k % 4 === 1 ? "tree" : FR ? "lamp" : ["phone", "lamp", "post"][(k - 3) / 4 % 3], x: x - 19, w: 0 }); h++; });
+    const ui = FR ? g.pos - 1 : EN_POS.indexOf(g.pos); if (SIGHTS[ui]) { PLOTS.push({ kind: "sight", x: x + 14, w: 170, ui, g: g.id, unit, words: ws, old: g.old }); x += 250; } else x += 60;
+  }
+  const next = state.units.map((u, i) => [unitPos(u.name) ?? 900 + i, u]).filter(([, u]) => u.status === "todo" && (u.grade || 6) !== 5).sort((a, b) => a[0] - b[0])[0]; if (next) { PLOTS.push({ kind: "next", x, w: 210, unit: unitName(next[1]) }); x += 200; } WORLD = x + 60;
+  houses = PLOTS.filter(p => p.kind === "house"); newHouses = houses.filter(b => !b.old); oldHouses = houses.filter(b => b.old);
+}
+
+/* ---------- Frühere Wörter: anklopfen ----------
+   Gleiche Regel wie im Burgspiel: beim allerersten Versuch ohne Hilfe gewusst = sitzt sofort. Sonst wird es normal geübt. */
+const sentence = v => { const s = FR ? (burgSlot(v) || { sent: "" }).sent : v.ex ? parseGaps(vocabItem(v).text).map(p => typeof p === "string" ? p : "_____").join("") : ""; return s.includes("_____") && !s.startsWith("„") ? s : ""; };
+/* Antwortfeld für ein Wort. onEnd(gewusst, mit Hilfe, Eingabe) */
+function askWord(w, text, onEnd) {
+  let help = false; const said = new Set(), inp = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", lang: LANG, "aria-label": `Wort auf ${LANG_NAME} für ${w.de}`, placeholder: `auf ${LANG_NAME}` }), msg = el("div", { class: "muted", "aria-live": "polite" }, text), s = sentence(w.v);
+  const send = e => { e.preventDefault(); const n = burgNorm(inp.value); if (!n) { msg.textContent = `Schreib das Wort auf ${LANG_NAME} oder tippe auf „Weiß ich nicht“.`; return; }
+    const r = FR ? burgJudge(w.v, inp.value) : burgMatches(w.v, inp.value) ? "ok" : ""; if (r === "ok") return onEnd(true, help, inp.value.trim());
+    const soft = BURG_SOFT[r] || []; if (soft.some(k => !said.has("#" + k))) { soft.forEach(k => said.add("#" + k)); help = true; msg.textContent = "Fast! " + soft.map(k => FR_NOTE[k]).join(" "); return; }
+    if (!soft.length && !said.has(n) && burgSynonym(w.v, inp.value)) { said.add(n); help = true; msg.textContent = "Das stimmt auch! Gesucht ist hier aber ein anderes Wort."; inp.select(); return; }
+    onEnd(false, help, inp.value.trim()); };
+  setTimeout(() => inp.focus({ preventScroll: true }), 0);
+  return [el("div", { class: "wfr" }, w.de), s ? el("div", { lang: LANG }, s) : null, el("form", { class: "say", onsubmit: send }, inp, el("button", { class: "btn primary" }, "Prüfen"), el("button", { type: "button", class: "btn", onclick: () => onEnd(false, help, "") }, "Weiß ich nicht")), FR ? accentBar(() => inp) : null, msg];
+}
+const solution = (w, said) => [el("div", { class: "wfr", lang: LANG }, w.fr), el("div", {}, w.de), said ? el("div", { class: "muted" }, `Du hast geschrieben: ${said}`) : null, w.ex ? el("div", { class: "muted", lang: LANG }, w.ex) : null];
+const nextOld = () => [...oldHouses].reverse().find(b => b.words.some(unklar)) || PLOTS.filter(p => p.kind === "oak").reverse().find(p => p.words.some(unklar));
+function knock(p, first) {
+  finishAnim(); const list = [...(first ? [first] : []), ...shuffle(p.words.filter(w => unklar(w) && w !== first))].slice(0, 5); if (!list.length) return; S.quiz = { p, list, i: 0, good: 0, last: "" }; goTo(p.kind === "oak" ? p.x : p.x + p.w / 2); $("stTray").classList.add("hidden"); quizCard();
+}
+function quizCard() {
+  const Q = S.quiz, w = Q.list[Q.i], tree = Q.p.kind === "oak"; if (!w) return quizEnd(); const step = () => { Q.i++; quizCard(); };
+  card(el("div", { class: "muted" }, `${tree ? "Park, " : ""}${Q.p.unit}: Wort ${Q.i + 1} von ${Q.list.length}`), ...askWord(w, Q.last || "Nur einmal nachsehen, ob du es noch weißt.", (right, help, said) => {
+    recordStat(vocabItem(w.v), right, right && !help && !w.v.current && !statOf("v:" + w.fr)); const ok = sits(statOf("v:" + w.fr)); if (ok) { w.sits = true; w.pop = 1.4; put(w, w.ui + "#alt"); Q.good++; } else w.seen = true; burgSave(); streetInfo();
+    if (ok) { Q.last = `✔ ${bare(w)}: gewusst!`; tone("licht"); heroSay(SAY.super, "froh"); return step(); } if (right) { Q.last = `✔ ${bare(w)} stimmt. Weil ein Tipp dabei war, übst du es noch zweimal.`; return step(); }
+    Q.last = ""; const go = el("button", { type: "button", class: "btn primary", onclick: step }, "Weiter"); card(el("div", { class: "muted" }, `Wort ${Q.i + 1} von ${Q.list.length}`), ...solution(w, said), el("div", { style: "margin:8px 0" }, tree ? "Macht nichts. Das Wort kommt in deine Übungen, danach blüht es auf." : "Macht nichts. Das Wort kommt in deine Übungen. Sitzt es, bekommst du das Fenster zum Einsetzen."), go); go.focus({ preventScroll: true });
+  }));
+}
+function quizEnd() {
+  const Q = S.quiz, p = Q.p, left = p.words.filter(unklar).length, n = Q.list.length; S.quiz = null; tray(); if (p.kind === "house" && full(p) && !done(p)) { heroSay(SAY.voll, "froh", 3); return design(p); }
+  const nx = left ? p : nextOld(); card(el("div", { class: "wfr" }, `${Q.good} von ${n} gewusst`), el("div", {}, (Q.good ? (p.kind === "oak" ? "Hier blüht jetzt mehr." : "Dort brennt wieder Licht.") : "") + (Q.good < n ? ` ${n - Q.good === 1 ? "Ein Wort kommt" : `${n - Q.good} Wörter kommen`} in deine Übungen.` : "")), el("div", { class: "row", style: "margin-top:10px" }, nx ? el("button", { type: "button", class: "btn primary", onclick: () => knock(nx) }, "Weitere nachsehen") : null, el("button", { type: "button", class: "btn", onclick: () => card() }, "Genug für heute")));
+}
+function oldCard(p) {
+  const tree = p.kind === "oak", u = p.words.filter(unklar).length, r = p.words.filter(w => w.seen && !w.sits).length, g = p.words.filter(lit).length, off = p.words.find(w => w.off);
+  card(el("div", { class: "wfr" }, tree ? `Park: ${p.unit}` : `${p.d[3]} ${p.d[0]}`), el("div", {}, u === p.words.length ? (tree ? "Lauter Knospen: Hier hat noch niemand nachgesehen, welche Wörter du kennst." : "Alle Läden sind zu. Klopf an und sieh nach, welche Wörter du noch weißt.") : `${g} von ${p.words.length} ${tree ? "blühen" : "leuchten"}` + (u ? `, ${u} noch nicht nachgesehen` : "") + (r ? `, ${r} ${r === 1 ? "wird" : "werden"} gerade geübt` : "") + "."),
+    el("div", { class: "row", style: "margin-top:10px" }, u ? el("button", { type: "button", class: "btn primary", onclick: () => knock(p) }, `${tree ? "Nachsehen" : "Anklopfen"} (${Math.min(5, u)} ${u === 1 ? "Wort" : "Wörter"})`) : null, tree && off ? el("button", { type: "button", class: "btn", onclick: () => showWord(off) }, "Welke Blüte auffrischen") : null));
+}
+
+const mixCol = (a, b, q) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = h(a), B = h(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * q)) + ")"; };
+const dk = (col, n, q = .55) => mixCol(col, "#1c2547", n * q);
+
+/* ---------- Himmel und Horizont ---------- */
+function drawSky(c, W, n, cam, t, horizon) {
+  const g = c.createLinearGradient(0, 0, 0, horizon); g.addColorStop(0, mixCol("#8ec5ee", "#101a3f", n)); g.addColorStop(.65, mixCol("#d3e9f7", "#33407a", n)); g.addColorStop(1, mixCol("#fdf0d8", "#7d5a86", n)); c.fillStyle = g; c.fillRect(0, 0, W, VIEW_H);
+  if (n > .05) { c.fillStyle = "#fff"; for (let i = 0; i < 60; i++) { c.globalAlpha = n * (.35 + .5 * Math.abs(Math.sin(t * .8 + i))); c.fillRect((i * 173.3) % W, (i * 71.7) % (horizon * .62), i % 5 ? 1.4 : 2.2, i % 5 ? 1.4 : 2.2); } c.globalAlpha = 1; }
+  const { O } = burgPen(c); if (n > .3) { c.globalAlpha = n; O(W - 90, 56, 19, 19, "#fff3c9"); O(W - 82, 51, 17, 17, mixCol("#8ec5ee", "#18234d", n)); c.globalAlpha = 1; } else { c.globalAlpha = 1 - n; O(W - 90, 58, 30, 30, "rgba(255,236,170,.4)"); O(W - 90, 58, 21, 21, "#ffe08a"); c.globalAlpha = 1; }
+  for (let i = 0; i < 6; i++) { const x = ((i * 263 + t * 5 - cam * .08) % (W + 200) + W + 200) % (W + 200) - 100, y = 40 + i * 31 % 80; c.globalAlpha = .75 - n * .55; for (const [a, b, r] of [[0, 0, 17], [18, 4, 14], [-19, 5, 12], [36, 8, 8]]) O(x + a, y + b, r * 1.35, r * .72, "#fff"); c.globalAlpha = 1; }
+  if (!FR) { c.fillStyle = mixCol("#b4c6d8", "#2c3766", n); const o = cam * .18; for (let i = Math.floor((o - 200) / 620); i * 620 < o + W + 200; i++) { const x = i * 620 - o + 160; O(x, horizon - 64, 34, 34, c.fillStyle); c.fillRect(x - 40, horizon - 64, 80, 70); c.fillRect(x - 3, horizon - 116, 6, 24); c.beginPath(); c.ellipse(x + 260, horizon - 40, 21, 74, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(x + 340, horizon); c.lineTo(x + 362, horizon - 128); c.lineTo(x + 384, horizon); c.fill(); } }
+  // Dächer in der Ferne
+  c.fillStyle = mixCol("#a9bfd4", "#28325f", n); const o = cam * .25; for (let i = Math.floor((o - 60) / 46); i * 46 < o + W + 60; i++) { const h = 34 + ((i * 37) % 29 + 29) % 29, x = i * 46 - o; c.fillRect(x, horizon - h, 47, h + 8); c.beginPath(); c.moveTo(x, horizon - h); c.lineTo(x + 7, horizon - h - 11); c.lineTo(x + 40, horizon - h - 11); c.lineTo(x + 47, horizon - h); c.fill(); }
+}
+
+/* ---------- Haus ---------- */
+function drawWindow(c, x, y, w, n, t, i) {
+  const { O, R } = burgPen(c), open = w && (!w.old || lit(w));
+  R(x - 2.5, y - 3, 23, 31, dk("#fffaf0", n));
+  if (!open && w && w.seen) { R(x, y, 18, 26, dk("#8fa3b5", n)); for (const [a, b] of [[4, 9], [19, 14]]) { c.save(); c.translate(x + 9, y + a + 2); c.rotate((b - 11) * .05); R(-11, -2.6, 22, 5.2, dk("#c9a26c", n)); O(-8, 0, 1, 1, "#5b3a18"); O(8, 0, 1, 1, "#5b3a18"); c.restore(); } return; }   // in Reparatur: wird geübt
+  if (!open && w) { for (const s of [0, 9.5]) { R(x + s, y, 8.5, 26, dk(FR ? "#7f9a94" : "#6f7f92", n)); for (let q = 4; q < 25; q += 4) burgLine(c, [[x + s + 1.4, y + q], [x + s + 7, y + q]], "rgba(20,30,40,.3)", 1); } return; }   // Läden zu: noch nicht nachgesehen
+  if (!open) { R(x, y, 18, 26, dk("#b98e5e", n)); burgLine(c, [[x + 1, y + 7], [x + 17, y + 7]], dk("#8d6638", n), 1.4); burgLine(c, [[x + 1, y + 17], [x + 17, y + 17]], dk("#8d6638", n), 1.4); return; }
+  if (w.off) { R(x, y, 18, 26, "#2a3146"); burgLine(c, [[x + 3, y + 22], [x + 14, y + 4]], "rgba(255,255,255,.14)", 2.4); }
+  else {
+    const g = c.createLinearGradient(0, y, 0, y + 26); g.addColorStop(0, mixCol("#ffe9a6", "#ffd566", n)); g.addColorStop(1, mixCol("#ffcf6b", "#ffa63d", n)); c.fillStyle = g; c.fillRect(x, y, 18, 26);
+    const k = i % 6;   // wer wohnt hier?
+    if (k === 1) { O(x + 9, y + 20, 5, 6, "#3a2c2a"); O(x + 9, y + 12.5, 3.8, 3.6, "#3a2c2a"); burgLine(c, [[x + 6.4, y + 11], [x + 6, y + 7.6]], "#3a2c2a", 2.2); burgLine(c, [[x + 11.6, y + 11], [x + 12, y + 7.6]], "#3a2c2a", 2.2); const s = Math.sin(t * 2 + i) * 2; burgLine(c, [[x + 13, y + 24], [x + 16, y + 20 + s]], "#3a2c2a", 1.8); }
+    else if (k === 3) { O(x + 9 + Math.sin(t * .7 + i) * 3, y + 15, 3.6, 4, "#7c5636"); O(x + 9 + Math.sin(t * .7 + i) * 3, y + 24, 5.6, 6, "#a3402f"); }
+    else if (k === 5) { R(x + 7, y + 19, 5, 7, "#a35a2e"); for (const [a, b] of [[6, 16], [12, 15], [9, 12]]) O(x + a, y + b, 3, 3, "#4f8b44"); }
+    else { c.fillStyle = "rgba(200,60,60,.38)"; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 7, y + 10, x, y + 21); c.fill(); c.beginPath(); c.moveTo(x + 18, y); c.quadraticCurveTo(x + 11, y + 10, x + 18, y + 21); c.fill(); }
+  }
+  burgLine(c, [[x + 9, y], [x + 9, y + 26]], dk("#fffaf0", n), 1.6); if (FR) burgLine(c, [[x, y + 9], [x + 18, y + 9]], dk("#fffaf0", n), 1.6); else { burgLine(c, [[x, y + 13], [x + 18, y + 13]], dk("#fffaf0", n), 2.4); for (const q of [6.5, 19.5]) burgLine(c, [[x, y + q], [x + 18, y + q]], dk("#fffaf0", n), 1); }
+  if (w.pop > 0) { c.save(); c.globalAlpha = Math.min(1, w.pop); c.strokeStyle = "#fff2ae"; c.lineWidth = 3; const r = (1.6 - w.pop) * 34; c.beginPath(); c.arc(x + 9, y + 13, Math.max(2, r), 0, 7); c.stroke(); for (let q = 0; q < 8; q++) { const a = q * .785; O(x + 9 + Math.cos(a) * r * 1.2, y + 13 + Math.sin(a) * r * 1.2, 2.2, 2.2, q % 2 ? "#ffd24a" : "#ff7f6b"); } c.restore(); }
+}
+function drawHouse(c, b, x, base, n, t, hits) {
+  const { O, R, P } = burgPen(c), [name, , , icon] = b.d || ["", "", "", "?"], { wall, awn, who } = b.look || { wall: "#eeeeee", awn: "#888888" }, w = b.w, got = b.old ? b.words.filter(lit).length : b.got.length, roof = b.roof, fin = b.old ? b.open : got === b.words.length, rows = Math.ceil(b.words.length / b.cols), built = fin || b.old ? rows : Math.ceil(got / b.cols), tint = b.old && !fin ? blend(wall, "#b7b3ab", .75 * (1 - got / b.words.length)) : wall, F = dk(tint, n), Fd = dk(mixHex(tint, -.12), n), trim = dk("#fffaf0", n);
+  if (!got && !b.old) {   // Bauplatz
+    R(x + 4, base - 8, w - 8, 8, dk("#c9a878", n)); for (let i = 0; i < w - 14; i += 13) { R(x + 6 + i, base - 34, 10, 34, dk(i % 2 ? "#d8b07a" : "#cda268", n)); P([[x + 6 + i, base - 34], [x + 11 + i, base - 40], [x + 16 + i, base - 34]], dk("#d8b07a", n)); } burgLine(c, [[x + 6, base - 24], [x + w - 8, base - 24]], dk("#9d7440", n), 3);
+    R(x + w / 2 - 20, base - 68, 40, 26, dk("#fffaf0", n)); c.font = "17px system-ui"; c.textAlign = "center"; c.globalAlpha = .55; c.fillStyle = "#333"; c.fillText(icon, x + w / 2, base - 49); c.globalAlpha = 1; burgLine(c, [[x + w / 2, base - 42], [x + w / 2, base - 32]], dk("#9d7440", n), 3);
+    hits && hits.push({ x, y: base - 70, w, h: 70, b }); return;
+  }
+  const top = base - GROUND - built * ROW;
+  R(x, top, w, base - top, F); if (!FR) brick(c, x, top, w, base - GROUND - top, n); R(x + w - 6, top, 6, base - top, Fd); R(x - 2, base - GROUND - 3, w + 4, 5, trim);
+  for (let r = 0; r < built; r++) { const y = base - GROUND - (r + 1) * ROW + 9; if (r) R(x, y + ROW - 12, w, 2.4, Fd);
+    for (let k = 0; k < b.cols; k++) { const i = r * b.cols + k; if (i >= b.words.length) continue; const wx = x + 14 + k * COL, wd = b.old ? b.words[i] : b.got[i]; drawWindow(c, wx, y, S.anim && S.anim.w === wd && !S.anim.lit ? null : wd, n, t, i + b.i * 5);
+      if (fin && r === 0) { R(wx - 3, y + 27, 24, 5, dk("#8a4b2a", n)); for (let q = 0; q < 4; q++) O(wx + 1 + q * 5.4, y + 26, 2.9, 2.9, dk(["#e0445c", "#ffb02e", "#f07ab0", "#e0445c"][q], n)); }
+      hits && wd && hits.push({ x: wx - 5, y: y - 6, w: 28, h: 38, word: wd, b }); } }
+  // Erdgeschoss
+  const gy = base - GROUND + 4, shop = mixCol(fin ? "#ffe9b5" : "#b9c6d2", fin ? "#ffc861" : "#242c49", n); R(x + 8, gy + 14, w - 46, 32, trim); R(x + 11, gy + 17, w - 52, 26, shop); R(x + w - 32, gy + 10, 22, 42, dk(awn, n)); if (FR) R(x + w - 28, gy + 15, 14, 15, shop); else { c.fillStyle = shop; c.beginPath(); c.arc(x + w - 21, gy + 23, 7.5, Math.PI, 0); c.fill(); } O(x + w - 14, gy + 34, 1.8, 1.8, "#ffd98a");
+  if (b.old && !fin) { R(x + 5, gy - 9, w - 10, 15, dk(blend(awn, "#8d8a86", .5), n)); c.font = `bold ${name.length > 11 ? 9.5 : 11}px Georgia, serif`; c.textAlign = "center"; c.fillStyle = "#f4ecd8"; c.fillText(name.toUpperCase(), x + w / 2, gy + 2.6); for (let q = 19; q < 43; q += 4) burgLine(c, [[x + 12, gy + q], [x + w - 42, gy + q]], "rgba(40,50,70,.22)", 1); R(x + (w - 34) / 2 - 20, gy + 23, 40, 15, "#fffdf5"); c.font = "bold 10.5px system-ui"; c.fillStyle = "#5b3a18"; c.fillText(SAY.zu, x + (w - 34) / 2, gy + 34); if (!FR) roofEN(c, b, x, top, w, n, 0); }
+  if (fin) { c.font = "19px system-ui"; c.textAlign = "center"; c.fillStyle = "#333"; c.fillText(icon, x + 11 + (w - 52) / 2, gy + 38);
+    const aw = w - 38, seg = aw / 6; for (let i = 0; i < 6; i++) { c.fillStyle = dk(i % 2 && FR ? "#fffaf0" : FR || i % 2 ? awn : mixHex(awn, .14), n); c.beginPath(); c.moveTo(x + 7 + i * seg, gy + 5); c.lineTo(x + 7 + (i + 1) * seg, gy + 5); c.lineTo(x + 4 + (i + 1) * seg * 1.03, gy + 17); c.arc(x + 4 + (i + .5) * seg * 1.03, gy + 17, seg * .515, 0, Math.PI); c.closePath(); c.fill(); }
+    R(x + 5, gy - 9, w - 10, 15, dk(awn, n)); c.font = `bold ${name.length > 11 ? 9.5 : 11}px Georgia, serif`; c.fillStyle = "#fff8e2"; c.fillText(name.toUpperCase(), x + w / 2, gy + 2.6);
+    if (who) drawFolk(c, who, x + w - 21, base + 5, t + b.i);
+  }
+  // Mansarddach
+  if (roof && (FR || fin)) { c.save(); if (b.roofT > 0) c.translate(0, -230 * b.roofT * b.roofT); if (!FR) roofEN(c, b, x, top, w, n, t); else {
+    const rf = dk("#5f7088", n); P([[x - 3, top], [x + 9, top - 34], [x + w - 9, top - 34], [x + w + 3, top]], rf); R(x + 7, top - 37, w - 14, 4, dk("#48566b", n)); R(x - 4, top - 3, w + 8, 5, trim); const mid = b.cols === 4 ? [x + w * .3, x + w * .7] : [x + w / 2]; for (const m of mid) { P([[m - 11, top - 23], [m, top - 33], [m + 11, top - 23]], trim); R(m - 8, top - 23, 16, 18, trim); R(m - 5.5, top - 20, 11, 14, mixCol("#ffe9a6", "#ffc04d", n)); }
+    R(x + w - 26, top - 52, 11, 18, dk("#b0593f", n)); R(x + w - 28, top - 54, 15, 4, dk("#8c4430", n)); if (!calm()) for (let i = 0; i < 3; i++) { const q = (t * .35 + i / 3 + b.i * .13) % 1; c.globalAlpha = (1 - q) * .5; O(x + w - 20 + q * 11 + Math.sin(q * 6) * 3, top - 58 - q * 34, 4 + q * 7, 3 + q * 6, "#fff"); c.globalAlpha = 1; } } c.restore(); }
+  if (!roof) {   // Gerüst und Kran
+    const st = top - 26, pc = dk("#c08a3e", n); for (let i = 0; i <= 2; i++) burgLine(c, [[x - 5 + i * (w + 10) / 2, base], [x - 5 + i * (w + 10) / 2, st]], pc, 2.6); for (let y = base - GROUND; y > st; y -= ROW) burgLine(c, [[x - 9, y], [x + w + 9, y]], dk("#d9a85a", n), 3.4);
+    burgLine(c, [[x - 5, base - GROUND], [x + w / 2, base - GROUND - ROW]], pc, 1.4); burgLine(c, [[x + w - 14, st], [x + w - 14, st - 32], [x + w / 2 - 6, st - 32]], dk("#e0a526", n), 3.4); burgLine(c, [[x + w - 14, st - 20], [x + w - 27, st - 32]], dk("#e0a526", n), 2); const sw = calm() ? 0 : Math.sin(t * 1.3 + b.i) * 4; burgLine(c, [[x + w / 2, st - 32], [x + w / 2 + sw, st - 12]], "#444", 1.2); R(x + w / 2 - 8 + sw, st - 12, 16, 9, dk("#b0593f", n));
+    const left = b.words.length - got; if (left) { c.font = "bold 11px system-ui"; c.textAlign = "center"; c.fillStyle = "#fffdf5"; c.strokeStyle = "#8a5420"; c.lineWidth = 1.4; c.beginPath(); c.roundRect(x + 10, gy + 20, w - 50, 19, 5); c.fill(); c.stroke(); c.fillStyle = "#5b3a18"; c.fillText(`noch ${left}`, x + 10 + (w - 50) / 2, gy + 33.5); }
+  }
+  hits && hits.unshift({ x, y: top - 34, w, h: base - top + 34, b });
+}
+const blend = (a, b, q) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - q) + parseInt(b.slice(i, i + 2), 16) * q).toString(16).padStart(2, "0")).join("");
+const mixHex = (hex, q) => "#" + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 + q)))).toString(16).padStart(2, "0")).join("");
+
+/* ---------- Sehenswürdigkeiten ---------- */
+function drawSight(c, p, x, base, n, t) {
+  const { O, R, P } = burgPen(c), got = p.words.filter(lit).length, all = p.words.length, fin = sightDone(p), m = x + 85, [fr] = SIGHTS[p.ui];
+  c.save(); if (!fin) c.globalAlpha = .2 + .35 * got / all;
+  const st = fin ? dk("#e7d9ba", n) : dk("#9fb0c4", n), sd = fin ? dk("#c9b78f", n) : dk("#8597ad", n), rot = fin && !calm() ? t * .7 : .5;
+  if (p.ui > (FR ? 3 : 2)) drawSightMore(c, p, m, base, n, t, fin, st, sd); else if (!FR) drawSightEN(c, p, m, base, n, t, fin, st, sd);
+  if (FR && p.ui === 0) { R(m - 62, base - 12, 124, 12, sd); R(m - 4, base - 100, 8, 90, st); for (let i = 0; i < 6; i++) { const a = rot + i * 1.047, px = m + Math.cos(a) * 50, y = base - 40 + (fin ? Math.sin(t * 2 + i) * 6 : 0), f = Math.sin(a); burgLine(c, [[px, base - 88], [px, base - 14]], dk("#d8ae35", n), 2); const hc = dk(["#d3303a", "#2450a4", "#f0a020", "#2f7a55", "#8b5fbf", "#e0709a"][i], n); c.save(); c.globalAlpha *= f > 0 ? 1 : .6; O(px, y, 13, 6.5, hc); burgLine(c, [[px + 9, y - 3], [px + 14, y - 14], [px + 20, y - 12]], hc, 5); for (const q of [-8, -3, 5, 9]) burgLine(c, [[px + q, y + 4], [px + q * 1.2, y + 15]], hc, 2.6); c.restore(); }
+    P([[m - 70, base - 88], [m, base - 134], [m + 70, base - 88]], dk("#d3303a", n)); for (let i = -2; i < 3; i += 2) P([[m + i * 28 - 14, base - 88], [m, base - 134], [m + i * 28 + 14, base - 88]], dk("#fff4dc", n)); for (let i = -3; i <= 3; i++) O(m + i * 21, base - 86, 7, 6, dk(i % 2 ? "#d3303a" : "#ffd24a", n)); }
+  if (FR && p.ui === 1) { P([[m - 42, base], [m - 27, base - 104], [m + 27, base - 104], [m + 42, base]], fin ? dk("#c2352f", n) : st); P([[m - 31, base - 104], [m, base - 136], [m + 31, base - 104]], dk("#6b2420", n)); R(m - 11, base - 32, 22, 32, dk("#4a1b16", n)); for (const y of [52, 78]) R(m - 7, base - y, 14, 14, mixCol("#ffe9a6", "#ffc04d", n)); c.save(); c.translate(m, base - 108); c.rotate(rot); for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); R(-2, -62, 4, 62, dk("#7a5230", n)); R(2, -60, 15, 46, dk("#fff4dc", n)); for (let q = -58; q < -16; q += 9) burgLine(c, [[2, q], [17, q]], dk("#7a5230", n), 1.2); } O(0, 0, 5, 5, dk("#d8ae35", n)); c.restore(); }
+  if (FR && p.ui === 2) { R(m - 68, base - 128, 136, 128, st); c.fillStyle = mixCol("#cfe4f2", "#39457c", n); c.beginPath(); c.moveTo(m - 23, base); c.lineTo(m - 23, base - 68); c.arc(m, base - 68, 23, Math.PI, 0); c.lineTo(m + 23, base); c.fill(); R(m - 73, base - 136, 146, 9, sd); R(m - 71, base - 104, 142, 5, sd); R(m - 70, base - 8, 47, 8, sd); R(m + 23, base - 8, 47, 8, sd); for (const s of [-46, 46]) { R(m + s - 14, base - 80, 28, 44, sd); O(m + s, base - 66, 6, 7, st); R(m + s - 7, base - 58, 14, 20, st); } for (let i = -5; i <= 5; i++) O(m + i * 12.5, base - 116, 3.4, 3.4, sd); if (fin) { const wv = Math.sin(t * 3) * 3; for (const [i, col] of [[0, "#2450a4"], [1, "#fff"], [2, "#d3303a"]]) P([[m - 14 + i * 9, base - 66 + wv * i * .2], [m - 5 + i * 9, base - 66 + wv * (i + 1) * .2], [m - 5 + i * 9, base - 28 + wv * (i + 1) * .3], [m - 14 + i * 9, base - 28 + wv * i * .3]], dk(col, n)); } }
+  if (FR && p.ui === 3) { burgEiffel(c, m, base, 215, fin ? dk("#8d7a69", n) : st, "rgba(255,255,255,.35)"); if (fin && n > .4) for (let i = 0; i < 40; i++) { const h = (i * 5.3) % 205, half = 48 * Math.pow(1 - h / 230, 1.9) + 2; c.globalAlpha = Math.max(0, Math.sin(t * 5 + i * 2.1)); O(m + Math.sin(i * 12.9) * half, base - h, 1.8, 1.8, "#fff6c4"); } }
+  c.restore(); c.font = "bold 11.5px system-ui"; c.textAlign = "center"; const txt = fin ? fr : `${got} von ${all}`, tw = c.measureText(txt).width + 18; c.fillStyle = fin ? "#2450a4" : "#fffdf5"; c.strokeStyle = fin ? "#fff" : "#8a5420"; c.lineWidth = 1.4; c.beginPath(); c.roundRect(m - tw / 2, base - 22, tw, 19, 5); c.fill(); c.stroke(); c.fillStyle = fin ? "#fff" : "#5b3a18"; c.fillText(txt, m, base - 8.6);
+}
+function drawExtras(c, p, x, base, n, t) {
+  const { O, R } = burgPen(c); if (!FR) drawExtrasEN(c, p, x, base, n, t);
+  if (p.kind === "tree") { R(x - 3, base - 44, 6, 46, dk("#7a5230", n)); for (const [a, b, r] of [[0, -66, 19], [-12, -54, 14], [12, -54, 14]]) O(x + a, base + b, r, r, dk("#5f9a4c", n)); O(x - 5, base - 72, 8, 6, "rgba(255,255,255,.14)"); }
+  if (p.kind === "lamp") { if (n > .2) { c.globalAlpha = n * .35; O(x, base - 82, 36, 36, "#ffdf8a"); c.globalAlpha = 1; } R(x - 1.8, base - 74, 3.6, 76, dk("#2f4a3d", n)); R(x - 6, base - 3, 12, 5, dk("#2f4a3d", n)); c.fillStyle = mixCol("#fff7d8", "#ffd86b", n); c.fillRect(x - 6, base - 90, 12, 15); R(x - 8, base - 93, 16, 3.5, dk("#2f4a3d", n)); R(x - 3, base - 97, 6, 4, dk("#2f4a3d", n)); }
+  if (p.kind === "sign") { R(x - 1.6, base - 66, 3.2, 68, dk("#4a5870", n)); c.font = "bold 12px system-ui"; c.textAlign = "center"; const tw = c.measureText(p.unit).width + 18; c.fillStyle = "#1f7a4d"; c.beginPath(); c.roundRect(x - tw / 2, base - 84, tw, 24, 4); c.fill(); c.fillStyle = "#2450a4"; c.beginPath(); c.roundRect(x - tw / 2 + 2, base - 82, tw - 4, 20, 3); c.fill(); c.fillStyle = "#fff"; c.fillText(p.unit, x, base - 68); }
+  if (p.kind === "next") { for (let i = 0; i < 7; i++) O(x + 20 + i * 40, base - 30 - i * 16 % 40, 60, 46, `rgba(255,255,255,${.5 - n * .32})`); R(x + 60, base - 46, 4, 48, dk("#7a5230", n)); R(x + 126, base - 46, 4, 48, dk("#7a5230", n)); c.fillStyle = "#fffdf5"; c.strokeStyle = "#8a5420"; c.lineWidth = 2; c.beginPath(); c.roundRect(x + 26, base - 98, 140, 56, 8); c.fill(); c.stroke(); c.fillStyle = "#5b3a18"; c.font = "bold 13px system-ui"; c.textAlign = "center"; c.fillText(p.unit, x + 96, base - 76); c.font = "12px system-ui"; c.fillText("Bald wird hier gebaut!", x + 96, base - 56); }
+}
+
+/* ---------- Selber bauen ---------- */
+const WALLS = ["#f3dcae", "#e9c9b4", "#f2c9d2", "#d9d3ea", "#bfd6e6", "#cfe0d2", "#fbe6a2", "#e8b9b0"], AWNS = ["#d3303a", "#c8662e", "#c98a1c", "#2f7a55", "#1e7f86", "#2450a4", "#6b4fa0", "#d0567d"];
+const FOLK = FR ? { katze: ["die Katze", "🐈"], hund: ["der Hund", "🐕"], baecker: ["der Bäcker", "🥖"], oma: ["die Oma", "👵"], maler: ["der Maler", "🎨"], kind: ["das Mädchen", "👧"] } : { katze: ["die Katze", "🐈"], hund: ["der Hund", "🐕"], wache: ["der Wachsoldat", "💂"], oma: ["die Oma", "👵"], maler: ["der Maler", "🎨"], kind: ["das Mädchen", "👧"] };
+function drawFolk(c, who, x, y, t) {
+  c.save(); c.translate(x, y); if (who === "katze") { c.scale(.62, .62); cat(c, 0, 0, t, false); } else if (who === "hund") { c.scale(.48, .48); dog(c, 0, 0, t, false, false); }
+  else person(c, 0, 0, { s: .42, ...{ baecker: { skin: "#f1c9a3", hair: "#5b3420", top: "#fffaf0", legs: "#8d96a5", beret: "#fffaf0", tash: true }, oma: { skin: "#f3cda8", hair: "#a9aeb8", hairBack: true, bun: true, glasses: true, top: "#8b5fbf", dress: true, legs: "#f3cda8" }, wache: { skin: "#f1c9a3", hair: "#2b2220", top: "#cf2430", legs: "#22242e" }, maler: { skin: "#c98d62", hair: "#2b2220", top: "#24407e", legs: "#3a4150", beret: "#d3303a", tash: true }, kind: { skin: "#f1c9a3", hair: "#c9792e", hairBack: true, long: true, bow: true, top: "#1e7f86", dress: true, legs: "#f1c9a3" } }[who] }, t); if (who === "wache") { burgPen(c).O(0, -58, 11, 14.5, "#1d1b1f"); burgPen(c).O(0, -46.6, 9.4, 3.4, "#1d1b1f"); }
+  c.restore();
+}
+const space = b => b.old ? b.words.filter(w => !lit(w)).length : Math.max(0, b.words.length - b.got.length), full = b => !space(b), fits = (w, b) => !!w && !!b && (w.old ? w.home === b : !b.old && b.ui === w.ui && !full(b));
+const freeShops = () => { const l = HOUSES.filter(d => !houses.some(b => b.d === d)); return l.length > 2 ? l : HOUSES.filter(d => !newHouses.filter(b => b.d).slice(-12).some(b => b.d === d)); };
+const siteFor = w => { if (w.old) return w.home; const l = houses.filter(b => fits(w, b)); return l.filter(b => b.d).sort((a, b) => space(a) - space(b))[0] || l[0]; };
+const slotPos = (b, i) => [b.x + 14 + (i % b.cols) * COL, BASE - GROUND - (Math.floor(i / b.cols) + 1) * ROW + 9];
+/* Töne: Hammerschläge, Glöckchen, Fanfare */
+function tone(kind) { let ac;
+  if (state.settings.streetSound === false) return; try { ac = burgCtx(); const now = ac.currentTime, note = (f, at, len, type, vol) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, now + at); g.gain.setValueAtTime(vol, now + at); g.gain.exponentialRampToValueAtTime(.0001, now + at + len); o.connect(g).connect(ac.destination); o.start(now + at); o.stop(now + at + len); };
+    if (kind === "hammer") note(210, 0, .07, "square", .06); if (kind === "licht") [880, 1319].forEach((f, i) => note(f, i * .08, .4, "sine", .1)); if (kind === "dach") { note(90, 0, .25, "triangle", .25); [523, 659, 784, 1047].forEach((f, i) => note(f, .12 + i * .11, .35, "triangle", .1)); } } catch (_) {}
+}
+/* Fenster einsetzen. Beim ersten Fenster auf einem Bauplatz sucht sie den Laden aus. */
+function build(w, b, quick) {
+  if (!fits(w, b)) return; if (!b.d) return chooseShop(b, () => build(w, b));
+  finishAnim(); S.hand = S.hand.filter(x => x !== w); w.wait = false; w.b = b; put(w, b.old ? w.ui + "#alt" : b.id); burgSave(); if (!b.old) b.got.push(w); S.sel = S.hand.find(x => x.ui === w.ui) || S.hand[0] || null;
+  if (quick || calm()) { w.pop = 1.4; if (!quick) { tone("licht"); afterWindow(b); } } else { S.anim = { w, b, i: b.old ? b.words.indexOf(w) : b.got.length - 1, t: 0, hit: 0 }; S.to = b.x + b.w / 2 - S.w / 2; S.hx = S.hto = b.x - 26 > 60 ? b.x - 26 : b.x + b.w / 2; }
+  card(); tray(); streetInfo();
+}
+function finishAnim() { const a = S.anim; if (!a) return; if (!a.lit) { a.w.pop = 1.4; } S.anim = null; }
+function afterWindow(b) { if (full(b) && !done(b)) { heroSay(SAY.voll, "froh", 3); design(b); } else if (!S.hand.length) heroSay(SAY.super, "froh"); }
+function buildAll() {
+  finishAnim(); let last = null; for (const w of [...S.hand]) { const b = siteFor(w); if (!b) continue; if (!b.d) giveShop(b, freeShops()[0]); w.pop = 1.4; build(w, b, true); w.pop = 1.4 + Math.random(); last = b; }
+  tone("licht"); heroSay(SAY.bravo, "froh"); const r = houses.find(b => full(b) && !done(b)); if (r) design(r); else if (last) goTo(last.x + last.w / 2); tray(); streetInfo();
+}
+const giveLook = b => { b.look = { wall: b.d[4], awn: b.d[5], who: Object.keys(FOLK)[HOUSES.indexOf(b.d) % 6] }; };
+const giveShop = (b, d) => { b.d = d; giveLook(b); saveHouse(b); };
+function chooseShop(b, then) {
+  goTo(b.x + b.w / 2); const l = freeShops(), pick = [0, 1, 2].map(i => l[(b.i * 5 + i * 7) % l.length]).filter((d, i, a) => d && a.indexOf(d) === i);
+  card(el("div", { class: "wfr" }, "Was soll hier gebaut werden?"), el("div", { class: "shops" }, ...pick.map(d => el("button", { type: "button", class: "btn", onclick: () => { giveShop(b, d); then(); } }, el("span", { class: "shopic" }, d[3]), el("b", { lang: LANG }, d[0]), el("span", { class: "muted" }, d[1])))));
+}
+/* Haus gestalten: Farben und Bewohner, danach kommt das Dach drauf (oder später Umgestalten) */
+function design(b) {
+  finishAnim(); goTo(b.x + b.w / 2); const dots = (list, key, name) => el("div", { class: "row", role: "group", "aria-label": name }, el("span", { class: "lab" }, name), ...list.map((col, i) => { const x = el("button", { type: "button", class: "dot", style: `background:${col}`, "aria-label": `${name} ${i + 1}`, "aria-pressed": b.look[key] === col, onclick: () => { b.look[key] = col; mark(x); saveHouse(b); } }); return x; })), mark = x => { for (const y of x.parentNode.querySelectorAll("button")) y.setAttribute("aria-pressed", y === x); };
+  card(el("div", { class: "wfr" }, done(b) ? `${b.d[1]} umgestalten` : `${b.old ? "Hier leuchtet wieder alles!" : "Alle Fenster sind drin!"} Wie soll ${b.d[1][0].toLowerCase() + b.d[1].slice(1)} aussehen?`), dots(WALLS, "wall", "Wand"), dots(AWNS, "awn", "Markise"),
+    el("div", { class: "row", role: "group", "aria-label": "Bewohner" }, el("span", { class: "lab" }, "Wer zieht ein?"), ...Object.entries(FOLK).map(([k, [n, e]]) => { const x = el("button", { type: "button", class: "btn folk", "aria-pressed": b.look.who === k, onclick: () => { b.look.who = k; mark(x); saveHouse(b); } }, e + " " + n); return x; })),
+    el("button", { type: "button", class: "btn primary", onclick: () => done(b) ? card() : topOut(b) }, done(b) ? "Fertig" : b.old ? "Wieder eröffnen" : "Dach aufsetzen"));
+}
+function topOut(b) {
+  if (b.old) { b.open = true; saveHouse(b); landed(b); } else { b.roof = true; saveHouse(b); b.roofT = calm() ? 0 : 1; if (calm()) landed(b); else card(); } tray(); streetInfo();
+}
+function landed(b) {
+  tone("dach"); S.party = 3.2; heroSay(SAY.fertig, "froh", 3.4); const sight = PLOTS.find(p => p.kind === "sight" && p.g === b.ui);
+  if (sight && sightDone(sight)) { const s = SIGHTS[sight.ui]; card(el("div", { class: "wfr" }, `Ganz ${sight.unit} ${b.old ? "leuchtet wieder" : "ist gebaut"}!`), el("div", { class: "newhouse" }, `${s[1]} ${b.old ? "erstrahlt wieder" : "steht jetzt in deiner Straße"}.`)); setTimeout(() => goTo(sight.x + 85), calm() ? 0 : 1500); }
+  else card(el("div", { class: "wfr" }, `${b.d[1]} ${b.old ? "hat wieder geöffnet" : "ist fertig"}!`), el("div", {}, S.hand.length ? "Du hast noch Fenster übrig. Such dir den nächsten Bauplatz aus." : "Mit den nächsten Wörtern geht es weiter."));
+}
+/* Leiste unter der Straße: Fenster, die noch auf sie warten */
+function tray() {
+  const p = $("stTray"), roof = houses.filter(b => full(b) && !done(b)); p.innerHTML = ""; p.classList.toggle("hidden", !S.hand.length && !roof.length); if (!S.hand.length && !roof.length) return;
+  if (S.hand.length) p.append(el("div", { class: "wfr" }, S.hand.length === 1 ? "Du hast 1 neues Fenster!" : `Du hast ${S.hand.length} neue Fenster!`), el("div", {}, "Tippe auf eine markierte Stelle in der Straße, um das gewählte Fenster einzusetzen."),
+    el("div", { class: "wins" }, ...[S.sel, ...S.hand.filter(w => w !== S.sel)].filter(Boolean).slice(0, 8).sort((a, b) => S.hand.indexOf(a) - S.hand.indexOf(b)).map(w => el("button", { type: "button", class: "win", "aria-pressed": S.sel === w, onclick: () => { S.sel = w; const b = siteFor(w); goTo(b.x + b.w / 2); tray(); } }, el("span", { class: "pane", "aria-hidden": "true" }), el("b", { lang: LANG }, bare(w)), el("span", { class: "muted" }, kurz(w))))),
+    S.hand.length > 8 ? el("div", { class: "muted" }, `und ${S.hand.length - 8} weitere`) : null, el("div", { class: "row" }, el("button", { type: "button", class: "btn primary", onclick: () => build(S.sel, siteFor(S.sel)) }, "Einsetzen"), el("button", { type: "button", class: "btn", onclick: buildAll }, "Alle einsetzen")));
+  if (roof.length) p.append(el("div", { class: "row", style: "margin-top:8px" }, ...roof.map(b => el("button", { type: "button", class: "btn", onclick: () => design(b) }, `${b.d[1]}: ${b.old ? "Wieder eröffnen" : "Dach aufsetzen"}`))));
+}
+/* Kran setzt das Fenster ein, Mr Croissant hämmert auf dem Gerüst */
+function drawAnim(c, cam, n, t, dt) {
+  const a = S.anim; if (!a) return; a.t += dt; const [sx, y] = slotPos(a.b, a.i), x = sx - cam, { R, O } = burgPen(c), q = Math.min(1, a.t / .8), e = q * q * (3 - 2 * q), top = BASE - GROUND - Math.ceil((a.b.old ? a.b.words.length : a.b.got.length) / a.b.cols) * ROW - 58, bx = a.b.x - cam + a.b.w / 2 - 6;
+  if (a.t > 1.7 && !a.lit) { a.lit = true; a.w.pop = 1.4; tone("licht"); }
+  if (!a.lit) { const wx = bx + (x - bx) * e + Math.sin(t * 5) * 5 * (1 - e), wy = top + 14 + (y - top - 14) * e; if (q < 1) burgLine(c, [[wx + 9, top], [wx + 9, wy - 3]], "#444", 1.4); c.save(); c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = q < 1 ? 7 : 0; R(wx - 2.5, wy - 3, 23, 31, "#fffaf0"); c.restore(); R(wx, wy, 18, 26, "#9fc4dc"); burgLine(c, [[wx + 9, wy], [wx + 9, wy + 26]], "#fffaf0", 1.6); burgLine(c, [[wx, wy + 9], [wx + 18, wy + 9]], "#fffaf0", 1.6); }
+  const left = a.i % a.b.cols > 0, hx = x + (left ? -20 : 40), hy = y + 33, work = a.t > .8 && a.t < 1.7, sw = work ? Math.abs(Math.sin((a.t - .8) * 10.5)) : 0; if (work) { const k = Math.floor((a.t - .8) * 10.5 / Math.PI - .5); if (k >= a.hit) { a.hit = k + 1; tone("hammer"); } }
+  R(hx - 24, hy, 48, 3.4, dk("#d9a85a", n)); hero(c, hx, hy, .4, { t, still: false, mood: a.lit ? "froh" : "", hop: a.lit ? Math.abs(Math.sin(t * 9)) * 9 : 0, left: left ? (a.lit ? [-52, -44] : [-56, 18]) : [-58, -30 + sw * 34], right: left ? [58, -30 + sw * 34] : (a.lit ? [52, -44] : [56, 18]) });
+  if (!a.lit) { const s = left ? 1 : -1; c.save(); c.translate(hx + s * 23, hy - 36 + sw * 14); c.rotate(s * (-.6 + sw * 1.3)); R(-1.6, -13, 3.2, 14, "#8a5a30"); R(-6, -18, 12, 6.4, "#5d6472"); c.restore(); }
+  const txt = bare(a.w) + " = " + kurz(a.w); c.font = "bold 14px system-ui"; const w = c.measureText(txt).width + 22, px = Math.max(6, Math.min(S.w - w - 6, x + 9 - w / 2)); c.fillStyle = "#fff"; c.strokeStyle = "#23170d"; c.lineWidth = 1.8; c.beginPath(); c.roundRect(px, y - 42, w, 27, 9); c.fill(); c.stroke(); c.fillStyle = "#1f2933"; c.textAlign = "left"; c.fillText(txt, px + 11, y - 23.5);
+  if (a.t > 2.9) { const b = a.b; S.anim = null; afterWindow(b); }
+}
+/* Baustellen, in die das gewählte Fenster passt, leuchten */
+function drawMark(c, b, x, t) {
+  if (!S.sel || S.anim || !fits(S.sel, b)) return; const hop = calm() ? 0 : Math.abs(Math.sin(t * 4)) * 8, floors = b.d ? Math.ceil((b.old ? b.words.length : b.got.length) / b.cols) : 0, y = b.d ? BASE - GROUND - floors * ROW - 66 : BASE - 82, m = x + b.w / 2;
+  c.save(); c.strokeStyle = "#ffb02e"; c.lineWidth = 3; c.setLineDash([9, 6]); c.lineDashOffset = calm() ? 0 : -t * 22; c.strokeRect(x - 10, y + 14, b.w + 20, BASE - y - 11); c.setLineDash([]); c.fillStyle = "#ffb02e"; c.strokeStyle = "#7a4a08"; c.lineWidth = 1.8; c.beginPath(); c.moveTo(m, y + 8 - hop); c.lineTo(m - 13, y - 9 - hop); c.lineTo(m - 5, y - 9 - hop); c.lineTo(m - 5, y - 24 - hop); c.lineTo(m + 5, y - 24 - hop); c.lineTo(m + 5, y - 9 - hop); c.lineTo(m + 13, y - 9 - hop); c.closePath(); c.fill(); c.stroke(); c.restore();
+}
+
+/* ---------- Ansicht ---------- */
+const S = { hand: [], sel: null, anim: null, party: 0, quiz: null, cam: 0, to: null, night: 0, nightTo: 0, hx: 330, hto: 330, mood: "", moodT: 0, say: "", sayT: 0, dir: 1, drag: null, hits: [] };
+function drawStreet(c, W, H, cam, t, hits, show) {
+  const n = S.night, base = BASE; drawSky(c, W, n, cam, t, 262); const { R, O } = burgPen(c);
+  R(0, 262, W, base - 262 + 4, mixCol("#b7cfa0", "#2c3f56", n)); R(0, base, W, 22, mixCol("#ded6c6", "#4b4f70", n)); R(0, base, W, 2.4, mixCol("#c2b8a3", "#3a3e5c", n)); R(0, base + 22, W, H - base - 22, mixCol("#8d919b", "#2b2f49", n)); R(0, base + 22, W, 3, mixCol("#6f737d", "#20243b", n));
+  for (let x = -(cam % 64); x < W; x += 64) R(x, base + 47, 32, 3.4, mixCol("#f0ead9", "#7d80a0", n)); for (let x = -(cam % 26); x < W; x += 26) burgLine(c, [[x, base + 3], [x - 5, base + 21]], mixCol("#cbc1ad", "#42466a", n), 1);
+  for (const p of PLOTS) { const x = p.x - cam; if (x > W + 60 || x + p.w < -90) continue; if (p.kind === "house") { drawHouse(c, p, x, base, n, t, hits); if (hits) drawMark(c, p, x, t); } else if (p.kind === "sight") { drawSight(c, p, x, base, n, t); hits && hits.push({ x, y: base - 200, w: 170, h: 200, sight: p }); } else if (p.kind === "oak") drawTree(c, p, x, base, n, t, hits); else drawExtras(c, p, x, base, n, t); }
+  if (hits && S.anim) { drawAnim(c, cam, n, t, S.dt || 0); show = S.anim ? false : show; }
+  if (!FR && show === false) drawTraffic(c, W, base, n, t);
+  if (show !== false) {
+    const walk = Math.abs(S.hto - S.hx) > 3, still = calm(), h = S.hx - cam; O(h, base + 17, 26, 5, "rgba(0,0,0,.18)");
+    hero(c, h, base + 17, .72, { t, still, mood: S.moodT > 0 ? S.mood : "", hop: walk && !still ? Math.abs(Math.sin(t * 9)) * 7 : still ? 0 : 1 + Math.sin(t * 2.2), lean: walk ? S.dir * .07 : 0, left: S.moodT > 0 && S.mood === "froh" ? [-52, -44] : [-56, 18], right: S.moodT > 0 && S.mood === "froh" ? [52, -44] : [56, 18] });
+    if (!FR && rain(t) > .3) umbrella(c, h + 37, base + 10 - 24, .82); if (!FR) drawTraffic(c, W, base, n, t);
+    if (S.sayT > 0) { c.font = "bold 13px system-ui"; const w = c.measureText(S.say).width + 20, bx = Math.max(6, Math.min(W - w - 6, h - w / 2)); c.globalAlpha = Math.min(1, S.sayT * 3); c.fillStyle = "#fff"; c.strokeStyle = "#3a4150"; c.lineWidth = 1.5; c.beginPath(); c.roundRect(bx, base - 86, w, 26, 9); c.fill(); c.stroke(); c.fillStyle = "#20252e"; c.textAlign = "left"; c.fillText(S.say, bx + 10, base - 68.5); c.globalAlpha = 1; }
+  }
+  if (!FR) drawRain(c, W, H, t);
+}
+function heroSay(text, mood, dur = 2.6) { S.say = text; S.sayT = dur; S.mood = mood || ""; S.moodT = mood ? dur : 0; }
+function fitCanvas(cv, h) { const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth || 800; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); } const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, w]; }
+let lastT = 0, lastMini = 0, loop = 0;
+function streetFrame(ms) {
+  const t = ms / 1000, dt = Math.max(.001, Math.min(.05, t - lastT)); lastT = t; if (!WORDS.length || ($("tab-strasse").classList.contains("hidden") && $("tab-ueben").classList.contains("hidden"))) { loop = 0; return; }
+  if (!$("tab-strasse").classList.contains("hidden")) {
+    const cv = $("stStreet"), [c, W] = fitCanvas(cv, VIEW_H), max = Math.max(0, WORLD - W); S.w = W;
+    if (S.to !== null) { const d = Math.max(0, Math.min(max, S.to)) - S.cam; if (calm() || Math.abs(d) < 1) { S.cam += d; S.to = null; } else S.cam += d * Math.min(1, dt * 4.5); } S.cam = Math.max(0, Math.min(max, S.cam));
+    S.night += (S.nightTo - S.night) * (calm() ? 1 : Math.min(1, dt * 2.6)); const hd = S.hto - S.hx; if (Math.abs(hd) > 3) { S.dir = Math.sign(hd); S.hx += calm() ? hd : S.dir * Math.min(Math.abs(hd), dt * Math.max(150, Math.abs(hd) * 1.1)); } S.dt = dt; S.moodT -= dt; S.sayT -= dt; S.party -= dt; for (const b of houses) if (b.roofT > 0) { b.roofT = Math.max(0, b.roofT - dt * 1.5); if (!b.roofT) landed(b); } for (const w of WORDS) if (w.pop > 0) w.pop = calm() ? 0 : w.pop - dt;
+    S.hits = []; c.clearRect(0, 0, W, VIEW_H); drawStreet(c, W, VIEW_H, S.cam, t, S.hits); if (S.party > 0 && !calm()) { c.globalAlpha = Math.min(1, S.party); for (let i = 0; i < 46; i++) { const q = (3.2 - S.party) * (90 + i * 37 % 90) - 30; c.fillStyle = ["#2450a4", "#fff", "#d3303a", "#ffd24a"][i % 4]; c.fillRect((i * 97) % W + Math.sin(t * 3 + i) * 10, q, 6, 9); } c.globalAlpha = 1; }
+  } else if (t - lastMini > .045) {   // kleine Fassung auf der Startseite: zeigt die Baustelle, an der gerade gearbeitet wird
+    lastMini = t; const at = $("stMini").getBoundingClientRect(); if (at.bottom > 0 && at.top < innerHeight) {
+    const mini = $("stMini"), [m, mw] = fitCanvas(mini, 170), k = .56, b = (S.sel && siteFor(S.sel)) || nextHouse() || houses.at(-1) || { x: 200, w: 100 }, cam = Math.max(0, Math.min(WORLD - mw / k, b.x + b.w / 2 - mw / k * .62)); m.save(); m.scale(k, k); m.translate(0, 170 / k - VIEW_H + 22); const keep = [S.hx, S.hto, S.sayT]; S.hx = S.hto = b.x - 44; S.sayT = 0; drawStreet(m, mw / k, VIEW_H, cam, t, null); [S.hx, S.hto, S.sayT] = keep; m.restore(); }
+  }
+  loop = requestAnimationFrame(streetFrame);
+}
+const kick = () => { if (!loop) loop = requestAnimationFrame(streetFrame); };
+function goTo(x) { S.to = x - S.w / 2; S.hto = x; }
+function streetInfo() {
+  const n = WORDS.filter(w => !w.park && lit(w)).length, b = nextHouse(), off = WORDS.filter(w => w.sits && w.off).length, fin = houses.filter(done).length, h = S.hand.length;
+  $("stMiniText").innerHTML = ""; $("stMiniText").append(el("b", {}, h ? (h === 1 ? "1 neues Fenster wartet auf dich" : `${h} neue Fenster warten auf dich`) : !b ? (houses.every(done) ? "Die ganze Straße steht!" : "Welche Wörter weißt du noch? Klopf an!") : !b.d ? "Mit dem nächsten Wort beginnt dein neues Haus" : full(b) ? `${b.d[1]} braucht noch ein Dach` : `Noch ${space(b)} ${space(b) === 1 ? "Wort" : "Wörter"} bis ${b.d[2]}`), el("span", {}, `${n} Fenster leuchten, ${fin} Häuser sind fertig.` + (off ? ` Aufzufrischen: ${off}.` : "")));
+  const part = l => `${l.filter(w => !unklar(w)).length} von ${l.length}`, A = OLD.filter(w => !w.park), P = OLD.filter(w => w.park), open = OLD.some(unklar);
+  $("stOldText").textContent = open ? "Frühere Wörter nachgesehen: " + [A.length ? `${part(A)} aus ${[...new Set(A.map(w => w.unit))].join(", ")}` : "", P.length ? `${part(P)} aus der 5. Klasse` : ""].filter(Boolean).join(", ") + "." : "Alle früheren Wörter sind nachgesehen."; $("stOldBar").classList.toggle("hidden", !OLD.length); $("stOldBtn").classList.toggle("hidden", !open);
+}
+function card(...kids) { const p = $("stCard"); p.innerHTML = ""; p.append(...kids.filter(Boolean)); p.classList.toggle("hidden", !kids.length); }
+function showWord(w) {
+  if (unklar(w)) return knock(w.home || w.tree, w); if (w.old && !lit(w)) return card(...solution(w), el("div", { class: "muted" }, w.wait ? "Dieses Fenster wartet unten darauf, dass du es einsetzt." : "In Reparatur: Dieses Wort übst du gerade. Sitzt es, setzt du hier das Fenster ein."));
+  if (!w.off) { card(...solution(w)); heroSay(bare(w).split("/")[0], "froh"); return; }
+  card(...askWord(w, w.park ? "Diese Blüte ist welk. Weißt du das Wort noch?" : "Hier ist das Licht ausgegangen. Weißt du das Wort noch?", (right, help, said) => {
+    recordStat(vocabItem(w.v), right); burgSave(); if (right) { w.off = false; w.pop = 1.4; tone("licht"); showWord(w); heroSay(SAY.super, "froh"); return streetInfo(); }
+    heroSay(SAY.weg, "oh"); card(...solution(w, said), el("div", { style: "margin-top:8px" }, "Schau es dir gut an und versuch es später noch einmal."));
+  }));
+}
+{
+  const cv = $("stStreet"), pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", e => { S.drag = { x: e.clientX, cam: S.cam, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener("pointermove", e => { if (S.drag) { const d = e.clientX - S.drag.x; if (Math.abs(d) > 6) S.drag.moved = true; if (S.drag.moved) { S.to = null; S.cam = S.drag.cam - d; } return; } const [x, y] = pos(e); cv.style.cursor = S.hits.some(h => h.word && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) ? "pointer" : "grab"; });
+  cv.addEventListener("pointerup", e => { const d = S.drag; S.drag = null; if (!d || d.moved) return; const [x, y] = pos(e), inn = h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h, hit = S.hits.find(h => h.word && inn(h)) || S.hits.find(inn); const site = S.hits.find(h => h.b && inn(h)); if (S.quiz) { S.quiz = null; tray(); } if (S.sel && site && !done(site.b) && (fits(S.sel, site.b) || !site.b.old)) { if (fits(S.sel, site.b)) return build(S.sel, site.b); if (!full(site.b)) return card(el("div", {}, `Dieses Fenster gehört zu ${S.sel.unit}. ${S.sel.old ? "Das Haus ist markiert." : "Such dir dort eine Baustelle aus."}`)); } if (S.anim) return; S.hto = S.cam + x; if (!hit) return card(); if (hit.word) return showWord(hit.word); if (hit.tree) return oldCard(hit.tree);
+    if (hit.sight) { const p = hit.sight, left = p.words.filter(w => !lit(w)).length, s = SIGHTS[p.ui]; return card(el("div", { class: "wfr" }, s[0]), el("div", {}, left ? `${s[1]} ${p.old ? "erstrahlt wieder" : "steht"}, sobald alle Wörter aus ${p.unit} sitzen. Es fehlen noch ${left}.` : `Alle ${p.words.length} Wörter aus ${p.unit} sitzen!`)); }
+    const b = hit.b; if (b.old && !full(b)) return oldCard(b); if (full(b)) return done(b) ? card(el("div", { class: "wfr" }, `${b.d[3]} ${b.d[0]}`), el("div", {}, `${b.d[1]} ist fertig. Hier leuchten ${b.words.length} Wörter.`), el("button", { type: "button", class: "btn", onclick: () => design(b) }, "Umgestalten")) : design(b); if (!b.d) return card(el("div", { class: "wfr" }, "Bauplatz"), el("div", {}, `Hier ist Platz für ein Haus mit ${b.words.length} Fenstern. Sobald neue Wörter aus ${b.unit} sitzen, kannst du bauen.`)); return card(el("div", { class: "wfr" }, `${b.d[3]} ${b.d[0]}`), el("div", {}, `Hier fehlen noch ${space(b)} Fenster. Neue bekommst du, wenn Wörter aus ${b.unit} sitzen.`)); });
+  cv.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); goTo(S.cam + S.w / 2 + (e.key === "ArrowRight" ? 260 : -260)); } });
+  $("stLeft").onclick = () => goTo(S.cam + S.w / 2 - S.w * .7); $("stRight").onclick = () => goTo(S.cam + S.w / 2 + S.w * .7);
+  $("stMiniBox").onclick = () => showTab("strasse"); $("stBack").onclick = () => showTab("ueben");
+  $("stNight").onclick = () => { S.nightTo = S.nightTo ? 0 : 1; $("stNight").textContent = S.nightTo ? "Tag" : "Abend"; $("stNight").setAttribute("aria-pressed", !!S.nightTo); };
+  $("stOldBtn").onclick = () => { const p = nextOld(); if (p) { knock(p); $("stCard").scrollIntoView({ block: "nearest" }); } };
+  const mute = () => { $("stSound").textContent = state.settings.streetSound === false ? "Ton an" : "Ton aus"; }; $("stSound").onclick = () => { state.settings.streetSound = state.settings.streetSound === false; save(); mute(); }; mute();
+}
+/* Startseite: kleine Ansicht mit dem, was als Nächstes kommt */
+function mini() { const ok = sync(); $("stMiniBox").classList.toggle("hidden", !ok); if (ok) { streetInfo(); kick(); } }
+function open() {
+  S.quiz = null; finishAnim(); if (!sync()) return showTab("ueben"); S.w = $("stStreet").clientWidth || 800; card(); tray(); streetInfo();
+  const b = (S.sel && siteFor(S.sel)) || nextHouse() || houses.at(-1), x = b ? b.x : 200; S.to = null; S.cam = Math.max(0, x - S.w * .5); S.hx = S.hto = Math.max(60, x - 30); $("stStreet").setAttribute("aria-label", FR ? "Deine Straße in Paris, mit den Pfeiltasten verschieben" : "Deine Straße in London, mit den Pfeiltasten verschieben");
+  if (!state.street.seen) card(el("div", { class: "wfr" }, FR ? "Das ist deine Straße in Paris!" : "Das ist deine Straße in London!"), el("ul", { class: "intro" }, el("li", {}, "Jedes Wort, das sitzt, wird ein Fenster. Du setzt es selbst ein und suchst die Läden aus."), el("li", {}, `Häuser mit geschlossenen Läden${WORDS.some(w => w.park) ? " und Knospen im Park" : ""} sind Wörter von früher. Tippe sie an und sieh nach, welche du noch weißt.`)), el("button", { type: "button", class: "btn primary", onclick: () => { state.street.seen = true; save(); card(); } }, "Los geht's"));
+  kick(); scrollTo(0, 0);
+}
+/* Nach Übung und Burgspiel: Knopf, wenn neue Fenster warten */
+function hint() { if (!sync() || !S.hand.length) return null; const n = S.hand.length; return el("button", { class: "btn", type: "button", onclick: () => showTab("strasse") }, n === 1 ? "🏗 1 neues Fenster für deine Straße" : `🏗 ${n} neue Fenster für deine Straße`); }
+/* Straßen zweier Geräte zusammenlegen: das zuerst eingesetzte Fenster und die zuletzt geänderte Fassade gewinnen */
+function merge(inc) {
+  if (!inc || !inc.w) return; const a = state.street; if (!a) { state.street = inc; return; }
+  if (inc.t < a.t) { a.t = inc.t; a.old = inc.old; } if (inc.seen) a.seen = true; for (const [k, p] of Object.entries(inc.w)) if (!a.w[k] || p[1] < a.w[k][1]) a.w[k] = p;
+  for (const [k, h] of Object.entries(inc.h)) { const m = a.h[k], x = !m || h.t > m.t ? { ...h } : m; if (m && (m.roof || h.roof)) x.roof = true; if (m && (m.open || h.open)) x.open = true; a.h[k] = x; }
+}
+return { mini, open, hint, merge };
+})();
 
 renderTopics(); initSettings(); renderUnits(); renderVocabInfo(); renderStoryList(); renderVault(); autoUnlockVault(); showTab("ueben"); invTestLink();
 </script>
