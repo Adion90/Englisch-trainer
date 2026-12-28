@@ -394,7 +394,7 @@
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Sprache:</b> Oben links zwischen Englisch und Französisch wählen. Vokabeln, Fortschritt, Einstellungen und Bestenlisten sind getrennt; das Passwort und die Sicherungsdatei gelten für beide.</li>
-        <li class="only-fr"><b>Artikel und Akzente:</b> Bei Nomen gehört der Artikel dazu; <i>le/un</i> und <i>la/une</i> sind gleichwertig. Fehlt der Artikel oder ist nur ein Akzent falsch, gibt es im Burgspiel pro Wort einmal einen Hinweis ohne Strafe, danach ist es ein Fehlschuss. Steht im Beispielsatz schon ein Wort wie <i>ma</i>, <i>mon</i> oder <i>au</i> vor der Lücke, geht es dort auch ohne Artikel. In Übungen ist es „fast richtig“ und zählt für „sitzt“ nicht. Ein falscher Artikel ist ein Fehler.</li>
+        <li class="only-fr"><b>Artikel und Akzente:</b> Bei Nomen gehört der Artikel dazu; <i>le/un</i> und <i>la/une</i> sind gleichwertig. Fehlt der Artikel oder ist nur ein Akzent falsch, gibt es im Burgspiel pro Wort einmal einen Hinweis ohne Strafe, danach ist es ein Fehlschuss. Steht im Beispielsatz schon ein Wort wie <i>ma</i>, <i>mon</i> oder <i>au</i> vor der Lücke, geht es auch ohne Artikel. Das gilt im Burgspiel und in Übungen. In Übungen ist es „fast richtig“ und zählt für „sitzt“ nicht. Ein falscher Artikel ist ein Fehler.</li>
         <li class="only-en"><b>Lesehilfen</b> (abschaltbar): Signalwörter wie <i>yesterday, already, at the moment</i> sind unterstrichen; vor dem Prüfen kommt eine <b>Kontrollrunde</b>, in der jeder Satz noch einmal ganz gelesen und abgehakt wird.</li>
         <li><b>Gelb</b> markierte Antworten sind „fast richtig“ (ein Buchstabe anders) und zählen als Fehler, zeigen aber: Rechtschreibung üben.</li>
       </ul>
@@ -781,7 +781,7 @@ const TOPICS_FR = [
   "Nous {sommes|être} en vacances.", "Vous {êtes|être} de Strasbourg?", "Tim et Paul {sont|être} sympas.", "Emma et Marie {sont|être} devant la maison.", "On {est|être} à l'école.", "Je {suis|être} dans la rue.",
   "Tu {es|être} où?", "Elles {sont|être} dans le magasin.", "Ils {sont|être} en vacances.", "Vous {êtes|être} d'accord?", "Nous {sommes|être} devant le magasin.", "Le stylo {est|être} dans le cahier.", "Qui {est|être} dans la maison?" ] },
  { id: "f_er", unit: 2, need: "regarder (qc)", name: "Verben auf -er", note: "je cherche, nous cherchons …", s: [
-  "Je {cherche|chercher} un crayon.", "Tu {regardes|regarder} une BD?", "Il {porte|porter} un carton.", "Elle {écoute|écouter} la musique.", "On {travaille|travailler} pour l'école.", "Nous {parlons|parler} français.",
+  "Je {cherche|chercher} un crayon.", "Tu {regardes|regarder} une BD?", "Il {porte|porter} un carton.", "Elle {écoute|écouter} la chanson de Tim.", "On {travaille|travailler} pour l'école.", "Nous {parlons|parler} français.",
   "Vous {habitez|habiter} où?", "Ils {aiment|aimer} le rugby.", "Emma et Marie {détestent|détester} le foot.", "Tim {entre|entrer} dans le magasin.", "Nous {trouvons|trouver} un chat dans la rue.", "Vous {cherchez|chercher} la rue de l'école?",
   "J'{aime|aimer} le rap.", "Tu {arrives|arriver} avec Paul?", "Ils {travaillent|travailler} dans un magasin.", "Nous {écoutons|écouter} une chanson." ] },
  { id: "f_frage", unit: 2, need: "où", name: "Fragen stellen", note: "où, qui, comment, qu'est-ce que", s: [
@@ -813,7 +813,7 @@ const TOPICS_FR = [
   "Ils {ne jouent plus|jouer, nicht mehr} avec moi.", "Emma {n'est pas|être, nicht} là.", "On {ne regarde jamais|regarder, nie} la télé.", "Tu {n'as pas|avoir, nicht} raison!", "Je {ne parle plus|parler, nicht mehr} avec Tim.", "Mes copains {ne sont jamais|être, nie} en retard.", "Nous {ne préparons rien|préparer, nichts}.", "Paul {ne cherche rien|chercher, nichts}." ] },
  { id: "f_au", unit: 4, need: "aller", name: "au, aux, à la, à l'", note: "à + Artikel", s: [
   "On va {au|à + Artikel} gymnase.", "Emma est {à la|à + Artikel} cantine.", "Tim est {à l'|à + Artikel}infirmerie.", "Il va {aux|à + Artikel} toilettes.", "Je retrouve Paul {au|à + Artikel} CDI.", "Les élèves sont {au|à + Artikel} collège.",
-  "Ma mère est {à la|à + Artikel} maison.", "Vous êtes {à l'|à + Artikel}école?", "On joue {au|à + Artikel} foot.", "Tu joues {au|à + Artikel} rugby?", "{A la/À la|à + Artikel} récréation, je parle avec Emma.", "Nous allons {au|à + Artikel} cours de français." ] },
+  "Ma mère est {à la|à + Artikel} maison.", "Vous êtes {à l'|à + Artikel}école?", "On joue {au|à + Artikel} foot.", "Tu joues {au|à + Artikel} rugby?", "{A la/À la|à + Artikel} récréation, je parle avec Emma.", "Nous allons {au|à + Artikel} magasin." ] },
  { id: "f_aller", unit: 4, need: "aller", name: "aller", note: "je vais, tu vas, il va …", s: [
   "Je {vais|aller} à la cantine.", "Tu {vas|aller} où?", "Il {va|aller} au CDI.", "Emma {va|aller} chez sa tante.", "On {va|aller} à la maison?", "Nous {allons|aller} au gymnase.", "Vous {allez|aller} chez Paul?", "Ils {vont|aller} à Strasbourg.",
   "Les élèves {vont|aller} dans la cour.", "Mes parents {vont|aller} à Munich lundi.", "Tu ne {vas|aller} pas à l'école aujourd'hui?", "Je ne {vais|aller} jamais au CDI." ] },
@@ -858,7 +858,7 @@ const TOPICS_FR = [
   "{Quel|quel?} est ton problème?", "{Quelles|quel?} sont tes couleurs préférées?", "{Quels|quel?} musées est-ce qu'on visite?", "Vous prenez {quel|quel?} bus?", "{Quelle|quel?} est ta chanson préférée?", "{Quels|quel?} sont tes jeux préférés?" ] },
  { id: "f_ce", unit: 7, need: "ce/cet/cette/ces", name: "ce, cet, cette, ces", note: "dieser, diese, dieses", s: [
   "J'aime {ce|dieser/diese/dieses} musée.", "{Cette|dieser/diese/dieses} ville est super.", "{Cet|dieser/diese/dieses} arbre est très grand.", "{Ces|dieser/diese/dieses} touristes sont fatigués.", "Je n'aime pas {cette|dieser/diese/dieses} église.", "{Ce|dieser/diese/dieses} restaurant est cher.",
-  "{Cet|dieser/diese/dieses} endroit est génial!", "On prend {ces|dieser/diese/dieses} billets?", "{Cette|dieser/diese/dieses} boutique est nulle.", "Qui est {ce|dieser/diese/dieses} monsieur?", "{Ces|dieser/diese/dieses} cartes postales sont jolies.", "{Cet|dieser/diese/dieses} après-midi, on va à la piscine." ] },
+  "{Cet|dieser/diese/dieses} endroit est génial!", "On prend {ces|dieser/diese/dieses} billets?", "{Cette|dieser/diese/dieses} boutique est nulle.", "Qui est {ce|dieser/diese/dieses} monsieur?", "{Ces|dieser/diese/dieses} cartes postales sont jolies.", "{Cet/Cette|dieser/diese/dieses} après-midi, on va à la piscine." ] },
  { id: "f_pron", unit: 7, need: "intéresser (qn)", name: "Objektpronomen", note: "me, te, le, la, les, nous, vous", s: [
   "Tu {me|mich} regardes?", "Je {t'|dich}aime!", "Où est Paul? – Je ne {le|ihn} trouve pas.", "Voilà ma sœur. Tu {la|sie} trouves sympa?", "J'ai deux chats. Je {les|sie} regarde toujours.", "Le prof {nous|uns} aide.", "Les enfants, je {vous|euch} attends ici.", "Maman {m'|mich}attend devant l'école.",
   "Ton livre? Je {l'|es}ai dans mon sac.", "Mes clés? Je {les|sie} cherche encore.", "Je voudrais {te|dich} rencontrer.", "Cette chanson? Je {la|sie} trouve nulle." ] },
@@ -867,7 +867,7 @@ const TOPICS_FR = [
   "Les élèves {lisent|lire} un texte.", "Vous {écrivez|écrire} votre nom ici.", "Nous {lisons|lire} une histoire.", "J'{écris|écrire} un courriel à Tim." ] },
  { id: "f_vouloir", unit: 7, need: "vouloir (faire qc)", name: "vouloir und pouvoir", note: "wollen und können", s: [
   "Je {veux|vouloir} visiter la ville.", "Tu {peux|pouvoir} m'aider?", "Il {veut|vouloir} une crêpe.", "On {peut|pouvoir} prendre le bus.", "Nous {voulons|vouloir} rester ici.", "Vous {pouvez|pouvoir} répéter, s'il vous plaît?", "Ils {veulent|vouloir} aller au musée.", "Mes copains ne {peuvent|pouvoir} pas jouer ce soir.",
-  "Vous {voulez|vouloir} un café, madame?", "Nous ne {pouvons|pouvoir} pas entrer.", "Elles {veulent|vouloir} danser.", "Je ne {peux|pouvoir} pas trouver ma clé." ] },
+  "Vous {voulez|vouloir} un café, madame?", "Nous ne {pouvons|pouvoir} pas entrer.", "Elles {veulent|vouloir} danser.", "Je ne {peux|pouvoir} pas rester ici." ] },
  { id: "f_konj", unit: 2, name: "Konjugieren", note: "alle sechs Formen eines Verbs, das sie schon gelernt hat", s: [] },
 ];
 const TOPICS = FR ? TOPICS_FR : TOPICS_EN;
@@ -1435,8 +1435,20 @@ function frForms(w, noun) {
 }
 /* Wortkerne für die Suche im Satz: ohne Artikel und ohne „se“ (se lever → lève) */
 const frHeads = en => frAlts(en).map(a => ({ w: frBare(a).replace(/^(?:se |s')(?=\S)/, "").split(" "), noun: FR_ART.test(a) }));
+/* Ein Artikel direkt vor dem Nomen gehört mit in die Lücke („Le chat est ici.“ → „_____ est ici.“): Beginn des Artikels, sonst i.
+   Steht dort „ma“, „mes“, „au“, „trois“ …, bleibt nur das Nomen in der Lücke. */
+function frArtStart(en, ex, i, len) {
+  const own = frAlts(en).map(a => (a.match(FR_ART) || [""])[0].trim()).filter(Boolean);
+  if (!own.length || FR_ART.test(norm(ex.slice(i, i + len)))) return i;
+  const before = ex.slice(0, i);
+  for (const a of [...own.sort((a, b) => b.length - a.length), "l'", "les", "une", "un", "le", "la"]) {
+    const m = before.match(new RegExp(`(?<![\\p{L}\\p{N}'’-])${a.replace(/'/g, "['’]")}${a.endsWith("'") ? "" : "\\s+"}$`, "iu"));
+    if (m) return m.index;
+  }
+  return i;
+}
 function frVocabItem(v) {
-  const base = { key: "v:" + v.en, kind: "vocab", tag: v.unit }, cut = (i, len) => ({ ...base, text: v.ex.slice(0, i) + `{${v.ex.slice(i, i + len)}|DE: ${v.de}}` + v.ex.slice(i + len) });
+  const base = { key: "v:" + v.en, kind: "vocab", tag: v.unit }, cut = (i, len) => { const a = frArtStart(v.en, v.ex, i, len); return { ...base, text: v.ex.slice(0, a) + `{${v.ex.slice(a, i + len)}|DE: ${v.de}}` + v.ex.slice(i + len) }; };
   if (v.gap) return cut(...v.gap);
   // Satz in derselben Schreibweise durchsuchen, ohne dass sich Positionen verschieben
   const ex = (v.ex || "").replace(/[’‘`´]/g, "'"), rx = s => escRe(s).replace(/oe/g, "(?:oe|œ)");
@@ -1456,14 +1468,43 @@ function frVocabForAnswer(answer) {
   }
   return form;
 }
-/* Antwort in einer Lücke: gleiche Rückgabe wie frJudge, dazu „form“ (richtiges Wort, andere Form) */
+/* Alles, was genauso gut in die Lücke passt: le/un, la/une, dazu gleichwertige Schreibweisen aus der Liste (la télé/la télévision, vingt et un, à vélo/en vélo) */
+function frFits(en, form) {
+  const alts = frAlts(en), art = x => (x.match(/^(?:la|une|le|un) /) || [""])[0].trim(), all = (...x) => alts.every(a => x.includes(art(a)));
+  const g = frGender(en) || (all("la", "une") ? "f" : all("le", "un") ? "m" : ""), out = frEquiv(form, g), needs = FR_ART.test(form);
+  if (alts.some(a => FR_ART.test(a))) {
+    for (const a of alts.filter(a => needs ? frEquiv(a, g).includes(form) : frBare(a) === form)) for (const b of alts) if (art(a) === art(b)) out.push(...(needs ? frEquiv(b, g) : [frBare(b)]));
+  } else {
+    const flat = x => plain(x).replace(/[-\s]/g, ""), multi = x => x.includes(" "), er = x => (x.match(/^(?:il|elle) /) || [""])[0];
+    if (alts.includes(form)) for (const b of alts) if (flat(b) === flat(form) || ((multi(b) || multi(form)) && !(er(b) && er(form) && er(b) !== er(form)))) out.push(b);
+  }
+  return out;
+}
+/* Passt die Antwort in die Lücke mit der Lösung „form“? Werte wie frJudge(), dazu „form“ (richtiges Wort, passt so nicht) */
+function frFit(en, answer, input) {
+  const n = norm(input), form = norm(answer), fits = frFits(en, form), bare = frBare(form), needs = FR_ART.test(form), noun = frAlts(en).some(a => FR_ART.test(a)), dict = frJudge(en, input);
+  // „une grand-mère“ in „Ma _____ habite à Munich“: Das Wort stimmt samt Artikel
+  if (fits.includes(n) || (noun && !needs && dict === "ok" && FR_ART.test(n) && fits.includes(frBare(n)))) return "ok";
+  if (fits.some(x => plain(x) === plain(n))) return "accent";
+  if (noun && needs && !FR_ART.test(n)) { const w = fits.map(frBare); if (w.includes(n)) return "article"; if (w.some(x => plain(x) === plain(n))) return "both"; }
+  if (dict === "article" || dict === "both") return needs ? dict : "form";
+  if (dict === "ok" || dict === "accent") return dict === "accent" && noun && plain(frBare(n)) === plain(bare) ? "accent" : "form";
+  if (noun && FR_ART.test(n) && plain(frBare(n)) === plain(bare)) return needs || /^(?:le|la|un|une) /.test(n) ? "gender" : "form";
+  if (dict) return dict;
+  const have = frBare(n).split(" ");
+  return frHeads(en).some(({ w, noun }) => w.length === have.length && w.slice(1).join(" ") === have.slice(1).join(" ") && frForms(w[0], noun).has(have[0])) ? "form" : "";
+}
+/* Andere Vokabel mit derselben deutschen Bedeutung (ami/copain, SMS/texto)? */
+function frSynonym(input, gap, en) {
+  const parts = de => de.toLowerCase().replace(/\(.*?\)/g, "").split(/[,;]/).map(x => x.trim()).filter(Boolean), mine = new Set(parts(gap.hint.replace(/^DE:\s*/i, "")));
+  return activeVocab().some(o => o.en !== en && parts(o.de).some(d => mine.has(d)) && ["ok", "article", "form"].includes(frFit(o.en, frAlts(o.en)[0] || "", input)));
+}
+/* Antwort in einer Lücke: Werte wie frFit(), dazu „syn“ (anderes Wort mit derselben Bedeutung) */
 function frCheck(input, gap, item) {
   if (isCorrect(input, gap.answer)) return "ok";
   const vocab = item && item.kind === "vocab", n = norm(input); if (!n) return "";
-  if (vocab && gap.hint === "französisch") return frJudge(item.key.slice(2), input);
-  if (gap.answer.split("/").some(a => plain(norm(a)) === plain(n))) return "accent";
-  if (vocab) { const have = frBare(n).split(" "); if (frHeads(item.key.slice(2)).some(({ w, noun }) => w.length === have.length && w.slice(1).join(" ") === have.slice(1).join(" ") && frForms(w[0], noun).has(have[0]))) return "form"; }
-  return "";
+  if (vocab) { const en = item.key.slice(2); return (gap.hint === "französisch" ? frJudge(en, input) : frFit(en, gap.answer, input)) || (frSynonym(input, gap, en) ? "syn" : ""); }
+  return gap.answer.split("/").some(a => plain(norm(a)) === plain(n)) ? "accent" : "";
 }
 
 /* ---------- Akzentknöpfe ---------- */
@@ -1606,7 +1647,7 @@ function gapInput(gap, inputs) {
 function displayHint(p, inStory) {
   if (!p.hint) return "";
   if (/^DE:/i.test(p.hint)) {
-    const de = p.hint.replace(/^DE:\s*/i, ""), letter = p.answer.trim()[0].toLowerCase() + "…";
+    const de = p.hint.replace(/^DE:\s*/i, ""), letter = (FR ? frBare(norm(p.answer)) || p.answer : p.answer.trim())[0].toLowerCase() + "…";
     return { both: `${de}, ${letter}`, de, letter, none: "" }[state.settings.hintMode] ?? de;
   }
   return grammarHint(p, inStory);
@@ -1831,11 +1872,11 @@ function check(force) {
   current.reviewing = false; $("btnCheck").textContent = "Prüfen"; $("btnCheck").disabled = false;
   $("exBody").classList.remove("reviewing");
   document.querySelectorAll("#exBody .rv").forEach(r => r.remove());
-  let ok = 0, near = 0, form = 0, soft = 0; const itemOk = new Map(), unknown = new Set(); const wrongByTag = {};
+  let ok = 0, near = 0, form = 0, soft = 0, syn = 0; const itemOk = new Map(), unknown = new Set(); const wrongByTag = {};
   for (const inp of current.inputs) {
     const fr = FR ? frCheck(inp.value, inp._gap, inp._item) : "";
     const right = FR ? fr === "ok" : isCorrect(inp.value, inp._gap.answer);
-    const other = !right && (FR ? fr === "form" : isOtherForm(inp.value, inp._item)), note = FR_SOFT[fr] ? fr : "";
+    const other = !right && (FR ? fr === "form" || fr === "syn" : isOtherForm(inp.value, inp._item)), note = FR_SOFT[fr] ? fr : "";
     const almost = !right && (other || !!note || (fr !== "gender" && isNear(inp.value, inp._gap.answer)));
     // Falsche Form, vergessener Artikel oder Akzent sagt nichts darüber, ob die Vokabel sitzt (bei Grammatik schon)
     if (!right && inp._item && !(other || (note && inp._item.kind === "vocab"))) unknown.add(inp._item);
@@ -1844,8 +1885,8 @@ function check(force) {
     if (next && next.classList && next.classList.contains("sol")) next.remove();
     if (right) ok++;
     else {
-      inp.after(el("span", { class: "sol" + (almost ? " solnear" : "") }, "→ " + solutionFor(inp) + (note ? ` (${{ accent: "Akzent", article: "Artikel fehlt", both: "Artikel und Akzent" }[note]})` : fr === "gender" ? " (falscher Artikel)" : other ? " (richtiges Wort, andere Form)" : almost ? " (Rechtschreibung)" : "")));
-      if (note) soft++; else if (other) form++; else if (almost) near++;
+      inp.after(el("span", { class: "sol" + (almost ? " solnear" : "") }, "→ " + solutionFor(inp) + (note ? ` (${{ accent: "Akzent", article: "Artikel fehlt", both: "Artikel und Akzent" }[note]})` : fr === "gender" ? " (falscher Artikel)" : fr === "syn" ? " (dein Wort stimmt auch, gesucht war dieses)" : other ? " (richtiges Wort, andere Form)" : almost ? " (Rechtschreibung)" : "")));
+      if (note) soft++; else if (fr === "syn") syn++; else if (other) form++; else if (almost) near++;
       else { const tag = inp._item ? inp._item.tag : "Geschichte"; wrongByTag[tag] = (wrongByTag[tag] || 0) + 1; }
     }
     if (inp._item) itemOk.set(inp._item, (itemOk.get(inp._item) ?? true) && right);
@@ -1866,11 +1907,12 @@ function check(force) {
   if (current.exam && current.exam.grade) fb.append(el("p", { class: "gradebig" }, `Note ${current.exam.grade} (${pct} %)`),
     el("p", { class: "muted" }, "Richtwert nach einer üblichen Prozent-Staffel: ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5."));
   const rows = Object.entries(wrongByTag).sort((a, b) => b[1] - a[1]);
-  if (!rows.length && !near && !form && !soft) fb.append(el("p", { class: "fbgood" }, "Alles richtig – super! 🎉"));
+  if (!rows.length && !near && !form && !soft && !syn) fb.append(el("p", { class: "fbgood" }, "Alles richtig – super! 🎉"));
   else {
     const ul = el("ul", { class: "fb" });
     for (const [tag, n] of rows) ul.append(el("li", {}, `🔴 ${n} × ${tag}`));
     if (soft) ul.append(el("li", {}, `🟡 ${soft} × Wort gewusst, aber Artikel oder Akzent stimmt noch nicht.`));
+    if (syn) ul.append(el("li", {}, `🟡 ${syn} × anderes Wort mit derselben Bedeutung. Für „sitzt“ zählt das nicht als Fehler.`));
     if (form) ul.append(el("li", {}, `🟡 ${form} × richtiges Wort, aber in der falschen Form. Achte auf ${FR ? "Verbform, männlich und weiblich," : "Zeitform,"} Einzahl und Mehrzahl. Für „sitzt“ zählt das nicht als Fehler.`));
     if (near) ul.append(el("li", {}, `🟡 ${near} × fast richtig – nur ein Buchstabe anders. Hier lohnt es sich, die Schreibweise zu üben.`));
     fb.append(el("h3", {}, "Woran es lag"), ul);
@@ -2405,36 +2447,19 @@ function burgAnswers(v) {
   return [v.en.replace(/\(.*?\)/g, " "), v.en.replace(/[()]/g, " "), v.ex && gap && gap.hint !== (FR ? "französisch" : "englisch") ? gap.answer : ""].map(burgNorm).filter(Boolean);
 }
 function burgNorm(s) { if (FR) return norm(s); return norm(String(s).replace(/\s+/g, " ").trim()).replace(/^(to|the|a|an) (?=\S)/, ""); }
-/* Französisch: Lücke im Beispielsatz und das, was hineinpasst. Ein Artikel direkt vor dem Nomen gehört mit in die Lücke
-   („Le chat est ici.“ → „_____ est ici.“). Steht dort „ma“, „mes“, „au“, „trois“ …, passt das Nomen ohne Artikel. */
+/* Französisch: Satz mit Lücke und das, was hineinpasst (Artikel in der Lücke: siehe frArtStart) */
 function burgSlot(v) {
   const parts = v.ex ? parseGaps(vocabItem(v).text) : [], i = parts.findIndex(p => typeof p !== "string");
   if (i < 0 || parts[i].hint === "französisch") return null;
-  const alts = frAlts(v.en), own = alts.map(a => (a.match(FR_ART) || [""])[0].trim()).filter(Boolean);
-  let before = parts.slice(0, i).join(""), form = parts[i].answer, art = "";
-  if (own.length && !FR_ART.test(norm(form))) {
-    const m = [...own.sort((a, b) => b.length - a.length), "l'", "les", "une", "un", "le", "la"]
-      .map(a => before.match(new RegExp(`(?<![\\p{L}\\p{N}'’-])${a.replace(/'/g, "['’]")}${a.endsWith("'") ? "" : "\\s+"}$`, "iu"))).find(Boolean);
-    if (m) { art = m[0]; before = before.slice(0, m.index); }
-  }
-  return { sent: before + "_____" + parts.slice(i + 1).join(""), before: norm(before), form: norm(art + form), noun: !!own.length };
+  const before = parts.slice(0, i).join("");
+  return { sent: before + "_____" + parts.slice(i + 1).join(""), before: norm(before), form: norm(parts[i].answer), noun: frAlts(v.en).some(a => FR_ART.test(a)) };
 }
-/* Es zählt, was in den Satz passt, und immer auch das Wort wie in der Vokabelliste. Werte wie frJudge(), dazu „form“ (richtiges Wort, passt so nicht) */
+/* Es zählt, was in den Satz passt, und in der Burg immer auch das Wort wie in der Vokabelliste. Werte wie frFit() */
 function burgJudge(v, input) {
-  const n = norm(input), s = n && burgSlot(v); if (!s) return frJudge(v.en, input);
-  const dict = frJudge(v.en, input); if (dict === "ok") return dict;
-  const arts = frAlts(v.en).map(a => (a.match(/^(?:la|une|le|un) /) || [""])[0].trim()), is = (...x) => arts.every(a => x.includes(a));
-  const g = frGender(v.en) || (is("la", "une") ? "f" : is("le", "un") ? "m" : ""), fits = frEquiv(s.form, g), words = s.before.split(" ");
+  const n = norm(input), s = n && burgSlot(v), dict = frJudge(v.en, input); if (!s || dict === "ok") return dict;
   // „ma grand-mère“ statt „grand-mère“: Wort davor mitgeschrieben
-  if (s.before) { const w = words.at(-1); fits.push(w.endsWith("'") ? w + s.form : w + " " + s.form); }
-  if (fits.includes(n)) return "ok";
-  if (fits.some(x => plain(x) === plain(n))) return "accent";
-  const bare = frBare(s.form), needs = FR_ART.test(s.form);
-  if (s.noun && needs && !FR_ART.test(n)) { if (bare === n) return "article"; if (plain(bare) === plain(n)) return "both"; }
-  if (dict === "article" || dict === "both") return needs ? dict : "form";
-  if (dict) return dict;
-  if (s.noun && FR_ART.test(n) && plain(frBare(n)) === plain(bare)) return "gender";
-  return frCheck(input, { answer: s.form, hint: "" }, { kind: "vocab", key: "v:" + v.en }) === "form" ? "form" : "";
+  if (s.before) { const w = s.before.split(" ").at(-1); if (n === (w.endsWith("'") ? w + s.form : w + " " + s.form)) return "ok"; }
+  const fit = frFit(v.en, s.form, input); return fit === "form" && dict === "accent" ? "accent" : fit;
 }
 function burgMatches(v, input) { if (FR) return burgJudge(v, input) === "ok"; const n = burgNorm(input); return !!n && burgAnswers(v).includes(n); }
 const burgHead = v => v.en.replace(/\s*\(.*?\)/g, "").trim();
