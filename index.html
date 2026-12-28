@@ -157,6 +157,9 @@
   .wins, .shops { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .win { font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; min-width: 104px; max-width: 190px; padding: 10px 12px 8px; background: #fff; border: 2px solid var(--line); border-radius: 10px; cursor: pointer; } .win[aria-pressed=true] { border-color: #c98a1c; background: #fff1cd; }
   .win .pane { width: 26px; height: 34px; margin-bottom: 6px; border: 3px solid #8a5a30; background: linear-gradient(#8a5a30,#8a5a30) center/2px 100% no-repeat, linear-gradient(#8a5a30,#8a5a30) 0 34%/100% 2px no-repeat, #ffd566; } .shops .btn { display: flex; flex-direction: column; align-items: center; min-width: 130px; } .shopic { font-size: 2rem; line-height: 1.3; }
   #tab-strasse .lab { min-width: 112px; } #tab-strasse .dot { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #9aa5b3; cursor: pointer; padding: 0; } #tab-strasse .dot[aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink); } #tab-strasse .folk { padding: 7px 12px; } #tab-strasse .folk[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  /* Abgleich */
+  #syncNote { background: #fff8e8; border: 1px solid #ecd9a8; border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; } #syncNote.hidden { display: none; }
+  .syform { display: grid; gap: 12px; max-width: 520px; margin: 0 0 14px; } .syform label { display: grid; gap: 4px; } .syform input:not([type=checkbox]) { width: 100%; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); } .syform .sycheck { grid-template-columns: auto 1fr; gap: 10px; align-items: start; } .syform small { display: block; } .symsg { margin: 0; min-height: 1.5em; }
 </style>
 </head>
 <body>
@@ -184,6 +187,7 @@
 <main>
   <!-- ÜBEN -->
   <section id="tab-ueben">
+    <p id="syncNote" class="hidden" role="status"></p>
     <button id="stMiniBox" class="hidden" type="button" aria-label="Meine Straße öffnen"><canvas id="stMini"></canvas><span id="stMiniText"></span></button>
     <div class="card" id="startCard">
       <h2>Hallo! Was möchtest du heute machen?</h2>
@@ -253,6 +257,10 @@
 
   <!-- ELTERN: EINSTELLUNGEN -->
   <section id="tab-eltern" class="hidden">
+    <div class="card" id="syncCard">
+      <h2>🔄 Abgleich zwischen Geräten</h2>
+      <div id="syncBody"></div>
+    </div>
     <div class="card" id="setup">
       <h2>Einstellungen</h2>
       <div class="settings">
@@ -350,7 +358,7 @@
     </div>
     <div class="card">
       <h2>Sichern &amp; übertragen</h2>
-      <p class="muted">Alles wird nur in diesem Browser gespeichert. Mit einer Sicherungsdatei kannst du Vokabeln und Fortschritt beider Sprachen auf ein anderes Gerät bringen (z. B. vom PC aufs Tablet).</p>
+      <p class="muted">Am einfachsten geht es mit dem <b>Abgleich zwischen Geräten</b> (unter Einstellungen). Ohne ihn wird alles nur in diesem Browser gespeichert. Mit einer Sicherungsdatei kannst du auch von Hand Vokabeln und Fortschritt beider Sprachen auf ein anderes Gerät bringen (z. B. vom PC aufs Tablet).</p>
       <div class="row">
         <button class="btn" id="btnExport">Sicherung herunterladen</button>
         <label class="btn" style="cursor:pointer">Sicherung einlesen <input type="file" id="fileImport" accept=".json,application/json" class="hidden"></label>
@@ -430,7 +438,7 @@
         <li>Die Unit, die gerade in der Schule dran ist, auf <b>aktuell</b> stellen; die vorherigen auf <b>gelernt</b>; spätere auf <b>noch nicht</b>.</li>
         <li><b>Neue Unit schrittweise:</b> Unit auf <b>aktuell</b> stellen, unter <b>☑ Auswahl</b> auf „Alle aus“ klicken und dann nur die Abschnitte oder Wörter anhaken, die schon im Unterricht dran waren. Nach und nach weitere dazunehmen.</li>
         <li><b>Abtipp-Abkürzung:</b> Die Vokabelseite fotografieren, das Foto Claude oder ChatGPT geben und schreiben: <i>„Schreib diese Vokabeln im Format <code>english = deutsch | Beispielsatz</code>, eine pro Zeile.“</i> Das Ergebnis hier einfügen.</li>
-        <li>Unter <b>Sichern &amp; übertragen</b> eine Sicherungsdatei herunterladen und damit auf das Gerät der Tochter übertragen.</li>
+        <li>Unter <b>Einstellungen</b> den <b>Abgleich zwischen Geräten</b> einrichten, dann ist der Stand überall gleich. Oder unter <b>Vokabeln → Sichern &amp; übertragen</b> eine Sicherungsdatei herunterladen und auf dem anderen Gerät einlesen.</li>
       </ol>
       <h3>Schwächen herausfinden</h3>
       <p>Im Elternbereich unter <b>Werkzeuge</b> zwei- oder dreimal den <b>Schwächen-Test</b> starten (an verschiedenen Tagen). Danach zeigt <b>Fortschritt</b> unter „Nach Thema“, was sitzt und was nicht. Die roten Themen dann unter <b>Feineinstellungen</b> gezielt anhaken.</p>
@@ -456,7 +464,9 @@
    Jede Sprache hat ihren eigenen Speicherplatz (KEYS). Beim Umschalten lädt die Seite neu.
    ============================================================ */
 const KEYS = { en: "gl-lueckentext-v1", fr: "gl-lueckentext-fr-v1" }, LANG_KEY = "gl-sprache";
-const LANG = (() => { try { return localStorage.getItem(LANG_KEY) === "fr" ? "fr" : "en"; } catch (e) { return "en"; } })();
+/* Ohne „angemeldet bleiben“ liegt alles nur in diesem Tab (sessionStorage) und ist nach dem Schließen weg */
+const GUEST_KEY = "gl-gast", STORE = (() => { try { return sessionStorage.getItem(GUEST_KEY) ? sessionStorage : localStorage; } catch (e) { return null; } })();
+const LANG = (() => { try { return STORE.getItem(LANG_KEY) === "fr" ? "fr" : "en"; } catch (e) { return "en"; } })();
 const FR = LANG === "fr", LANG_NAME = FR ? "Französisch" : "Englisch";
 document.documentElement.dataset.lang = LANG; document.title = LANG_NAME;
 /* ============================================================
@@ -1121,7 +1131,7 @@ const UNIT_TOPICS = FR ? Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, T
    SPEICHER
    ============================================================ */
 let KEY = KEYS[LANG];
-function readRaw(lang) { try { const s = JSON.parse(localStorage.getItem(KEYS[lang])); return s && s.units ? s : null; } catch (e) { return null; } }
+function readRaw(lang) { try { const s = JSON.parse(STORE.getItem(KEYS[lang])); return s && s.units ? s : null; } catch (e) { return null; } }
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 let state = load();
 function load() {
@@ -1156,7 +1166,8 @@ function migrate(s, own) {
   delete s.round;
   return s;
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* Speicher gesperrt (z. B. privater Modus) */ } }
+let signedOut = false, onSave = () => {};   // onSave: der Abgleich merkt sich, dass es etwas Neues gibt
+function save() { if (signedOut) return; onSave(); try { STORE.setItem(KEY, JSON.stringify(state)); } catch (e) { /* Speicher gesperrt (z. B. privater Modus) */ } }
 /* Gesamtstand eines Satzes / einer Vokabel über alle Geräte */
 function statOf(key) {
   const s = state.stats[key]; if (!s) return null;
@@ -1205,8 +1216,16 @@ function mergeBackup(data) {
   return info;
 }
 /* Sicherung eines anderen Geräts einmischen */
-function mergeState(inc) {
+/* Fortschritt gelöscht: Alles, was vorher geübt wurde, zählt nicht mehr – auch nicht aus älteren Ständen anderer Geräte */
+function dropBefore(s, at) {
+  for (const [k, v] of Object.entries(s.stats)) { for (const [dev, d] of Object.entries(v.d)) if (d.t <= at) delete v.d[dev]; if (!Object.keys(v.d).length) delete s.stats[k]; }
+  if (s.street && s.street.t <= at) delete s.street;
+}
+/* latest: Abgleich. Die zuletzt bearbeitete Fassung einer Unit gilt ganz, sonst kämen gelöschte Zeilen immer wieder. */
+function mergeState(inc, latest) {
   inc = migrate(inc, false);
+  if (inc.reset && inc.reset.t > (state.reset ? state.reset.t : 0)) state.reset = inc.reset;
+  if (state.reset && state.reset.at) { dropBefore(state, state.reset.at); dropBefore(inc, state.reset.at); }
   const info = { units: 0, words: 0, stats: 0, stories: 0 };
   // Fortschritt: pro Gerät den höheren Stand nehmen
   for (const [k, s] of Object.entries(inc.stats)) {
@@ -1224,6 +1243,7 @@ function mergeState(inc) {
     const mine = state.units.find(x => x.id === u.id) || state.units.find(x => x.name.trim().toLowerCase() === u.name.trim().toLowerCase());
     if (!mine) { state.units.push({ ...u }); info.units++; continue; }
     const newer = (u.updatedAt || 0) > (mine.updatedAt || 0);
+    if (latest && !newer && mine.updatedAt > (u.updatedAt || 0)) u.text = ""; else if (latest && newer) mine.text = "";
     const enOf = line => line.split("|")[0].split(/=|\t|;/)[0].trim().toLowerCase();
     const lines = mine.text.split("\n"); const have = new Map(lines.map((l, i) => [enOf(l), i]));
     for (const l of u.text.split("\n")) {
@@ -1231,7 +1251,7 @@ function mergeState(inc) {
       if (!have.has(k)) { lines.push(l); have.set(k, lines.length - 1); info.words++; }
       else if (newer && lines[have.get(k)] !== l) lines[have.get(k)] = l;   // neuere Fassung gewinnt
     }
-    mine.text = lines.join("\n").replace(/\n{3,}/g, "\n\n");
+    mine.text = lines.join("\n").replace(/^\n+/, latest && newer ? "" : "$&").replace(/\n{3,}/g, "\n\n");
     if (newer) { mine.name = u.name; mine.updatedAt = u.updatedAt; }
     // Status (gelernt/aktuell/noch nicht): die zuletzt gesetzte Einstellung gewinnt
     if ((u.statusAt || 0) > (mine.statusAt || 0)) { mine.status = u.status; mine.statusAt = u.statusAt; }
@@ -2146,6 +2166,12 @@ function applyCurrentUnit(n) {
   }
   save(); renderTopics(); renderUnits(); renderVocabInfo(); renderStart();
 }
+/* Felder nach dem Abgleich auf den neuen Stand bringen */
+function fillSettings() {
+  const s = state.settings, a = s.aids || {}; if (FR) fillCurUnit(); else $("curUnit").value = String(s.curUnit || 2);
+  $("count").value = String(s.count || 12); $("aidSignal").checked = a.signal !== false; $("aidReview").checked = a.review !== false;
+  $("examTime").value = String(s.examTime ?? 45); $("examSize").value = String(s.examSize || 40); $("vocabShare").value = s.vocabShare; $("vocabMix").value = s.vocabMix || "focus"; syncHintBars();
+}
 function initSettings() {
   const s = state.settings;
   if (FR) fillCurUnit(); else $("curUnit").value = String(s.curUnit || 2);
@@ -2401,6 +2427,11 @@ $("fileImport").addEventListener("change", async e => {
   try {
     const s = JSON.parse(await f.text());
     if (!s.units) throw new Error();
+    // Fortschritt von vor dem Löschen nur auf Wunsch zurückholen
+    for (const [l, p] of [["en", s], ["fr", s.fr]]) if (p && p.stats) inLang(l, () => {
+      const at = state.reset && state.reset.at; if (!at || !Object.values(p.stats).some(x => x.d && Object.values(x.d).some(d => d.t <= at))) return;
+      if (confirm(`Diese Sicherung enthält ${l === "fr" ? "französischen" : "englischen"} Fortschritt von vor dem Löschen. Wiederherstellen?`)) { state.reset = { at: 0, t: Date.now() }; save(); }
+    });
     const info = mergeBackup(s);
     selUnit = state.units[0] && state.units[0].id;
     renderUnits(); renderVocabInfo(); renderStoryList();
@@ -3579,7 +3610,7 @@ function renderStats() {
   }
   box.append(el("table", { class: "stats" }, el("thead", {}, el("tr", {}, el("th", {}, "Satz / Vokabel"), el("th", {}, "Thema"), el("th", {}, "Bilanz"))), tb));
 }
-$("btnResetStats").addEventListener("click", () => { if (confirm("Den gesamten Fortschritt in " + LANG_NAME + " auf diesem Gerät löschen?\n\nHinweis: Liest du danach eine ältere Sicherung ein, kommt deren Fortschritt wieder dazu.")) { delete state.street; state.stats = {}; state.round = 0; save(); renderStats(); } });
+$("btnResetStats").addEventListener("click", () => { if (confirm("Den gesamten Fortschritt in " + LANG_NAME + (SYNC.connected() ? " auf ALLEN verbundenen Geräten" : " auf diesem Gerät") + " löschen?\n\nAuch die Straße beginnt von vorn. Zurückholen lässt er sich nur aus einer Sicherungsdatei. Hast du eine?")) { state.reset = { at: Date.now(), t: Date.now() }; delete state.street; state.stats = {}; state.round = 0; save(); renderStats(); } });
 
 /* Sprache umschalten: laufendes Spiel oder laufende Probe erst sauber beenden, dann neu laden */
 $("lang").value = LANG;
@@ -3587,7 +3618,7 @@ $("lang").addEventListener("change", () => {
   const exam = current && current.exam && !current.checked, game = G && !G.over && G.shots;
   if ((exam || game) && !confirm(exam ? "Die Probe-Schulaufgabe ist noch nicht abgegeben. Trotzdem die Sprache wechseln? Sie wird dann als abgebrochen gezählt." : "Dein Spiel wird dabei beendet. Trotzdem die Sprache wechseln?")) { $("lang").value = LANG; return; }
   if (exam) leaveRunningExam(); if (game) burgEnd("quit");
-  save(); try { localStorage.setItem(LANG_KEY, $("lang").value); } catch (e) { /* Speicher gesperrt */ }
+  save(); SYNC.hush(); try { STORE.setItem(LANG_KEY, $("lang").value); } catch (e) { /* Speicher gesperrt */ }
   location.reload();
 });
 if (FR) {
@@ -3756,7 +3787,7 @@ const put = (w, id) => { state.street.w[w.k] = [id, Date.now()]; };
 function saveHouse(b) { state.street.h[b.id] = { d: b.d[0], ...b.look, ...(b.old ? { open: b.open } : { roof: b.roof }), t: Date.now() }; burgSave(); }
 /* Straße aus Vokabellisten und Lernstand aufbauen. Wird bei jedem Öffnen neu gerechnet. */
 function sync() {
-  if (S.quiz || S.anim) return WORDS.length > 0;
+  if (S.quiz || S.anim) return WORDS.length > 0; if (VAULT && state.vaultKey && state.vaultVersion !== VAULT.v) return false;   // Buch-Vokabeln werden gerade erst geöffnet
   const active = new Map(activeVocab().map(v => [v.en.toLowerCase(), v])), map = new Map(), all = [];
   state.units.forEach((u, i) => {
     if (u.status === "todo") return; const park = (u.grade || 6) === 5, name = unitName(u), id = (park ? "5:" : "") + name; let g = map.get(id); if (!g) map.set(id, g = { id, name, park, pos: park ? i : unitPos(u.name) ?? 900 + i, words: [] }); if (u.status === "current") g.cur = true;
@@ -3766,8 +3797,8 @@ function sync() {
   const now = Date.now(), first = !state.street, st = state.street || (state.street = { t: now, old: [...map.values()].filter(g => !g.park && !g.cur).map(g => g.id), w: {}, h: {} }); let dirty = first;
   for (const w of all) { const p = st.w[w.k], g = p && map.get(p[0].split("#")[0]); if (g) w.g = g; w.g.words.push(w); }   // eingesetzte Fenster bleiben in ihrem Haus
   for (const g of map.values()) { if (g.park) continue; const i = st.old.indexOf(g.id);
-    if (g.cur && i >= 0) { st.old.splice(i, 1); dirty = true; }
-    if (!g.cur && i < 0 && !g.words.some(w => st.w[w.k])) { st.old.push(g.id); dirty = true; } }   // übersprungene Unit: auch ungeklärt
+    if (g.cur && i >= 0) { st.old.splice(i, 1); st.ot = now; dirty = true; }
+    if (!g.cur && i < 0 && g.words.length && !g.words.some(w => st.w[w.k])) { st.old.push(g.id); st.ot = now; dirty = true; } }   // übersprungene Unit: auch ungeklärt
   UNITS = [...map.values()].filter(g => g.words.length).sort((a, b) => b.park - a.park || a.pos - b.pos);
   for (const g of UNITS) { g.old = g.park || st.old.includes(g.id); for (const w of g.words) {
     Object.assign(w, { park: g.park, old: g.old, ui: g.id, unit: g.name, b: null }); const s = statOf("v:" + w.fr), p = st.w[w.k]; let ok = !!p && (g.old || (p[0].startsWith(g.id + "#") && !p[0].endsWith("#alt")));
@@ -4079,13 +4110,168 @@ function hint() { if (!sync() || !S.hand.length) return null; const n = S.hand.l
 /* Straßen zweier Geräte zusammenlegen: das zuerst eingesetzte Fenster und die zuletzt geänderte Fassade gewinnen */
 function merge(inc) {
   if (!inc || !inc.w) return; const a = state.street; if (!a) { state.street = inc; return; }
-  if (inc.t < a.t) { a.t = inc.t; a.old = inc.old; } if (inc.seen) a.seen = true; for (const [k, p] of Object.entries(inc.w)) if (!a.w[k] || p[1] < a.w[k][1]) a.w[k] = p;
+  const io = inc.ot || 0, ao = a.ot || 0; if (io > ao || (io === ao && (inc.t < a.t || (inc.t === a.t && String(inc.old) > String(a.old))))) { a.old = inc.old; if (io) a.ot = io; } a.t = Math.min(a.t, inc.t); if (inc.seen) a.seen = true; for (const [k, p] of Object.entries(inc.w)) if (!a.w[k] || p[1] < a.w[k][1]) a.w[k] = p;
   for (const [k, h] of Object.entries(inc.h)) { const m = a.h[k], x = !m || h.t > m.t ? { ...h } : m; if (m && (m.roof || h.roof)) x.roof = true; if (m && (m.open || h.open)) x.open = true; a.h[k] = x; }
 }
 return { mini, open, hint, merge };
 })();
 
-renderTopics(); initSettings(); renderUnits(); renderVocabInfo(); renderStoryList(); renderVault(); autoUnlockVault(); showTab("ueben"); invTestLink();
+/* ============================================================
+   ABGLEICH ZWISCHEN GERÄTEN   über eine verschlüsselte Datei in einem privaten GitHub-Repository
+   Ablauf: Datei holen → entschlüsseln → mit dem eigenen Stand zusammenlegen → nur bei Änderungen zurückschreiben.
+   Der Zugangsschlüssel steht nur im Browser (Eintrag gl-abgleich), nie im Lernstand und nie in der Sicherungsdatei.
+   ============================================================ */
+const SYNC = (() => {
+  const CFG = "gl-abgleich", FILE = "stand.bin", API = "https://api.github.com/repos/", GAP = 60e3;
+  const FAIL = {
+    key: "Der GitHub-Schlüssel ist abgelaufen oder gesperrt. Bitte einen neuen eintragen.", right: "GitHub lehnt den Zugriff ab. Der Schlüssel braucht bei „Contents“ das Recht „Read and write“.",
+    repo: "Das Schließfach wurde nicht gefunden. Stimmt der Name, und gilt der Schlüssel für dieses Repository?", pub: "Dieses Repository ist öffentlich. Bitte in den GitHub-Einstellungen auf „Private“ stellen.",
+    pw: "Das Passwort passt nicht zum Stand im Schließfach. Es wurde nichts verändert.", neu: "Auf einem anderen Gerät läuft schon eine neuere Fassung. Bitte diese Seite neu laden.",
+    limit: "GitHub macht gerade eine Pause. Der Abgleich wird später nachgeholt.", net: "Keine Verbindung zu GitHub. Der Abgleich wird später nachgeholt." };
+  const oops = code => Object.assign(new Error(FAIL[code] || code), { code });
+  let cfg = null, timer = 0, run = null, merging = false, dirty = false, quiet = false, last = 0, err = null, waiting = {};
+  try { cfg = JSON.parse(STORE.getItem(CFG)); } catch (e) { /* nicht verbunden */ }
+  const keep = () => STORE.setItem(CFG, JSON.stringify(cfg));
+  /* Läuft gerade eine Übung, ein Spiel oder das Anklopfen? Dann nichts unter den Händen verändern. */
+  const busy = () => !!((current && !current.checked && !$("tab-ueben").classList.contains("hidden") && !$("exercise").classList.contains("hidden")) || (G && !G.over));
+
+  /* ---------- Was abgeglichen wird ---------- */
+  // Gleicher Inhalt = gleicher Text, egal in welcher Reihenfolge er entstanden ist
+  const canon = v => Array.isArray(v) ? "[" + v.map(x => canon(x ?? null)).join() + "]" : v && typeof v === "object" ? "{" + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ":" + canon(v[k])).join() + "}" : JSON.stringify(v ?? null);
+  const by = (l, k) => [...(l || [])].sort((a, b) => a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0);
+  // Einstellungen: die zuletzt geänderten gelten überall. Ton und Musik bleiben Sache des Geräts.
+  const shared = s => { const { burg, streetSound, ...x } = s.settings; return canon(x); };
+  function prefs(lang) {
+    const v = shared(state), p = state.prefs;
+    if (!(lang === LANG && busy()) && (!p || p.v !== v)) { state.prefs = { v, at: p ? Date.now() : Math.max(0, ...state.units.map(u => u.statusAt || 0)) }; save(); }
+    const w = waiting[lang], m = state.prefs || { v, at: 0 }; return w && w.at > m.at ? w : m;
+  }
+  function part(lang) {
+    if (lang !== LANG && !readRaw(lang)) return null;
+    return inLang(lang, () => ({ units: by(state.units.map(u => u.vault && !u.updatedAt ? { ...u, text: "" } : u), "id"),   // Buch-Vokabeln bringt jede Seite selbst mit
+      stats: state.stats, stories: by(state.stories, "id"), deleted: [...state.deleted].sort(), toggles: state.toggles, exams: by(state.exams, "t"), bonus: by(state.bonus, "t"), games: by(state.games, "t"), street: state.street, reset: state.reset, prefs: prefs(lang) }));
+  }
+  const pack = () => { merging = true; try { return canon({ f: 1, en: part("en"), fr: part("fr") }); } finally { merging = false; } };
+  function merge(inc, first) {
+    merging = true;
+    try { for (const l of ["en", "fr"]) if (inc[l]) inLang(l, () => {
+      mergeState(inc[l], !first); const p = inc[l].prefs, mine = state.prefs;
+      if (p && (!mine || p.at > mine.at || (p.at === mine.at && p.v !== mine.v && (first || p.v > mine.v)))) { if (l === LANG && busy()) waiting[l] = p; else { Object.assign(state.settings, JSON.parse(p.v)); state.prefs = { v: shared(state), at: p.at }; delete waiting[l]; save(); } }
+    }); } finally { merging = false; }
+  }
+
+  /* ---------- Verschlüsseln: 1 Byte Fassung (1 = gepackt), 12 Byte IV, dann AES-GCM ---------- */
+  const aes = () => crypto.subtle.importKey("raw", b64d(cfg.k), "AES-GCM", false, ["encrypt", "decrypt"]);
+  const pipe = async (b, s) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+  async function seal(text) {
+    let b = new TextEncoder().encode(text), z = 0; if (window.CompressionStream) { b = await pipe(b, new CompressionStream("gzip")); z = 1; }
+    const iv = crypto.getRandomValues(new Uint8Array(12)), data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aes(), b)), out = new Uint8Array(13 + data.length);
+    out[0] = z; out.set(iv, 1); out.set(data, 13); return b64e(out);
+  }
+  async function unseal(b) {
+    let d; try { d = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(1, 13) }, await aes(), b.slice(13))); } catch (e) { throw oops("pw"); }
+    if (b[0] > 1) throw oops("neu"); if (b[0]) { if (!window.DecompressionStream) throw oops("Dieser Browser ist zu alt für den Abgleich. Bitte aktualisieren."); d = await pipe(d, new DecompressionStream("gzip")); }
+    return new TextDecoder().decode(d);
+  }
+
+  /* ---------- GitHub ---------- */
+  async function api(path, opt = {}) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 30e3); let r;
+    try {
+      r = await fetch(API + cfg.repo + path, { cache: "no-store", signal: stop.signal, ...opt, headers: { Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github.object+json", "X-GitHub-Api-Version": "2022-11-28", ...opt.headers } });
+      if (r.status === 401) throw oops("key"); if (r.status === 429 || (r.status === 403 && (r.headers.get("x-ratelimit-remaining") === "0" || r.headers.get("retry-after")))) throw oops("limit"); if (r.status === 403) throw oops("right"); if (r.status >= 500) throw oops("net");
+      return { status: r.status, body: r.ok ? opt.raw ? new Uint8Array(await r.arrayBuffer()) : await r.json() : null };
+    } catch (e) { throw e.code && FAIL[e.code] ? e : oops("net"); } finally { clearTimeout(t); }
+  }
+  async function pull() {
+    const r = await api("/contents/" + FILE); if (r.status === 404) return null; if (!r.body) throw oops("net");
+    const bytes = r.body.content ? b64d(r.body.content.replace(/\s/g, "")) : (await api("/contents/" + FILE, { raw: true, headers: { Accept: "application/vnd.github.raw+json" } })).body;
+    return { sha: r.body.sha, text: await unseal(bytes) };
+  }
+  async function round(first) {
+    for (let i = 0; i < 5; i++) {
+      const far = await pull(), before = pack(), held = !!waiting[LANG];
+      if (far && (far.text !== before || (waiting[LANG] && !busy()))) { const inc = JSON.parse(far.text); if (inc.f > 1) throw oops("neu"); merge(inc, first); }
+      dirty = false; const mine = pack(); if ((mine !== before || held) && !first) refresh();
+      if (far && far.text === mine) return;
+      const r = await api("/contents/" + FILE, { method: "PUT", body: JSON.stringify({ message: "Stand", content: await seal(mine), ...(far ? { sha: far.sha } : {}) }) });
+      if (r.body) return; dirty = true; if (r.status === 404) throw oops("repo");   // 409/422: ein anderes Gerät war schneller, noch einmal holen und zusammenlegen
+      await new Promise(f => setTimeout(f, 300 + Math.random() * 700));
+    }
+    throw oops("net");
+  }
+  /* Abgleichen. Läuft schon einer, wird danach noch einmal nachgesehen. */
+  function sync() {
+    if (!cfg || !cfg.k || signedOut) return Promise.resolve(false);
+    if (run) return run.then(ok => ok && dirty ? sync() : ok);
+    clearTimeout(timer); timer = 0;
+    return run = round().then(() => { err = null; cfg.last = Date.now(); keep(); return true; }, e => { if (!e.code) console.error(e); dirty = true; err = e.code ? e : oops("net"); return false; }).then(ok => { run = null; last = Date.now(); render(); if (dirty) plan(); return ok; });
+  }
+  const stuck = () => err && ["key", "right", "repo", "pw", "neu"].includes(err.code);
+  function plan() { if (!timer && !stuck()) timer = setTimeout(() => { timer = 0; if (busy()) plan(); else sync(); }, Math.max(15e3, last + (err ? 5 : 1) * GAP - Date.now())); }
+  onSave = () => { if (merging || !cfg) return; dirty = true; plan(); };
+  function refresh() {
+    if (busy()) return; fillSettings(); renderTopics(); renderVault(); renderVocabInfo(); renderStoryList();
+    if (!document.activeElement?.closest("#tab-vokabeln")) { if (!curUnit()) selUnit = state.units[0] && state.units[0].id; renderUnits(); }
+    if (!$("tab-ueben").classList.contains("hidden")) renderStart(); if (!$("tab-statistik").classList.contains("hidden")) renderStats();
+  }
+
+  /* ---------- Verbinden und abmelden ---------- */
+  const NAMES = [KEYS.en, KEYS.fr, LANG_KEY, CFG], home = () => (location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] + "/" : "") + "trainer-stand";
+  async function connect({ repo, token, pw, stay }) {
+    token = token.replace(/\s/g, ""); repo = repo.trim().replace(/^https?:\/\/github\.com\//, "").replace(/(\.git)?\/*$/, "");
+    if (/^gh[a-z]_/.test(token)) throw oops("Das ist ein „classic“-Schlüssel. Er dürfte an alle deine Repositories. Bitte einen „Fine-grained token“ nehmen (beginnt mit github_pat_).");
+    if (!/^github_pat_\w+$/.test(token)) throw oops("Das sieht nicht nach dem ganzen Schlüssel aus. Er beginnt mit github_pat_.");
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw oops("Der Name des Schließfachs sieht so aus: name/trainer-stand");
+    const old = cfg; let k = state.vaultKey || (old && old.k);
+    if (pw) { const key = await vaultKeyFrom(pw); let content; try { content = await openVault(key); } catch (e) { throw oops("Das Passwort ist falsch."); } state.vaultKey = k = b64e(await crypto.subtle.exportKey("raw", key)); applyVault(content); }
+    if (!k) throw oops("Bitte auch das Passwort eingeben.");
+    if (run) await run;
+    try {
+      cfg = { repo, token, k }; const r = await api(""); if (!r.body) throw oops("repo"); if (!r.body.private) throw oops("pub");
+      await round(true); cfg.last = Date.now(); keep(); save();
+      if (!stay && STORE === localStorage) { for (const n of NAMES) if (localStorage.getItem(n) != null) sessionStorage.setItem(n, localStorage.getItem(n)); sessionStorage.setItem(GUEST_KEY, "1"); NAMES.forEach(n => localStorage.removeItem(n)); }
+      if (stay && STORE === sessionStorage) { for (const n of NAMES) if (sessionStorage.getItem(n) != null) localStorage.setItem(n, sessionStorage.getItem(n)); sessionStorage.clear(); }
+    } catch (e) { cfg = old; throw e.code ? e : (console.error(e), oops("Das hat nicht geklappt. Bitte noch einmal versuchen.")); }
+    signedOut = true; sessionStorage.setItem("gl-verbunden", "1"); location.reload();
+  }
+  function wipe() { signedOut = true; quiet = true; NAMES.forEach(n => { localStorage.removeItem(n); sessionStorage.removeItem(n); }); sessionStorage.removeItem(GUEST_KEY); location.reload(); }
+  async function logout() {
+    if (!confirm("Dieses Gerät abmelden?\n\nDer letzte Stand wird übertragen. Danach werden Schlüssel, Passwort, Vokabeln und Lernstand beider Sprachen aus diesem Browser gelöscht. Im Schließfach bleibt alles erhalten.")) return;
+    const box = $("syncBody"); box.textContent = "Letzter Stand wird übertragen …"; let ok = await sync(); if (ok && dirty) ok = await sync(); if (ok) return wipe();
+    box.innerHTML = ""; box.append(el("p", {}, el("b", {}, "Der letzte Stand konnte nicht übertragen werden. ")), el("p", {}, err ? err.message : "", " Wenn du jetzt abmeldest, geht verloren, was seit dem letzten Abgleich geübt wurde. Lade vorher eine Sicherung herunter."),
+      el("div", { class: "row" }, el("button", { class: "btn primary", onclick: () => $("btnExport").click() }, "Sicherung herunterladen"), el("button", { class: "btn danger", onclick: wipe }, "Trotzdem abmelden"), el("button", { class: "btn", onclick: render }, "Abbrechen")));
+  }
+
+  /* ---------- Anzeige ---------- */
+  function when(t) { const d = new Date(t), z = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); return d.toDateString() === new Date().toDateString() ? `heute um ${z} Uhr` : `am ${d.toLocaleDateString("de-DE")} um ${z} Uhr`; }
+  function form(again) {
+    const repo = el("input", { type: "text", id: "syRepo", autocomplete: "off", autocapitalize: "off", spellcheck: "false" }), token = el("input", { type: "password", id: "syToken", autocomplete: "off", placeholder: "github_pat_…" }), need = !(state.vaultKey || (cfg && cfg.k)), pw = need || (err && err.code === "pw") ? el("input", { type: "password", id: "syPw", autocomplete: "off" }) : null, stay = el("input", { type: "checkbox", id: "syStay" }), msg = el("p", { class: "symsg", "aria-live": "polite" }), go = el("button", { class: "btn primary" }, "Verbinden");
+    repo.value = cfg ? cfg.repo : home(); stay.checked = STORE === localStorage && (!!cfg || Object.keys(state.stats).length > 0);
+    const send = async e => { e.preventDefault(); go.disabled = true; msg.textContent = "Verbinde …"; try { await connect({ repo: repo.value, token: token.value || (cfg ? cfg.token : ""), pw: pw ? pw.value : "", stay: stay.checked }); } catch (x) { msg.textContent = "✘ " + x.message; go.disabled = false; } };
+    return el("form", { class: "syform", onsubmit: send }, el("label", {}, el("b", {}, "GitHub-Schlüssel"), token), pw ? el("label", {}, el("b", {}, "Passwort der Buch-Vokabeln"), pw) : null, el("label", {}, el("b", {}, "Schließfach (Repository)"), repo),
+      el("label", { class: "sycheck" }, stay, el("span", {}, "Auf diesem Gerät angemeldet bleiben", el("small", { class: "muted" }, "Zu Hause anhaken. Am fremden Computer nicht: Dann ist alles weg, sobald der Tab geschlossen wird."))), el("div", { class: "row" }, go, again ? el("button", { type: "button", class: "btn", onclick: render }, "Abbrechen") : null), msg);
+  }
+  function render() {
+    const box = $("syncBody"), note = $("syncNote"), bad = cfg && stuck(); note.classList.toggle("hidden", !bad); if (bad) note.textContent = "Der Abgleich zwischen den Geräten pausiert. Üben geht normal weiter. Bitte unter ⚙ Eltern nachsehen.";
+    if (box.querySelector("form") && box.contains(document.activeElement)) return; box.innerHTML = "";
+    if (!window.crypto?.subtle) { box.append(el("p", { class: "muted" }, "Der Abgleich geht nur über die Internet-Adresse (https://…).")); return; }
+    if (!cfg) { box.append(el("p", { class: "muted" }, "Lernstand, Straße und Einstellungen beider Sprachen auf allen Geräten gleich halten, ohne Sicherungsdateien zu verschicken. Der Stand liegt verschlüsselt in einem privaten GitHub-Repository. Was auf diesem Gerät schon geübt wurde, bleibt erhalten."), el("button", { class: "btn primary", onclick: e => e.target.replaceWith(form()) }, "Abgleich einrichten")); return; }
+    box.append(el("p", {}, el("b", {}, bad ? "✘ Abgleich pausiert. " : err ? "Verbunden, wartet. " : "✔ Verbunden. "), err ? err.message + " " : "", cfg.last ? `Zuletzt abgeglichen ${when(cfg.last)}.` : ""));
+    if (STORE === sessionStorage) box.append(el("p", { class: "muted" }, "Nur für diesen Besuch angemeldet. Nach dem Üben bitte abmelden."));
+    if (bad) box.append(form());
+    box.append(el("div", { class: "row" }, el("button", { class: "btn", id: "syNow", onclick: async e => { e.target.disabled = true; e.target.textContent = "Gleiche ab …"; err = null; await sync(); render(); } }, "Jetzt abgleichen"), bad ? null : el("button", { class: "btn", onclick: () => { box.innerHTML = ""; box.append(form(true)); } }, "Schlüssel ändern"), el("button", { class: "btn", id: "syOut", onclick: logout }, "Dieses Gerät abmelden")));
+  }
+  function start() {
+    render(); if (sessionStorage.getItem("gl-verbunden")) { sessionStorage.removeItem("gl-verbunden"); showTab("eltern"); } sync();
+    document.addEventListener("visibilitychange", () => { if (document.hidden ? dirty : Date.now() - last > GAP) sync(); });
+    addEventListener("online", () => sync());
+    addEventListener("beforeunload", e => { if (STORE === sessionStorage && cfg && dirty && !quiet) e.preventDefault(); });
+  }
+  return { start, sync, connected: () => !!cfg, hush: () => { quiet = true; } };
+})();
+
+renderTopics(); initSettings(); renderUnits(); renderVocabInfo(); renderStoryList(); renderVault(); autoUnlockVault(); showTab("ueben"); invTestLink(); SYNC.start();
 </script>
 </body>
 </html>
