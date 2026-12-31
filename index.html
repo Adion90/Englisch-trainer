@@ -154,6 +154,8 @@
   .sthead, .oldbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin: 0 0 12px; } .sthead h2 { margin: 0; font-size: 1.3rem; }
   #stCard, #stTray { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 14px 18px; margin-top: 12px; } #stTray { background: #fff8e8; border-color: #ecd9a8; } #stCard > .row { margin: 10px 0; } #stCard .muted, #stTray .muted { color: #5d6975; } #stCard .intro { margin: 8px 0 12px; padding-left: 20px; }
   #tab-strasse .wfr { font-size: 1.35rem; font-weight: 700; } #tab-strasse .newhouse { color: var(--ok); font-weight: 700; } #tab-strasse .say { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } #tab-strasse .say input { flex: 1 1 200px; min-width: 0; font-size: 1.1rem; }
+  .resrow { display: flex; gap: 16px; align-items: center; } .resrow > div { min-width: 0; } .por { flex: none; background: linear-gradient(#d3e9f7, #fdf0d8 78%, #ded6c6 78%); border-radius: 10px; } #tab-strasse .satz { font-size: 1.1rem; margin: 8px 0; } .dekos .btn { display: flex; flex-direction: column; align-items: center; min-width: 118px; } .dekos .btn[aria-pressed=true] { border-color: #c98a1c; background: #fff1cd; } .etappen { list-style: none; padding: 0; margin: 6px 0 0; color: #5d6975; } .etappen .da { color: var(--ok); } .etappen .nx { color: var(--ink); font-weight: 600; } #stFolkBar { justify-content: flex-start; }
+  .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin: 6px 0; } .alb { font: inherit; font-size: .88rem; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; cursor: pointer; text-align: center; } .alb.zu { background: transparent; border-style: dashed; }
   .wins, .shops { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .win { font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; min-width: 104px; max-width: 190px; padding: 10px 12px 8px; background: #fff; border: 2px solid var(--line); border-radius: 10px; cursor: pointer; } .win[aria-pressed=true] { border-color: #c98a1c; background: #fff1cd; }
   .win .pane { width: 26px; height: 34px; margin-bottom: 6px; border: 3px solid #8a5a30; background: linear-gradient(#8a5a30,#8a5a30) center/2px 100% no-repeat, linear-gradient(#8a5a30,#8a5a30) 0 34%/100% 2px no-repeat, #ffd566; } .shops .btn { display: flex; flex-direction: column; align-items: center; min-width: 130px; } .shopic { font-size: 2rem; line-height: 1.3; }
   #tab-strasse .lab { min-width: 112px; } #tab-strasse .dot { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #9aa5b3; cursor: pointer; padding: 0; } #tab-strasse .dot[aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink); } #tab-strasse .folk { padding: 7px 12px; } #tab-strasse .folk[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -221,7 +223,8 @@
   <!-- MEINE STRASSE -->
   <section id="tab-strasse" class="hidden">
     <div class="sthead"><h2>Meine Straße</h2><button class="btn" id="stBack" type="button">← Zurück</button></div>
-    <div class="oldbar" id="stOldBar"><span class="muted" id="stOldText"></span><button class="btn" id="stOldBtn" type="button">Frühere Wörter nachsehen</button></div>
+    <div class="oldbar" id="stOldBar"><span class="muted" id="stOldText"></span></div>
+    <div class="oldbar" id="stFolkBar"><button class="btn" id="stFolk" type="button"></button><button class="btn hidden" id="stDeko" type="button"></button></div>
     <div class="frame"><canvas id="stStreet" tabindex="0"></canvas><button class="btn" id="stNight" type="button" aria-pressed="false">Abend</button><button class="btn" id="stSound" type="button">Ton aus</button><button class="arrow" id="stLeft" type="button" aria-label="Nach links">‹</button><button class="arrow" id="stRight" type="button" aria-label="Nach rechts">›</button></div>
     <div id="stCard" class="hidden" aria-live="polite"></div>
     <div id="stTray" class="hidden" aria-live="polite"></div>
@@ -421,7 +424,7 @@
       <ul>
         <li><b>Für die Tochter:</b> Startseite <b>🏠 Üben</b> – „Heute üben“, „Geschichte“, „Fehler wiederholen“ oder „Probe-Schulaufgabe“. Mehr muss sie nicht einstellen.</li>
         <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck mit 30 Wörtern pro Spiel. Die Wörter werden jedes Mal neu ausgelost: aus der aktuellen Unit und nur solche, die noch nicht sitzen. Sind dort weniger als 30 übrig, kommen Wörter aus der Unit davor dazu. Bis zu 10 der 30 sind ältere Wörter: zuerst solche, die aus der vorigen Unit noch offen sind, dann Auffrischungen. Was sitzt, wird nach 7 Tagen wieder abgefragt, danach in immer größeren Abständen. Was im Unterricht noch nicht dran war, unter <b>Eltern → Vokabeln → ☑ Auswahl</b> abwählen. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Wörter aus älteren Units sitzen im Spiel sofort, wenn der allererste Versuch stimmt und die Wortliste vorher nicht angesehen wurde. Ab 2000 Punkten gibt es ein 2-Minuten-Bonusspiel ohne Vokabeln, höchstens einmal pro Spiel.</li>
-        <li><b>🏘 Meine Straße</b> (oben auf der Startseite): Jedes Wort, das sitzt, wird ein Fenster, das sie selbst einsetzt. Häuser mit geschlossenen Läden und Knospen im Park sind Wörter aus früheren Units, bei denen noch offen ist, ob sie sie kann. Beim Anklopfen wird jedes einmal abgefragt: gleich gewusst sitzt sofort, sonst kommt es in die Übungen. Geht irgendwo das Licht aus, war das Wort zuletzt falsch.</li>
+        <li><b>🏘 Meine Straße</b> (oben auf der Startseite): Jedes Wort, das sitzt, wird ein Fenster, das sie selbst einsetzt. Häuser mit geschlossenen Läden und Knospen im Park sind Wörter aus früheren Units, die noch nicht sitzen. Sie kommen nach und nach in der Burgverteidigung dran, erst die 6., dann die 5. Klasse: gleich gewusst sitzt sofort, sonst zählt dreimal in Folge. Ist ein Haus fertig, zieht ein Bewohner ein. Geht irgendwo das Licht aus, war das Wort zuletzt falsch.</li>
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Sprache:</b> Oben links zwischen Englisch und Französisch wählen. Vokabeln, Fortschritt, Einstellungen und Bestenlisten sind getrennt; das Passwort und die Sicherungsdatei gelten für beide.</li>
@@ -2537,18 +2540,17 @@ function burgNewest() {
     for (const v of shuffle(parseUnit(u))) { const k = v.en.toLowerCase(); if (!isOff(v) && !seen.has(k)) { seen.add(k); v.current = u.status === "current"; out.push(v); } }
   return out;
 }
-/* Zuerst bis zu 10 ältere Wörter: offene aus früheren Units (jüngste Unit zuerst, darin die mit Fehlern zuerst; nie geübte nur,
-   wenn die Unit schon mindestens zur Hälfte geübt ist), danach fällige Auffrischungen (aktuelle Unit zuerst, dann die am längsten nicht geübten).
+/* Zuerst bis zu 10 ältere Wörter: 3 Plätze für fällige Auffrischungen (aktuelle Unit zuerst, dann die am längsten nicht geübten), der Rest für offene
+   aus früheren Units: 6. Klasse vor 5. Klasse, jüngste Unit zuerst, darin erst die mit Fehlern, dann angefangene, dann nie geübte. Was eine Seite nicht braucht, bekommt die andere.
    Hat die aktuelle Unit nur noch wenige offene, rücken ältere offene ohnehin nach; dann bleiben die 10 Plätze den Auffrischungen.
    Genau 30: zufällige aus der neuesten Unit, die noch nicht sitzen; hat sie zu wenige, kommt die nächste Unit dazu. Reicht das nicht, kommen die am längsten nicht geübten dazu. */
 function burgPick() {
   const stat = v => statOf("v:" + v.en), all = burgNewest(), day = v => Math.floor(stat(v).t / 864e5);
   const due = all.filter(v => isDue(stat(v))).sort((a, b) => b.current - a.current || day(a) - day(b));
-  const units = [...new Set(all.map(v => v.unit))], begun = new Set(units.filter(n => { const vs = all.filter(v => v.unit === n); return vs.filter(v => stat(v)).length * 2 >= vs.length; }));
-  const err = v => stat(v) && stat(v).w ? 1 : 0;
-  const rest = all.filter(v => !v.current && !sits(stat(v)) && (stat(v) || begun.has(v.unit))).sort((a, b) => units.indexOf(a.unit) - units.indexOf(b.unit) || err(b) - err(a));
+  const units = [...new Set(all.map(v => v.unit))], art = v => !stat(v) ? 0 : stat(v).w ? 2 : 1;
+  const rest = all.filter(v => !v.current && !sits(stat(v))).sort((a, b) => units.indexOf(a.unit) - units.indexOf(b.unit) || art(b) - art(a));
   const now = all.filter(v => v.current && !sits(stat(v))), free = Math.max(0, BURG.words - BURG.fresh - now.length);
-  const old = [...rest.slice(0, Math.max(0, BURG.fresh - free)), ...due].slice(0, BURG.fresh);
+  const old = [...rest.slice(0, Math.max(0, BURG.fresh - Math.min(3, due.length) - free)), ...due].slice(0, BURG.fresh);
   const open = [...[...new Set([...now, ...rest, ...all.filter(v => !sits(stat(v)))])].filter(v => !old.includes(v)).slice(0, BURG.words - old.length), ...old];
   if (open.length < BURG.words) open.push(...all.filter(v => sits(stat(v)) && !old.includes(v)).sort((a, b) => stat(a).t - stat(b).t).slice(0, BURG.words - open.length));
   return open;
@@ -2580,7 +2582,7 @@ function burgSetup() {
   if (!list.length) { alert("Hier gibt es noch keine Vokabeln."); return null; }
   V = null; $("burgCanvas").classList.remove("space");
   G = { words: list.map((v, i) => ({ v, miss: 0, wrong: 0, syn: new Set(), kind: i % 4, hue: (i * 67 + 10) % 360, lane: i % 3, off: (i * 43) % 110, x: 980, was: sits(statOf("v:" + v.en)), tier: burgTier(v) })),
-    queue: [], lives: BURG.lives, score: 0, bank: 0, combo: 0, best: 0, shots: 0, hits: 0, locked: true, over: false, bonusDone: false, fx: [], ball: null, shake: 0, recoil: 0, ruin: null, start: Date.now() };
+    queue: [], lives: BURG.lives, score: 0, bank: 0, combo: 0, best: 0, shots: 0, hits: 0, locked: true, over: false, bonusDone: false, fx: [], ball: null, shake: 0, recoil: 0, ruin: null, start: Date.now(), folk: STREET.folk() };
   G.queue = [...G.words];
   $("burgMenu").classList.add("hidden"); $("burgGame").classList.remove("hidden");
   burgHud(); burgRun(); burgTune(); return pick;
@@ -2843,6 +2845,7 @@ function burgCastle(c, lvl, t, still, recoil, hero) {
   R(39, 30, 3, 44, "#6b4a2f"); const wv = still ? 0 : Math.sin(t * 4) * 4;
   if (FR) { const e = lvl >= 4 ? 66 : 82, q = a => 32 + (a - 42) * .12; ["#2450a4", "#f7f7f7", "#d3303a"].forEach((f, i) => { const a = 42 + (e - 42) * i / 3, b = 42 + (e - 42) * (i + 1) / 3; P([[a, q(a) + wv * i / 3], [b, q(b) + wv * (i + 1) / 3], [b, q(b) + 21 + wv * (i + 1) / 3], [a, q(a) + 21 + wv * i / 3]], f); }); }
   else if (lvl >= 4) P([[42, 32], [66, 36 + wv], [58, 42], [68, 46 + wv], [42, 50]], "#b03636"); else P([[42, 32], [82, 40 + wv], [42, 52]], "#d64545");
+  burgFenster(c, t, still);
   if (lvl >= 3) P([[131, 208], [116, 214], [108, 230], [114, 246], [124, 250], [131, 258]], "#4b515d");
   if (lvl >= 4) { P([[68, 84], [68, 108], [58, 100], [54, 84]], "#4b515d"); P([[0, 196], [14, 206], [10, 226], [0, 232]], "#4b515d"); }
   c.lineJoin = "round"; c.lineCap = "round";
@@ -2955,19 +2958,47 @@ const BURG_EVENTS = [
   } },
 ];
 function burgLife(c, dt, t, lvl) {
-  const events = FR ? BURG_EVENTS_FR : BURG_EVENTS;
+  const mine = BURG_FOLK.filter(e => G.folk.length >= e.min), events = [...(FR ? BURG_EVENTS_FR : BURG_EVENTS), ...mine];
   if (calm()) return;
   const { O } = burgPen(c), L = G.life || (G.life = { wait: 9, bag: [], ev: null });
   if (!FR) for (let i = 0; i < 3; i++) { const p = (t * .11 + i / 3) % 1; c.globalAlpha = .34 * (1 - p); O(460 + p * 16 + Math.sin(t * .6 + i) * 2, 133 - p * 34, 2.5 + p * 6, 2.5 + p * 5, lvl > 2 ? "#6f7480" : "#f2f5f8"); }   // Rauch über der Stadt
   c.globalAlpha = 1;
   if (!L.ev) {
     if ((L.wait -= dt) > 0) return;
-    if (!L.bag.length) { L.bag = shuffle(events.map((_, i) => i)); if (L.bag.at(-1) === L.last) L.bag.reverse(); }
-    L.last = L.bag.pop(); L.ev = { k: L.last, s: 0, dir: Math.random() < .5 ? 1 : -1 };
+    if (!L.bag.length) { L.bag = shuffle(events.map((_, i) => i)); if (L.bag.at(-1) === L.last) L.bag.reverse(); if (L.last === undefined && mine.length) { const i = events.indexOf(mine[0]); L.bag = [...L.bag.filter(x => x !== i), i]; } }
+    L.last = L.bag.pop(); L.ev = { E: events[L.last], s: 0, dir: Math.random() < .5 ? 1 : -1 };
   }
-  const e = L.ev, E = events[e.k]; e.s += dt;
+  const e = L.ev, E = e.E; e.s += dt;
   if (e.s >= E.dur) { L.ev = null; L.wait = 12 + Math.random() * 6; return; }   // Dauer + Pause ergibt etwa 30 Sekunden Abstand
   E.draw(c, e.s, t, e);
+}
+/* ---------- Bewohner auf der Burg: rein zum Anschauen, ohne Einfluss auf das Spiel ---------- */
+const burgWho = (e, i = 0) => { e.who ||= (G.life.n = (G.life.n || 0) + 1) === 1 ? [...G.folk] : shuffle([...G.folk]); return e.who[i % e.who.length]; };   // zuerst kommt, wer zuletzt eingezogen ist
+/* Kommt über den Hügel, bleibt stehen, tut etwas aus dem Beruf, geht weiter */
+function burgWalk(c, r, s, t, dir, stop, delay = 0) {
+  const u = s - delay; if (u < 0) return; const v = 58, a = Math.abs(stop - (dir > 0 ? 100 : 930)) / v, d = u < a ? u * v : u < a + 6 ? a * v : (u - 6) * v, x = dir > 0 ? 100 + d : 930 - d; if (x < 96 || x > 935) return;
+  const work = u >= a && u < a + 6; STREET.drawRes(c, r, x, burgHill(x) + 8, .31, t + delay, { walk: !work, work });
+}
+const BURG_FOLK = [
+  { name: "Spaziergang", min: 1, dur: 21, draw(c, s, t, e) { burgWalk(c, burgWho(e), s, t, e.dir, e.stop ||= 620 + Math.random() * 130); } },
+  { name: "Treffen", min: 2, dur: 28, draw(c, s, t, e) { const m = e.stop ||= 640 + Math.random() * 90; burgWalk(c, burgWho(e), s, t, 1, m - 26); burgWalk(c, burgWho(e, 1), s, t, -1, m + 26, Math.max(0, (m - 126 - (904 - m)) / 58)); } },
+  { name: "Umzug", min: 4, dur: 24, draw(c, s, t, e) { const n = Math.min(6, G.folk.length); for (let i = 0; i < n; i++) { const p = s * 52 - i * 46, x = e.dir > 0 ? 100 + p : 930 - p; if (p > 0 && x > 96 && x < 935) STREET.drawRes(c, burgWho(e, i), x, burgHill(x) + 8, .3, t + i * .4, { walk: true, work: i % 2 === 0, solo: true }); } } },
+  { name: "Am Fenster", min: 1, dur: 13, window: true, draw(c, s, t, e) { burgWho(e); } },
+  { name: "Fest", min: 3, dur: 24, window: true, draw(c, s, t, e) { burgWho(e); } },
+];
+/* Großes Burgfenster unter der Kanone. Sonst dunkel mit Kerze, bei Besuch hell. */
+function burgFenster(c, t, still) {
+  if (!G || !G.folk || !G.folk.length) return; const { O, R, P } = burgPen(c), L = G.life && G.life.ev, ev = L && L.E && L.E.window ? L : null, fest = ev && ev.E.name === "Fest", x = 76, y = 160, w = 50, h = 54, on = ev ? Math.max(0, Math.min(1, ev.s * 1.5, (ev.E.dur - ev.s) * 1.5)) : 0;
+  const form = g => { c.beginPath(); c.moveTo(x - g, y + h + g); c.lineTo(x - g, y + 14); c.quadraticCurveTo(x - g, y - g, x + w / 2, y - g); c.quadraticCurveTo(x + w + g, y - g, x + w + g, y + 14); c.lineTo(x + w + g, y + h + g); c.closePath(); };
+  form(4.5); c.fillStyle = "#6f7683"; c.fill(); c.save(); form(0); c.fillStyle = "#39415c"; c.fill(); c.clip(); O(x + 9, y + 38, 9, 9, "rgba(255,200,90,.28)"); O(x + 9, y + 35, 1.8, 3.4, "#ffd97a"); R(x + 7.4, y + 38, 3.2, 8, "#fff4dc");
+  if (on > 0) { c.globalAlpha = on; R(x, y, w, h, fest ? "#ffcf6b" : "#ffe19a"); if (fest) { const cols = ["#ff8fb0", "#8fd0ff", "#a8f0a0"]; if (!still) for (let i = 0; i < 3; i++) { c.globalAlpha = on * .4; O(x + w / 2 + Math.sin(t * 1.7 + i * 2.1) * 20, y + 20 + Math.cos(t * 1.3 + i * 2) * 16, 11, 11, cols[i]); } c.globalAlpha = on;
+      for (let i = 0; i < 3; i++) { const j = still ? 0 : Math.abs(Math.sin(t * 5 + i * 1.1)) * 5; STREET.drawRes(c, burgWho(ev, i + Math.floor(ev.s / 8) * 3), x + 8 + i * 17, y + h + 13 - j, .3, t + i, { solo: true, wave: (Math.floor(t) + i) % 2 === 0 }); }
+      for (let i = 0; i < 7; i++) P([[x + i * 7.2, y + 5 + Math.sin(i / 5 * Math.PI) * 3], [x + 7 + i * 7, y + 5 + Math.sin((i + 1) / 5 * Math.PI) * 3], [x + 3.5 + i * 7, y + 13]], ["#d3303a", "#2450a4", "#2f7a55"][i % 3]); }
+    else STREET.drawRes(c, burgWho(ev), x + w / 2 - 3, y + h + 16, .4, t, { solo: true, wave: ev.s < 4 || ev.s > 9, work: ev.s >= 4 && ev.s <= 9 }); }
+  c.restore(); R(x - 7, y + h + 1, w + 14, 5, "#8d94a1"); if (!on) { R(x + w / 2 - 1.3, y, 2.6, h, "#59606e"); R(x, y + 20, w, 2.6, "#59606e"); }
+  if (fest && !still) { const cols = ["#d3303a", "#ffb02e", "#2450a4", "#2f7a55"]; c.globalAlpha = on;
+    for (let i = 0; i < 12; i++) { const a = q => [2 + q * 10.6, 152 + Math.sin(q / 12 * Math.PI * 3) ** 2 * 6]; if (i > 7) break; const [p, q] = [a(i), a(i + 1)]; P([p, q, [(p[0] + q[0]) / 2, p[1] + 11]], cols[i % 4]); }
+    for (let i = 0; i < 4; i++) { const q = (t * .3 + i / 4) % 1; c.globalAlpha = on * Math.sin(q * Math.PI); c.font = "bold 19px system-ui"; c.textAlign = "center"; c.lineWidth = 3.5; c.strokeStyle = "#fff"; c.fillStyle = cols[i]; const nx = x + w + 6 + q * 34 + Math.sin(t * 2 + i) * 5, ny = y + 26 - q * 26 + i % 2 * 12; c.strokeText(i % 2 ? "♪" : "♫", nx, ny); c.fillText(i % 2 ? "♪" : "♫", nx, ny); } c.globalAlpha = 1; }
 }
 /* Kurzes Wackeln des ganzen Bildes; leicht vergrößert, damit am Rand nichts leer bleibt */
 function burgShake(c, s, t, h) {
@@ -3717,7 +3748,7 @@ function roofEN(c, b, x, top, w, n, t) {
 function person(c, x, y, o, t) {
   const ink = "#23170d", still = calm(), b = still ? 0 : Math.sin(t * 2 + x) * 1.2, talk = o.talk && !still ? Math.abs(Math.sin(t * 13)) : 0, { O } = burgPen(c), shape = (f, fill) => { c.beginPath(); f(); c.fillStyle = fill; c.fill(); c.strokeStyle = ink; c.lineWidth = 2.6; c.lineJoin = "round"; c.stroke(); };
   c.save(); c.translate(x, y); c.scale(o.s || 1, o.s || 1); O(0, 0, 32, 6, "rgba(0,0,0,.16)");
-  for (const s of [-1, 1]) { burgLine(c, [[s * 9, -34], [s * 10, -5]], ink, 12); burgLine(c, [[s * 9, -34], [s * 10, -5]], o.legs, 7.6); shape(() => c.ellipse(s * 12, -4, 10, 5.4, 0, 0, 7), o.shoes || "#3a2c2a"); }
+  for (const s of [-1, 1]) { const k = o.walk ? Math.sin(t * 9) * s : 0, fx = s * 10 + k * 8, fy = -5 - Math.max(0, k) * 6; burgLine(c, [[s * 9, -34], [fx, fy]], ink, 12); burgLine(c, [[s * 9, -34], [fx, fy]], o.legs, 7.6); shape(() => c.ellipse(fx + s * 2, fy + 1, 10, 5.4, 0, 0, 7), o.shoes || "#3a2c2a"); }
   c.translate(0, b); const arm = (s, hx, hy) => { for (const [col, lw] of [[ink, 12], [o.top, 7.6]]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); c.moveTo(s * 18, -78); c.quadraticCurveTo(s * 33, -64, hx, hy); c.stroke(); } shape(() => c.ellipse(hx, hy, 6, 6, 0, 0, 7), o.skin); };
   if (!o.front) { arm(-1, -30, -48 + (o.wave ? -46 + Math.sin(t * 8) * 5 : 0)); arm(1, 30, -48); }
   if (o.dress) shape(() => { c.moveTo(-17, -86); c.lineTo(17, -86); c.lineTo(30, -26); c.quadraticCurveTo(0, -18, -30, -26); c.closePath(); }, o.top); else shape(() => c.roundRect(-21, -88, 42, 58, 13), o.top);
@@ -3787,7 +3818,7 @@ const put = (w, id) => { state.street.w[w.k] = [id, Date.now()]; };
 function saveHouse(b) { state.street.h[b.id] = { d: b.d[0], ...b.look, ...(b.old ? { open: b.open } : { roof: b.roof }), t: Date.now() }; burgSave(); }
 /* Straße aus Vokabellisten und Lernstand aufbauen. Wird bei jedem Öffnen neu gerechnet. */
 function sync() {
-  if (S.quiz || S.anim) return WORDS.length > 0; if (VAULT && state.vaultKey && state.vaultVersion !== VAULT.v) return false;   // Buch-Vokabeln werden gerade erst geöffnet
+  if (S.anim) return WORDS.length > 0; if (VAULT && state.vaultKey && state.vaultVersion !== VAULT.v) return false;   // Buch-Vokabeln werden gerade erst geöffnet
   const active = new Map(activeVocab().map(v => [v.en.toLowerCase(), v])), map = new Map(), all = [];
   state.units.forEach((u, i) => {
     if (u.status === "todo") return; const park = (u.grade || 6) === 5, name = unitName(u), id = (park ? "5:" : "") + name; let g = map.get(id); if (!g) map.set(id, g = { id, name, park, pos: park ? i : unitPos(u.name) ?? 900 + i, words: [] }); if (u.status === "current") g.cur = true;
@@ -3802,7 +3833,7 @@ function sync() {
   UNITS = [...map.values()].filter(g => g.words.length).sort((a, b) => b.park - a.park || a.pos - b.pos);
   for (const g of UNITS) { g.old = g.park || st.old.includes(g.id); for (const w of g.words) {
     Object.assign(w, { park: g.park, old: g.old, ui: g.id, unit: g.name, b: null }); const s = statOf("v:" + w.fr), p = st.w[w.k]; let ok = !!p && (g.old || (p[0].startsWith(g.id + "#") && !p[0].endsWith("#alt")));
-    if (!ok && g.old && sits(s) && (first || g.park || !s.w)) { put(w, w.ui + "#alt"); ok = dirty = true; }   // auf Anhieb gewusst: das Licht geht von selbst an
+    if (!ok && g.old && sits(s) && (first || g.park)) { put(w, w.ui + "#alt"); ok = dirty = true; }   // beim ersten Öffnen und im Park von selbst, sonst setzt sie das Fenster ein
     w.sits = ok || sits(s); w.wait = !ok && sits(s); w.off = ok && !!s && !s.streak; w.seen = !w.sits && !!s; } }
   UNITS.forEach(g => WORDS.push(...g.words)); OLD = WORDS.filter(w => w.old);
   plan(st); S.hand = [...WORDS.filter(w => w.wait && !w.old), ...WORDS.filter(w => w.wait && w.old)]; S.sel = S.hand[0] || null; if (dirty) burgSave(); return true;
@@ -3823,7 +3854,7 @@ function plan(st) {
   for (const g of UNITS) { if (g.park) continue; const ws = g.words, unit = g.name; PLOTS.push({ kind: "sign", x: x - 40, w: 60, unit }); x += 34;
     const n = Math.max(1, Math.round(ws.length / PER)), list = g.old ? Array.from({ length: n }, (_, k) => ({ k, words: ws.slice(Math.round(k * ws.length / n), Math.round((k + 1) * ws.length / n)) })) : sizes(g, st).map(s => ({ k: s.k, words: Array(s.cap).fill(null), got: s.got }));
     list.forEach((s, k) => { const id = g.id + "#" + s.k, r = st.h[id] || {}, cols = s.words.length > 9 ? 4 : 3, d = HOUSES.find(d => d[0] === r.d) || (g.old || s.got.length ? HOUSES[h % HOUSES.length] : null);
-      const b = { kind: "house", id, ui: g.id, old: g.old, open: !!r.open, words: s.words, got: s.got || [], cols, x, w: cols * COL + 18, d, look: null, roof: g.old || !!r.roof, roofT: 0, i: h, unit }; if (d) { giveLook(b); if (r.wall) b.look = { wall: r.wall, awn: r.awn, who: FOLK[r.who] ? r.who : b.look.who }; }
+      const b = { kind: "house", id, ui: g.id, old: g.old, open: !!r.open, words: s.words, got: s.got || [], cols, x, w: cols * COL + 18, d, look: null, roof: g.old || !!r.roof, roofT: 0, i: h, unit }; if (d) { giveLook(b); if (r.wall) b.look = { wall: r.wall, awn: r.awn, who: FOLK[r.who] ? r.who : b.look.who }; if (DEKO[r.deco]) b.look.deco = r.deco; }
       if (g.old) s.words.forEach(w => { w.home = w.b = b; }); else b.got.forEach(w => { w.b = b; }); PLOTS.push(b); x += b.w + (k % 2 ? 34 : 5); if (k % 2) PLOTS.push({ kind: k % 4 === 1 ? "tree" : FR ? "lamp" : ["phone", "lamp", "post"][(k - 3) / 4 % 3], x: x - 19, w: 0 }); h++; });
     const ui = FR ? g.pos - 1 : EN_POS.indexOf(g.pos); if (SIGHTS[ui]) { PLOTS.push({ kind: "sight", x: x + 14, w: 170, ui, g: g.id, unit, words: ws, old: g.old }); x += 250; } else x += 60;
   }
@@ -3831,41 +3862,14 @@ function plan(st) {
   houses = PLOTS.filter(p => p.kind === "house"); newHouses = houses.filter(b => !b.old); oldHouses = houses.filter(b => b.old);
 }
 
-/* ---------- Frühere Wörter: anklopfen ----------
-   Gleiche Regel wie im Burgspiel: beim allerersten Versuch ohne Hilfe gewusst = sitzt sofort. Sonst wird es normal geübt. */
-const sentence = v => { const s = FR ? (burgSlot(v) || { sent: "" }).sent : v.ex ? parseGaps(vocabItem(v).text).map(p => typeof p === "string" ? p : "_____").join("") : ""; return s.includes("_____") && !s.startsWith("„") ? s : ""; };
-/* Antwortfeld für ein Wort. onEnd(gewusst, mit Hilfe, Eingabe) */
-function askWord(w, text, onEnd) {
-  let help = false; const said = new Set(), inp = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", lang: LANG, "aria-label": `Wort auf ${LANG_NAME} für ${w.de}`, placeholder: `auf ${LANG_NAME}` }), msg = el("div", { class: "muted", "aria-live": "polite" }, text), s = sentence(w.v);
-  const send = e => { e.preventDefault(); const n = burgNorm(inp.value); if (!n) { msg.textContent = `Schreib das Wort auf ${LANG_NAME} oder tippe auf „Weiß ich nicht“.`; return; }
-    const r = FR ? burgJudge(w.v, inp.value) : burgMatches(w.v, inp.value) ? "ok" : ""; if (r === "ok") return onEnd(true, help, inp.value.trim());
-    const soft = BURG_SOFT[r] || []; if (soft.some(k => !said.has("#" + k))) { soft.forEach(k => said.add("#" + k)); help = true; msg.textContent = "Fast! " + soft.map(k => FR_NOTE[k]).join(" "); return; }
-    if (!soft.length && !said.has(n) && burgSynonym(w.v, inp.value)) { said.add(n); help = true; msg.textContent = "Das stimmt auch! Gesucht ist hier aber ein anderes Wort."; inp.select(); return; }
-    onEnd(false, help, inp.value.trim()); };
-  setTimeout(() => inp.focus({ preventScroll: true }), 0);
-  return [el("div", { class: "wfr" }, w.de), s ? el("div", { lang: LANG }, s) : null, el("form", { class: "say", onsubmit: send }, inp, el("button", { class: "btn primary" }, "Prüfen"), el("button", { type: "button", class: "btn", onclick: () => onEnd(false, help, "") }, "Weiß ich nicht")), FR ? accentBar(() => inp) : null, msg];
-}
+/* Ein Wort zum Ansehen */
 const solution = (w, said) => [el("div", { class: "wfr", lang: LANG }, w.fr), el("div", {}, w.de), said ? el("div", { class: "muted" }, `Du hast geschrieben: ${said}`) : null, w.ex ? el("div", { class: "muted", lang: LANG }, w.ex) : null];
-const nextOld = () => [...oldHouses].reverse().find(b => b.words.some(unklar)) || PLOTS.filter(p => p.kind === "oak").reverse().find(p => p.words.some(unklar));
-function knock(p, first) {
-  finishAnim(); const list = [...(first ? [first] : []), ...shuffle(p.words.filter(w => unklar(w) && w !== first))].slice(0, 5); if (!list.length) return; S.quiz = { p, list, i: 0, good: 0, last: "" }; goTo(p.kind === "oak" ? p.x : p.x + p.w / 2); $("stTray").classList.add("hidden"); quizCard();
-}
-function quizCard() {
-  const Q = S.quiz, w = Q.list[Q.i], tree = Q.p.kind === "oak"; if (!w) return quizEnd(); const step = () => { Q.i++; quizCard(); };
-  card(el("div", { class: "muted" }, `${tree ? "Park, " : ""}${Q.p.unit}: Wort ${Q.i + 1} von ${Q.list.length}`), ...askWord(w, Q.last || "Nur einmal nachsehen, ob du es noch weißt.", (right, help, said) => {
-    recordStat(vocabItem(w.v), right, right && !help && !w.v.current && !statOf("v:" + w.fr)); const ok = sits(statOf("v:" + w.fr)); if (ok) { w.sits = true; w.pop = 1.4; put(w, w.ui + "#alt"); Q.good++; } else w.seen = true; burgSave(); streetInfo();
-    if (ok) { Q.last = `✔ ${bare(w)}: gewusst!`; tone("licht"); heroSay(SAY.super, "froh"); return step(); } if (right) { Q.last = `✔ ${bare(w)} stimmt. Weil ein Tipp dabei war, übst du es noch zweimal.`; return step(); }
-    Q.last = ""; const go = el("button", { type: "button", class: "btn primary", onclick: step }, "Weiter"); card(el("div", { class: "muted" }, `Wort ${Q.i + 1} von ${Q.list.length}`), ...solution(w, said), el("div", { style: "margin:8px 0" }, tree ? "Macht nichts. Das Wort kommt in deine Übungen, danach blüht es auf." : "Macht nichts. Das Wort kommt in deine Übungen. Sitzt es, bekommst du das Fenster zum Einsetzen."), go); go.focus({ preventScroll: true });
-  }));
-}
-function quizEnd() {
-  const Q = S.quiz, p = Q.p, left = p.words.filter(unklar).length, n = Q.list.length; S.quiz = null; tray(); if (p.kind === "house" && full(p) && !done(p)) { heroSay(SAY.voll, "froh", 3); return design(p); }
-  const nx = left ? p : nextOld(); card(el("div", { class: "wfr" }, `${Q.good} von ${n} gewusst`), el("div", {}, (Q.good ? (p.kind === "oak" ? "Hier blüht jetzt mehr." : "Dort brennt wieder Licht.") : "") + (Q.good < n ? ` ${n - Q.good === 1 ? "Ein Wort kommt" : `${n - Q.good} Wörter kommen`} in deine Übungen.` : "")), el("div", { class: "row", style: "margin-top:10px" }, nx ? el("button", { type: "button", class: "btn primary", onclick: () => knock(nx) }, "Weitere nachsehen") : null, el("button", { type: "button", class: "btn", onclick: () => card() }, "Genug für heute")));
-}
+/* Zur Burg: Nur dort (und beim Üben) werden Wörter abgefragt, sonst könnte sie sich die leichten heraussuchen */
+const zurBurg = () => el("button", { type: "button", class: "btn primary", onclick: () => showTab("burg") }, "🏰 Zur Burgverteidigung");
 function oldCard(p) {
-  const tree = p.kind === "oak", u = p.words.filter(unklar).length, r = p.words.filter(w => w.seen && !w.sits).length, g = p.words.filter(lit).length, off = p.words.find(w => w.off);
-  card(el("div", { class: "wfr" }, tree ? `Park: ${p.unit}` : `${p.d[3]} ${p.d[0]}`), el("div", {}, u === p.words.length ? (tree ? "Lauter Knospen: Hier hat noch niemand nachgesehen, welche Wörter du kennst." : "Alle Läden sind zu. Klopf an und sieh nach, welche Wörter du noch weißt.") : `${g} von ${p.words.length} ${tree ? "blühen" : "leuchten"}` + (u ? `, ${u} noch nicht nachgesehen` : "") + (r ? `, ${r} ${r === 1 ? "wird" : "werden"} gerade geübt` : "") + "."),
-    el("div", { class: "row", style: "margin-top:10px" }, u ? el("button", { type: "button", class: "btn primary", onclick: () => knock(p) }, `${tree ? "Nachsehen" : "Anklopfen"} (${Math.min(5, u)} ${u === 1 ? "Wort" : "Wörter"})`) : null, tree && off ? el("button", { type: "button", class: "btn", onclick: () => showWord(off) }, "Welke Blüte auffrischen") : null));
+  const tree = p.kind === "oak", N = p.words.length, g = p.words.filter(w => w.sits).length, wait = p.words.filter(w => w.wait).length, left = N - g;
+  card(el("div", { class: "wfr" }, tree ? `Park: ${p.unit}` : `${p.d[3]} ${p.d[0]}`), el("div", {}, `${g} von ${N} Wörtern sitzen.` + (left ? ` ${left === 1 ? "Das letzte kommt" : `Die anderen ${left} kommen`} nach und nach in der Burgverteidigung dran.` : "") + (wait && !tree ? ` ${wait === 1 ? "Ein Fenster wartet" : `${wait} Fenster warten`} unten auf dich.` : "")),
+    tree ? null : bauInfo(p), left ? el("div", { class: "row" }, zurBurg()) : null);
 }
 
 const mixCol = (a, b, q) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = h(a), B = h(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * q)) + ")"; };
@@ -3912,7 +3916,7 @@ function drawHouse(c, b, x, base, n, t, hits) {
   R(x, top, w, base - top, F); if (!FR) brick(c, x, top, w, base - GROUND - top, n); R(x + w - 6, top, 6, base - top, Fd); R(x - 2, base - GROUND - 3, w + 4, 5, trim);
   for (let r = 0; r < built; r++) { const y = base - GROUND - (r + 1) * ROW + 9; if (r) R(x, y + ROW - 12, w, 2.4, Fd);
     for (let k = 0; k < b.cols; k++) { const i = r * b.cols + k; if (i >= b.words.length) continue; const wx = x + 14 + k * COL, wd = b.old ? b.words[i] : b.got[i]; drawWindow(c, wx, y, S.anim && S.anim.w === wd && !S.anim.lit ? null : wd, n, t, i + b.i * 5);
-      if (fin && r === 0) { R(wx - 3, y + 27, 24, 5, dk("#8a4b2a", n)); for (let q = 0; q < 4; q++) O(wx + 1 + q * 5.4, y + 26, 2.9, 2.9, dk(["#e0445c", "#ffb02e", "#f07ab0", "#e0445c"][q], n)); }
+      if ((fin || (wd && lit(wd) && stage(b) >= 1)) && r === 0) { R(wx - 3, y + 27, 24, 5, dk("#8a4b2a", n)); for (let q = 0; q < 4; q++) O(wx + 1 + q * 5.4, y + 26, 2.9, 2.9, dk(["#e0445c", "#ffb02e", "#f07ab0", "#e0445c"][q], n)); }
       hits && wd && hits.push({ x: wx - 5, y: y - 6, w: 28, h: 38, word: wd, b }); } }
   // Erdgeschoss
   const gy = base - GROUND + 4, shop = mixCol(fin ? "#ffe9b5" : "#b9c6d2", fin ? "#ffc861" : "#242c49", n); R(x + 8, gy + 14, w - 46, 32, trim); R(x + 11, gy + 17, w - 52, 26, shop); R(x + w - 32, gy + 10, 22, 42, dk(awn, n)); if (FR) R(x + w - 28, gy + 15, 14, 15, shop); else { c.fillStyle = shop; c.beginPath(); c.arc(x + w - 21, gy + 23, 7.5, Math.PI, 0); c.fill(); } O(x + w - 14, gy + 34, 1.8, 1.8, "#ffd98a");
@@ -3920,7 +3924,6 @@ function drawHouse(c, b, x, base, n, t, hits) {
   if (fin) { c.font = "19px system-ui"; c.textAlign = "center"; c.fillStyle = "#333"; c.fillText(icon, x + 11 + (w - 52) / 2, gy + 38);
     const aw = w - 38, seg = aw / 6; for (let i = 0; i < 6; i++) { c.fillStyle = dk(i % 2 && FR ? "#fffaf0" : FR || i % 2 ? awn : mixHex(awn, .14), n); c.beginPath(); c.moveTo(x + 7 + i * seg, gy + 5); c.lineTo(x + 7 + (i + 1) * seg, gy + 5); c.lineTo(x + 4 + (i + 1) * seg * 1.03, gy + 17); c.arc(x + 4 + (i + .5) * seg * 1.03, gy + 17, seg * .515, 0, Math.PI); c.closePath(); c.fill(); }
     R(x + 5, gy - 9, w - 10, 15, dk(awn, n)); c.font = `bold ${name.length > 11 ? 9.5 : 11}px Georgia, serif`; c.fillStyle = "#fff8e2"; c.fillText(name.toUpperCase(), x + w / 2, gy + 2.6);
-    if (who) drawFolk(c, who, x + w - 21, base + 5, t + b.i);
   }
   // Mansarddach
   if (roof && (FR || fin)) { c.save(); if (b.roofT > 0) c.translate(0, -230 * b.roofT * b.roofT); if (!FR) roofEN(c, b, x, top, w, n, t); else {
@@ -3931,6 +3934,7 @@ function drawHouse(c, b, x, base, n, t, hits) {
     burgLine(c, [[x - 5, base - GROUND], [x + w / 2, base - GROUND - ROW]], pc, 1.4); burgLine(c, [[x + w - 14, st], [x + w - 14, st - 32], [x + w / 2 - 6, st - 32]], dk("#e0a526", n), 3.4); burgLine(c, [[x + w - 14, st - 20], [x + w - 27, st - 32]], dk("#e0a526", n), 2); const sw = calm() ? 0 : Math.sin(t * 1.3 + b.i) * 4; burgLine(c, [[x + w / 2, st - 32], [x + w / 2 + sw, st - 12]], "#444", 1.2); R(x + w / 2 - 8 + sw, st - 12, 16, 9, dk("#b0593f", n));
     const left = b.words.length - got; if (left) { c.font = "bold 11px system-ui"; c.textAlign = "center"; c.fillStyle = "#fffdf5"; c.strokeStyle = "#8a5420"; c.lineWidth = 1.4; c.beginPath(); c.roundRect(x + 10, gy + 20, w - 50, 19, 5); c.fill(); c.stroke(); c.fillStyle = "#5b3a18"; c.fillText(`noch ${left}`, x + 10 + (w - 50) / 2, gy + 33.5); }
   }
+  if (done(b) && !(b.roofT > 0)) drawDeko(c, b, x, top, base, n, t); else drawBau(c, b, x, base, n, t);
   hits && hits.unshift({ x, y: top - 34, w, h: base - top + 34, b });
 }
 const blend = (a, b, q) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - q) + parseInt(b.slice(i, i + 2), 16) * q).toString(16).padStart(2, "0")).join("");
@@ -3958,6 +3962,186 @@ function drawExtras(c, p, x, base, n, t) {
 }
 
 /* ---------- Selber bauen ---------- */
+/* ---------- Bewohner: Zu jedem Laden gehört jemand mit Namen, Beruf und einem Satz ----------
+   Laden: [Name, w/m, Beruf, Satz, deutsch, [Haut, Haar, Oberteil, Hose, Merkmale, Hut], Gegenstand, was er/sie tut, Tier]
+   Merkmale: d Kleid, a Schürze, g Brille, m Schnurrbart, l lange Haare, b Dutt, w Schleife */
+const SKIN = ["#f6d3b3", "#f1c9a3", "#d9a066", "#b07a4a", "#7c5636"];
+const LEUTE = FR ? {
+  "Boulangerie": ["Madame Mie", "w", "die Bäckerin", "Le pain est encore chaud !", "Das Brot ist noch warm!", [1, "#8a4b2a", "#e8b04a", "", "dab", "toque"], "🥖", "wurf"],
+  "Café": ["Monsieur Moka", "m", "der Kellner", "Un chocolat chaud pour toi ?", "Eine heiße Schokolade für dich?", [3, "#2b2220", "#2c2f3a", "#22242e", "am", ""], "☕", "dampf"],
+  "Hôtel des chats": ["Mademoiselle Minou", "w", "die Katzenwirtin", "Chut ! Les chats dorment.", "Psst! Die Katzen schlafen.", [0, "#c9792e", "#8b5fbf", "", "dlw", ""], "🥛", "herz", "katze"],
+  "Crêperie": ["Monsieur Poêlon", "m", "der Crêpe-Bäcker", "Attention, la crêpe vole !", "Achtung, der Crêpe fliegt!", [1, "#5b3420", "#d3303a", "#3a4150", "am", "toque"], "🥞", "wurf"],
+  "Cinéma": ["Madame Bobine", "w", "die Filmvorführerin", "Silence, le film commence !", "Ruhe, der Film fängt an!", [4, "#1d1b1f", "#8e1620", "", "dlg", ""], "🎬", "stern"],
+  "Librairie": ["Monsieur Chapitre", "m", "der Buchhändler", "Ce livre est super drôle !", "Dieses Buch ist richtig lustig!", [2, "#a9aeb8", "#2f5d46", "#5b4a36", "gm", ""], "📚", "blatt"],
+  "Vélos": ["Lola Pédale", "w", "die Fahrradmechanikerin", "Ton vélo est comme neuf !", "Dein Rad ist wie neu!", [3, "#2b2220", "#2450a4", "#3a4150", "l", "helm"], "🔧", "stern"],
+  "Presse": ["Monsieur Titre", "m", "der Zeitungsverkäufer", "Les nouvelles du jour !", "Die Nachrichten des Tages!", [1, "#6b4a2f", "#7a8a5a", "#4a5870", "m", "kappe"], "📰", "blatt"],
+  "Fromagerie": ["Madame Brie", "w", "die Käsehändlerin", "Tu aimes le fromage ?", "Magst du Käse?", [0, "#d8ae35", "#fbe6a2", "", "dab", ""], "🧀", "wurf"],
+  "Musée": ["Monsieur Pinceau", "m", "der Maler", "J'adore le bleu !", "Ich liebe Blau!", [2, "#2b2220", "#7d5a86", "#3a4150", "am", "beret"], "🎨", "farbe"],
+  "Coiffeur": ["Coco Ciseaux", "w", "die Friseurin", "Quelle belle coiffure !", "Was für eine schöne Frisur!", [1, "#d0567d", "#1e7f86", "#2c2f3a", "la", ""], "✂️", "stern"],
+  "Poste": ["Lucas Lalettre", "m", "der Briefträger", "Une lettre pour toi !", "Ein Brief für dich!", [4, "#1d1b1f", "#2450a4", "#24407e", "", "postcap"], "✉️", "blatt"],
+  "Pâtisserie": ["Madame Praline", "w", "die Konditorin", "Un gâteau, et la vie est belle !", "Ein Kuchen, und das Leben ist schön!", [0, "#8a4b2a", "#e0709a", "", "dal", "toque"], "🧁", "herz"],
+  "École": ["Monsieur Tableau", "m", "der Lehrer", "Bravo, tu as tout compris !", "Bravo, du hast alles verstanden!", [1, "#5b3420", "#8a4b2a", "#3a4150", "g", ""], "🔔", "note"],
+  "Jeux": ["Zoé Pion", "w", "die Spieleerfinderin", "On joue ensemble ?", "Spielen wir zusammen?", [2, "#2b2220", "#1e7f86", "#d3303a", "lw", ""], "🎲", "wurf"],
+  "Glacier": ["Monsieur Givre", "m", "der Eisverkäufer", "Fraise ou chocolat ?", "Erdbeere oder Schokolade?", [1, "#c9792e", "#bfe2f5", "#e0709a", "a", "schiff"], "🍦", "herz"],
+  "Théâtre": ["Madame Rideau", "w", "die Schauspielerin", "Je joue une reine ce soir !", "Heute Abend spiele ich eine Königin!", [3, "#5b1f1c", "#7a1f1c", "", "dl", "krone"], "🎭", "stern"],
+  "Restaurant": ["Chef Marmite", "m", "der Koch", "À table, c'est prêt !", "Zu Tisch, es ist fertig!", [1, "#2b2220", "#fffaf0", "#4a5870", "am", "toque"], "🍲", "dampf"],
+  "Fleurs": ["Rose Pétale", "w", "die Blumenhändlerin", "Ces fleurs sentent bon !", "Diese Blumen duften gut!", [4, "#2b2220", "#4b8a3a", "", "dab", "stroh"], "💐", "herz"],
+  "Gare": ["Monsieur Quai", "m", "der Bahnhofsvorsteher", "Le train part dans deux minutes !", "Der Zug fährt in zwei Minuten ab!", [2, "#a9aeb8", "#4a5870", "#22242e", "m", "postcap"], "🚩", "note"],
+} : {
+  "Bakery": ["Betty Bunn", "w", "die Bäckerin", "The bread is still warm!", "Das Brot ist noch warm!", [1, "#8a4b2a", "#e8b04a", "", "dab", "toque"], "🥐", "wurf"],
+  "Bookshop": ["Mr Page", "m", "der Buchhändler", "This story is really funny!", "Diese Geschichte ist richtig lustig!", [2, "#a9aeb8", "#2450a4", "#5b4a36", "gm", ""], "📚", "blatt"],
+  "Tea Room": ["Lady Crumpet", "w", "die Teestubenwirtin", "It's always time for tea!", "Für Tee ist immer Zeit!", [0, "#a9aeb8", "#d0567d", "", "dbg", ""], "🫖", "dampf"],
+  "Fish & Chips": ["Captain Finn", "m", "der Fischbrater", "Salt on your chips?", "Salz auf deine Pommes?", [1, "#c8662e", "#1e7f86", "#3a4150", "am", "schiff"], "🐟", "wurf"],
+  "Pet Shop": ["Polly Paws", "w", "die Tierpflegerin", "He only wants to play!", "Er will nur spielen!", [3, "#2b2220", "#c98a1c", "#3a4150", "lw", ""], "🐹", "herz", "hund"],
+  "Toy Shop": ["Mr Button", "m", "der Spielzeugmacher", "I make every bear myself!", "Ich mache jeden Bären selbst!", [0, "#a9aeb8", "#d3303a", "#5b4a36", "agm", ""], "🧸", "herz"],
+  "Sweet Shop": ["Candy Fizz", "w", "die Bonbonmacherin", "Try the green ones!", "Probier die grünen!", [1, "#e0709a", "#fbe6a2", "", "dlw", ""], "🍭", "stern"],
+  "Music Shop": ["Rocky Strings", "m", "der Gitarrenbauer", "Turn it up!", "Mach lauter!", [4, "#1d1b1f", "#6b4fa0", "#22242e", "l", ""], "🎸", "note"],
+  "Cinema": ["Miss Reel", "w", "die Filmvorführerin", "Quiet, please! It's starting.", "Ruhe bitte! Es geht los.", [2, "#2b2220", "#8e1620", "", "dlg", ""], "🍿", "stern"],
+  "Post Office": ["Mr Stamp", "m", "der Briefträger", "I've got a letter for you!", "Ich habe einen Brief für dich!", [4, "#1d1b1f", "#d3303a", "#24407e", "", "postcap"], "✉️", "blatt"],
+  "Bike Shop": ["Wendy Wheeler", "w", "die Fahrradmechanikerin", "Your bike is as good as new!", "Dein Rad ist so gut wie neu!", [1, "#c9792e", "#2f7a55", "#3a4150", "l", "helm"], "🔧", "stern"],
+  "Museum": ["Professor Bone", "m", "der Dino-Forscher", "This tooth is very old!", "Dieser Zahn ist sehr alt!", [1, "#a9aeb8", "#b99b6b", "#5b4a36", "gm", "stroh"], "🦴", "wurf"],
+  "Cat Hotel": ["Miss Whisker", "w", "die Katzenwirtin", "Shh! The cats are sleeping.", "Psst! Die Katzen schlafen.", [0, "#5b3420", "#6b4fa0", "", "dbg", ""], "🥛", "herz", "katze"],
+  "Ice Cream": ["Freddy Frost", "m", "der Eisverkäufer", "One scoop or three?", "Eine Kugel oder drei?", [2, "#2b2220", "#bfe2f5", "#e0709a", "a", "schiff"], "🍦", "herz"],
+  "Hat Shop": ["Mr Brimble", "m", "der Hutmacher", "That hat looks great on you!", "Der Hut steht dir super!", [1, "#5b3420", "#3a4150", "#22242e", "m", "zylinder"], "🎩", "wurf"],
+  "Football Shop": ["Kick Kelly", "w", "die Trainerin", "Pass the ball!", "Spiel den Ball ab!", [3, "#2b2220", "#2f7a55", "#fffaf0", "l", "kappe"], "⚽", "wurf"],
+  "Flower Shop": ["Daisy Bloom", "w", "die Blumenhändlerin", "Don't they smell nice?", "Duften sie nicht gut?", [4, "#2b2220", "#4b8a3a", "", "dab", "stroh"], "💐", "herz"],
+  "Theatre": ["Sir Dramatic", "m", "der Schauspieler", "Tonight I'm the king!", "Heute Abend bin ich der König!", [0, "#8a4b2a", "#7a1f1c", "#d9b65c", "m", "krone"], "🎭", "stern"],
+  "Pizza Place": ["Tony Topping", "m", "der Pizzabäcker", "Look, no hands!", "Schau mal, freihändig!", [2, "#2b2220", "#fffaf0", "#c8662e", "am", "toque"], "🍕", "wurf"],
+  "Library": ["Mrs Whisper", "w", "die Bibliothekarin", "You can take three more!", "Du darfst noch drei mitnehmen!", [3, "#a9aeb8", "#2f5d46", "", "dbg", ""], "📖", "blatt"],
+  "Game Shop": ["Dicey Dan", "m", "der Spieleerfinder", "It's your turn!", "Du bist dran!", [1, "#c9792e", "#1e7f86", "#3a4150", "g", "kappe"], "🎲", "wurf"],
+  "School": ["Mrs Chalk", "w", "die Lehrerin", "Well done, everybody!", "Gut gemacht, alle zusammen!", [4, "#1d1b1f", "#24407e", "", "dbg", ""], "🔔", "note"],
+  "Station": ["Mr Whistle", "m", "der Bahnhofsvorsteher", "Mind the gap, please!", "Achtung, Lücke am Bahnsteig!", [2, "#a9aeb8", "#4a5870", "#22242e", "m", "postcap"], "🚩", "note"],
+  "Magic Shop": ["The Great Zinzo", "m", "der Zauberer", "Now you see it, now you don't!", "Eben war es noch da, jetzt ist es weg!", [1, "#2b2220", "#6b4fa0", "#22242e", "m", "zauber"], "🪄", "stern"],
+  "Umbrellas": ["Misty Drizzle", "w", "die Schirmmacherin", "It never rains for long!", "Es regnet nie lange!", [0, "#c9792e", "#2450a4", "", "dl", ""], "☂️", "tropfen"],
+  "Cake Shop": ["Cherry Topper", "w", "die Konditorin", "Who wants the last piece?", "Wer möchte das letzte Stück?", [1, "#d3303a", "#d0567d", "", "dab", "toque"], "🧁", "herz"],
+  "Art Shop": ["Mr Splash", "m", "der Maler", "Oops! Wet paint!", "Hoppla! Frisch gestrichen!", [3, "#2b2220", "#c98a1c", "#3a4150", "am", "beret"], "🎨", "farbe"],
+  "Hairdresser": ["Curly Sue", "w", "die Friseurin", "Just a little bit shorter?", "Nur ein kleines bisschen kürzer?", [2, "#d0567d", "#b23a63", "#2c2f3a", "la", ""], "✂️", "stern"],
+  "Dance School": ["Tilly Twirl", "w", "die Tanzlehrerin", "One, two, three and turn!", "Eins, zwei, drei und drehen!", [4, "#1d1b1f", "#f07ab0", "", "db", ""], "🩰", "note"],
+  "Robot Shop": ["Doctor Bolt", "w", "die Erfinderin", "It works! Well, almost.", "Es funktioniert! Na ja, fast.", [1, "#a9aeb8", "#fffaf0", "#1e7f86", "gl", ""], "🤖", "stern"],
+  "Dog Café": ["Barkley Brown", "m", "der Hundewirt", "Sit! No, not you!", "Sitz! Nein, nicht du!", [3, "#2b2220", "#8a5a30", "#3a4150", "am", ""], "🦴", "herz", "hund"],
+  "Observatory": ["Stella Comet", "w", "die Sternforscherin", "Look up! A shooting star!", "Schau hoch! Eine Sternschnuppe!", [2, "#24407e", "#24407e", "", "dlg", ""], "🔭", "stern"],
+};
+/* Gibt es einen Laden mehrmals, wohnt dort jemand anderes mit demselben Beruf */
+const VORNAMEN = FR ? { w: ["Madame Lune", "Fleur Martin", "Madame Colibri", "Inès Petit", "Madame Rosette"], m: ["Monsieur Soleil", "Hugo Blanc", "Monsieur Moustache", "Oscar Petit", "Monsieur Caramel"] } : { w: ["Mrs Pepper", "Ruby Rain", "Miss Marble", "Hazel Hill", "Mrs Plum"], m: ["Mr Mustard", "Toby Thunder", "Mr Marmalade", "Archie Ash", "Mr Pickle"] };
+const TOPS = ["#c8662e", "#2f7a55", "#6b4fa0", "#d0567d", "#1e7f86"], HAIRS = ["#5b3420", "#a9aeb8", "#c9792e", "#2b2220", "#d8ae35"];
+const hash = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+/* Bewohner eines Hauses (nur aus Laden und Reihenfolge berechnet, nichts davon wird gespeichert) */
+function resOf(b) {
+  if (!b.d) return null; const L = LEUTE[b.d[0]], v = houses.filter(h => h.i < b.i && h.d === b.d).length, key = b.d[0] + v; if (b.res && b.res.key === key) return b.res;
+  const [name, sex, job, say, de, look, prop, act, pet] = L, l = [...look]; let nm = name; if (v) { const h = hash(b.id); nm = VORNAMEN[sex][(HOUSES.indexOf(b.d) + v) % 5]; l[0] = (l[0] + 1 + v) % 5; l[1] = HAIRS[(h + v) % 5]; l[2] = TOPS[(h >> 3) % 5]; }
+  const f = l[4], o = { skin: SKIN[l[0]], hair: l[1], hairBack: true, top: l[2], legs: l[3] || SKIN[l[0]], dress: f.includes("d"), apron: f.includes("a"), glasses: f.includes("g"), tash: f.includes("m"), long: f.includes("l"), bun: f.includes("b"), bow: f.includes("w") };
+  return b.res = { key, name: nm, sex, job, say, de, o, hat: l[5], prop, act, pet, shop: b.d };
+}
+const stage = b => { const n = b.words.length, g = b.old ? b.words.filter(lit).length : b.got.length; return done(b) ? 4 : Math.min(3, Math.floor(g / n * 4 + 1e-9)); };   // 1 Blumen, 2 Umzugswagen, 3 Klingelschild, 4 eingezogen
+
+function hut(c, kind) {
+  const ink = "#23170d", { O, R } = burgPen(c), sh = (f, fill) => { c.beginPath(); f(); c.fillStyle = fill; c.fill(); c.strokeStyle = ink; c.lineWidth = 2.4; c.lineJoin = "round"; c.stroke(); };
+  if (kind === "toque") { sh(() => { c.moveTo(-17, -130); c.lineTo(-19, -146); c.bezierCurveTo(-38, -152, -24, -172, -11, -164); c.bezierCurveTo(-6, -176, 10, -176, 13, -164); c.bezierCurveTo(28, -172, 36, -150, 19, -146); c.lineTo(17, -130); c.closePath(); }, "#fffdf8"); burgLine(c, [[-16, -138], [16, -138]], "#cfc8ba", 1.8); }
+  if (kind === "kappe") { sh(() => { c.moveTo(-23, -126); c.bezierCurveTo(-24, -148, 22, -150, 23, -126); c.closePath(); }, "#7a4a2a"); sh(() => c.ellipse(14, -126, 20, 4.6, .06, 0, 7), "#8d5a36"); }
+  if (kind === "postcap") { sh(() => { c.moveTo(-22, -128); c.lineTo(-26, -143); c.quadraticCurveTo(0, -153, 26, -143); c.lineTo(22, -128); c.closePath(); }, "#24407e"); sh(() => c.ellipse(0, -127, 21, 4.6, 0, 0, Math.PI), "#1d1f28"); O(0, -138, 4, 4, "#ffd24a"); }
+  if (kind === "helm") { sh(() => { c.moveTo(-24, -124); c.bezierCurveTo(-25, -154, 25, -154, 24, -124); c.closePath(); }, "#e8b52c"); for (const q of [-10, 0, 10]) burgLine(c, [[q, -143], [q, -131]], ink, 2.6); }
+  if (kind === "beret") { sh(() => c.ellipse(3, -132, 28, 9.6, -.12, 0, 7), "#d3303a"); burgLine(c, [[6, -141], [8, -148]], ink, 3); }
+  if (kind === "zylinder") { sh(() => c.rect(-17, -164, 34, 34), "#2c2f3a"); R(-16, -139, 32, 6, "#d3303a"); sh(() => c.ellipse(0, -130, 29, 5, 0, 0, 7), "#2c2f3a"); }
+  if (kind === "zauber") { sh(() => { c.moveTo(-21, -129); c.lineTo(5, -180); c.lineTo(21, -129); c.closePath(); }, "#4b3a8c"); O(1, -145, 3, 3, "#ffd24a"); O(7, -158, 2.2, 2.2, "#ffd24a"); O(-8, -136, 2.4, 2.4, "#ffd24a"); sh(() => c.ellipse(0, -129, 30, 5, 0, 0, 7), "#4b3a8c"); }
+  if (kind === "stroh") { sh(() => c.ellipse(0, -130, 35, 6.4, 0, 0, 7), "#eccb80"); sh(() => { c.moveTo(-19, -131); c.bezierCurveTo(-19, -154, 19, -154, 19, -131); c.closePath(); }, "#eccb80"); R(-18, -136, 36, 4, "#d0567d"); }
+  if (kind === "krone") sh(() => { c.moveTo(-18, -130); c.lineTo(-22, -152); c.lineTo(-10, -142); c.lineTo(0, -156); c.lineTo(10, -142); c.lineTo(22, -152); c.lineTo(18, -130); c.closePath(); }, "#ffd24a");
+  if (kind === "schiff") { sh(() => { c.moveTo(-22, -129); c.lineTo(-15, -146); c.lineTo(15, -146); c.lineTo(22, -129); c.closePath(); }, "#fffdf8"); burgLine(c, [[-19, -134], [19, -134]], "#d3303a", 3); }
+}
+/* Was beim Arbeiten herumfliegt */
+function wirkung(c, act, t) {
+  const { O } = burgPen(c), g = { note: ["♪", "♫"], herz: ["♥"], stern: ["★", "✦"] }[act];
+  for (let i = 0; i < 4; i++) { const q = (t * .55 + i / 4) % 1, x = 36 + Math.sin(i * 2.4 + q * 3) * (12 + q * 18), y = -84 - q * 62; c.globalAlpha *= 1; c.save(); c.globalAlpha *= Math.sin(q * Math.PI);
+    if (g) { c.font = "bold 24px system-ui"; c.textAlign = "center"; c.lineWidth = 4; c.strokeStyle = "#fff"; c.fillStyle = { note: ["#6b4fa0", "#d0567d"], herz: ["#e0445c", "#f07ab0"], stern: ["#e8a512", "#ff8a2b"] }[act][i % 2]; c.strokeText(g[i % g.length], x, y); c.fillText(g[i % g.length], x, y); }
+    if (act === "dampf") O(x, y + 10, 5 + q * 8, 4 + q * 7, "rgba(255,255,255,.85)"); if (act === "farbe") O(x, y, 6, 6, ["#2450a4", "#d3303a", "#ffb02e", "#2f7a55"][i]); if (act === "tropfen") O(x, -150 + q * 70, 3, 5, "#6fb2dd");
+    if (act === "blatt") { c.translate(x, y); c.rotate(Math.sin(t * 3 + i) * .7); c.fillStyle = "#fffdf5"; c.strokeStyle = "#23170d"; c.lineWidth = 1.6; c.fillRect(-8, -6, 16, 12); c.strokeRect(-8, -6, 16, 12); } c.restore(); }
+}
+/* Einen Bewohner zeichnen. p: walk = geht, work = arbeitet, wave = winkt, box = trägt einen Karton */
+function drawRes(c, r, x, y, s, t, p = {}) {
+  const still = calm(), tw = still ? 0 : t; c.save(); c.translate(x, y); c.scale(s, s); if (r.pet && !p.solo) { c.save(); c.translate(p.walk ? -58 : -54, 2 - (p.walk && !still ? Math.abs(Math.sin(t * 9)) * 6 : 0)); c.scale(.62, .62); (r.pet === "katze" ? cat : dog)(c, 0, 0, t, false); c.restore(); }
+  person(c, 0, 0, { ...r.o, walk: p.walk && !still, wave: p.wave, talk: p.talk }, tw); c.translate(0, still ? 0 : Math.sin(tw * 2) * 1.2); hut(c, r.hat);
+  const up = p.work && r.act === "wurf" && !still ? Math.abs(Math.sin(t * 3.4)) : 0; c.save(); c.translate(p.box ? 0 : 38, (p.box ? -52 : -60) - up * 62); if (up) c.rotate(t * 5); c.font = (p.box ? 40 : 32) + "px system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#333"; c.fillText(p.box ? "📦" : r.prop, 0, 0); c.restore();
+  if (p.work && r.act !== "wurf" && !still) wirkung(c, r.act, t); c.restore();
+}
+/* Noch nicht eingezogen: nur der Schatten ist zu sehen */
+const SCHATTEN = new Map();
+function drawShadow(c, r, x, y, s) {
+  let k = SCHATTEN.get(r.key); if (!k) { k = document.createElement("canvas"); k.width = 320; k.height = 400; const g = k.getContext("2d"); g.scale(2, 2); drawRes(g, r, 75, 192, .98, 0, { solo: true }); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = "#39415c"; g.fillRect(0, 0, 320, 400); SCHATTEN.set(r.key, k); }
+  c.drawImage(k, x - 75 / .98 * s, y - 192 / .98 * s, 160 / .98 * s, 200 / .98 * s);
+}
+function portrait(r, w, h, da) {
+  const cv = el("canvas", { class: "por", "aria-hidden": "true" }), k = Math.min(devicePixelRatio || 1, 2); cv.width = w * k; cv.height = h * k; cv.style.width = w + "px"; cv.style.height = h + "px";
+  cv.malen = (t, p) => { const c = cv.getContext("2d"), s = h / 200; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h); if (r) (da ? drawRes(c, r, w / 2, h - 8, s, t, { solo: w < 90, ...p }) : drawShadow(c, r, w / 2, h - 8, s)); else { c.font = `bold ${h / 2.4}px system-ui`; c.textAlign = "center"; c.fillStyle = "#b9c2cc"; c.fillText("?", w / 2, h * .66); } }; cv.malen(1.3, {}); return cv;
+}
+
+/* ---------- Dekoration: Für jedes fertige Haus sucht sie sich eins von drei Dingen aus ---------- */
+const DEKO = { laterne: ["Laterne", "🏮"], bank: ["Bank", "🪑"], blumen: ["Blumentöpfe", "🪴"], brunnen: ["Brunnen", "⛲"], markt: ["Marktstand", "🍎"], rad: ["Fahrrad", "🚲"], tisch: ["Tisch mit Schirm", "⛱️"], hund: ["Hund", "🐕"], windrad: ["Windräder", "🎡"], schneemann: ["Schneemann", "⛄"], katze: ["Katze auf dem Dach", "🐈"], fahne: ["Fahne", "🚩"], hahn: ["Wetterhahn", "🐓"], ballons: ["Luftballons", "🎈"], lichter: ["Lichterkette", "💡"], wimpel: ["Wimpel", "🎏"] };
+const decoOpts = b => { const k = Object.keys(DEKO), h = hash(b.id) % k.length; return [0, 5, 10].map(q => k[(h + q) % k.length]); };
+const offen = () => houses.filter(b => done(b) && !b.look.deco);
+function drawDeko(c, b, x, top, base, n, t) {
+  const { O, R, P } = burgPen(c), k = b.look.deco, w = b.w, m = x + (w - 34) / 2, y = base + 6, still = calm(), sw = still ? 0 : Math.sin(t * 2 + b.i), rf = top - (FR ? 37 : 28), D = col => dk(col, n), wood = D("#8a5a30"), ink = D("#3a2c2a");
+  if (k === "laterne") { const lx = x + 12; if (n > .2) { c.globalAlpha = n * .4; O(lx, y - 62, 34, 34, "#ffdf8a"); c.globalAlpha = 1; } R(lx - 2, y - 52, 4, 52, D("#2b3040")); R(lx - 7, y - 4, 14, 4, D("#2b3040")); R(lx - 7, y - 70, 14, 18, mixCol("#fff1b8", "#ffd24a", n)); P([[lx - 10, y - 70], [lx, y - 79], [lx + 10, y - 70]], D("#2b3040")); R(lx - 8, y - 53, 16, 3, D("#2b3040")); }
+  if (k === "bank") { for (const q of [-19, 16]) R(m + q, y - 14, 3, 14, ink); R(m - 23, y - 16, 46, 4, wood); R(m - 23, y - 25, 46, 3.4, wood); R(m - 23, y - 30, 46, 3.4, wood); O(m - 12, y - 20, 6, 4, D("#d0567d")); }
+  if (k === "blumen") for (let i = 0; i < 3; i++) { const q = m - 26 + i * 26; P([[q - 8, y - 12], [q + 8, y - 12], [q + 6, y], [q - 6, y]], D("#b8603a")); for (let j = 0; j < 5; j++) { const a = q - 7 + j * 3.6, z = y - 19 - j % 2 * 6; burgLine(c, [[a, y - 12], [a + sw, z]], D("#4b8a3a"), 1.5); O(a + sw, z, 3.4, 3.4, D(["#e0445c", "#ffb02e", "#8b5fbf"][i])); } }
+  if (k === "brunnen") { P([[m - 28, y - 11], [m + 28, y - 11], [m + 22, y], [m - 22, y]], D("#b9b2a2")); O(m, y - 11, 28, 4.5, D("#6fb2dd")); R(m - 3, y - 30, 6, 19, D("#a39c8c")); O(m, y - 30, 11, 3, D("#b9b2a2")); if (!still) for (let i = 0; i < 10; i++) { const q = (t * 1.1 + i / 10) % 1, s = i % 2 ? 1 : -1; O(m + s * q * 17, y - 34 - Math.sin(q * 2.6) * 13 + q * q * 26, 1.8, 2.4, "rgba(170,215,245,.95)"); } }
+  if (k === "markt") { for (const q of [-28, 26]) R(m + q, y - 44, 3, 44, wood); R(m - 30, y - 18, 60, 18, D("#c9964f")); for (let i = 0; i < 10; i++) O(m - 25 + i * 5.6, y - 20 - i % 2 * 2, 3.6, 3.6, D(["#d3303a", "#ffb02e", "#6fae3f"][Math.floor(i / 3.4)])); for (let i = 0; i < 6; i++) { P([[m - 32 + i * 10.7, y - 50], [m - 21.3 + i * 10.7, y - 50], [m - 21.3 + i * 10.7, y - 39], [m - 26.6 + i * 10.7, y - 35], [m - 32 + i * 10.7, y - 39]], D(i % 2 ? "#fffaf0" : "#2f7a55")); } }
+  if (k === "rad") { for (const q of [-15, 15]) { c.strokeStyle = ink; c.lineWidth = 2.4; c.beginPath(); c.arc(m + q, y - 11, 10, 0, 7); c.stroke(); } burgLine(c, [[m - 15, y - 11], [m - 5, y - 27], [m + 10, y - 27], [m, y - 11], [m - 15, y - 11]], D("#1e9aa3"), 2.6); burgLine(c, [[m + 15, y - 11], [m + 9, y - 33], [m + 16, y - 34]], D("#1e9aa3"), 2.6); burgLine(c, [[m - 9, y - 31], [m - 1, y - 31]], ink, 3.6); P([[m + 11, y - 32], [m + 24, y - 32], [m + 22, y - 22], [m + 13, y - 22]], wood); for (let i = 0; i < 3; i++) O(m + 13 + i * 4.4, y - 34, 3, 3, D(["#e0445c", "#ffd24a", "#f07ab0"][i])); }
+  if (k === "tisch") { R(m - 1.5, y - 52, 3, 52, wood); for (let i = 0; i < 4; i++) P([[m, y - 62], [m - 32 + i * 16, y - 46], [m - 16 + i * 16, y - 46]], D(i % 2 ? "#fffaf0" : "#d3303a")); O(m, y - 17, 18, 4, D("#fffaf0")); O(m - 7, y - 20, 3, 3, D("#c98a1c")); O(m + 7, y - 20, 3.4, 2.6, D("#d0567d")); for (const q of [-27, 27]) { R(m + q - 6, y - 11, 12, 3, wood); R(m + q - 5, y - 9, 2, 9, wood); R(m + q + 3, y - 9, 2, 9, wood); } }
+  if (k === "hund") { c.save(); c.translate(m, y); c.scale(.46, .46); dog(c, 0, 0, t, false, false); c.restore(); }
+  if (k === "windrad") for (let i = 0; i < 3; i++) { const q = m - 24 + i * 24, h = y - 34 - i % 2 * 8; burgLine(c, [[q, y], [q, h]], D("#fffaf0"), 2.2); c.save(); c.translate(q, h); c.rotate(still ? .3 : t * (2 + i * .5)); for (let j = 0; j < 4; j++) { c.rotate(Math.PI / 2); P([[0, 0], [11, -2], [9, 7]], D(["#d3303a", "#ffb02e", "#2450a4", "#2f9e6f"][(i + j) % 4])); } O(0, 0, 2, 2, "#fff"); c.restore(); }
+  if (k === "schneemann") { O(m, y - 11, 14, 12, D("#ffffff")); O(m, y - 28, 10, 10, D("#ffffff")); O(m, y - 42, 7.6, 7.6, D("#ffffff")); O(m - 3, y - 43, 1.2, 1.2, ink); O(m + 3, y - 43, 1.2, 1.2, ink); P([[m, y - 41], [m + 9, y - 39.5], [m, y - 38.6]], D("#ff8a2b")); R(m - 8, y - 51, 16, 3, ink); R(m - 5, y - 60, 10, 10, ink); burgLine(c, [[m - 7, y - 35], [m + 7, y - 35], [m + 9, y - 25]], D("#d3303a"), 3.6); burgLine(c, [[m - 9, y - 29], [m - 20, y - 36]], wood, 2); burgLine(c, [[m + 9, y - 29], [m + 20, y - 36]], wood, 2); }
+  if (k === "katze") { c.save(); c.translate(x + w / 2 - (FR ? 18 : 6), rf + 1); c.scale(.5, .5); cat(c, 0, 0, t, false); c.restore(); }
+  if (k === "fahne") { const q = x + w / 2; R(q - 1.4, rf - 44, 2.8, 44, D("#7a5230")); (FR ? ["#2450a4", "#fffaf0", "#d3303a"] : ["#d3303a", "#fffaf0", "#2450a4"]).forEach((col, i) => { const e = z => sw * z * 1.2; P([[q + 1.4 + i * 10, rf - 43 + e(i)], [q + 11.4 + i * 10, rf - 43 + e(i + 1)], [q + 11.4 + i * 10, rf - 24 + e(i + 1)], [q + 1.4 + i * 10, rf - 24 + e(i)]], D(col)); }); }
+  if (k === "hahn") { const q = x + w / 2; R(q - 1.2, rf - 26, 2.4, 26, D("#3a4150")); burgLine(c, [[q - 11, rf - 14], [q + 11, rf - 14]], D("#3a4150"), 2); c.save(); c.translate(q, rf - 27); c.scale(Math.cos(still ? 0 : Math.sin(t * .5 + b.i) * 1.2), 1); O(0, -4, 9, 6, D("#d9a83c")); P([[-6, -5], [-18, -16], [-15, -2]], D("#c98a1c")); O(8, -11, 4.4, 4.6, D("#d9a83c")); P([[5, -15], [7, -20], [9, -16], [12, -19], [12, -14]], D("#d3303a")); P([[12, -12], [17, -10.6], [12, -9]], D("#ff8a2b")); c.restore(); }
+  if (k === "ballons") { const q = x + w / 2; [["#d3303a", -15, 0], ["#ffb02e", 0, 13], ["#2450a4", 15, 3], ["#2f9e6f", 7, -9]].forEach(([col, a, h], i) => { const bx = q + a + (still ? 0 : Math.sin(t * 1.4 + i) * 3), by = rf - 40 - h; burgLine(c, [[q, rf + 2], [bx, by + 11]], "rgba(60,60,70,.6)", 1); O(bx, by, 9, 11, D(col)); O(bx - 3, by - 4, 2, 3, "rgba(255,255,255,.6)"); }); }
+  if (k === "lichter" || k === "wimpel") { const cols = ["#ffd24a", "#ff6b5e", "#6fd08a", "#6fb2ff"], N = Math.floor(w / 11); for (let r = 0; r < Math.ceil(b.words.length / b.cols); r++) { if (r > 1) break; const yy = base - GROUND - r * ROW - 1 + (r ? 0 : 6), P0 = i => [x + 2 + i * (w - 4) / N, yy + Math.sin(i / N * Math.PI * 3) ** 2 * 5]; burgLine(c, Array.from({ length: N + 1 }, (_, i) => P0(i)), D("#3a4150"), 1.2); for (let i = 0; i <= N; i++) { const [a, z] = P0(i), col = cols[(i + r) % 4]; if (k === "wimpel") { if (i < N) P([[a, z], [a + 9, z], [a + 4.5, z + 10]], D(col)); } else { const on = still || Math.sin(t * 3 + i * 2) > -.4; if (on) { c.globalAlpha = .25 + n * .35; O(a, z + 4, 6.5, 6.5, col); c.globalAlpha = 1; } O(a, z + 4, 2.7, 3.4, on ? col : D(col)); } } } }
+}
+/* Etappen, solange noch gebaut wird: Umzugswagen und Klingelschild */
+function drawVan(c, x, y, n, t, col) {
+  const { O, R, P } = burgPen(c), D = q => dk(q, n); c.beginPath(); c.fillStyle = D(col); c.roundRect(x, y - 46, 62, 39, 4); c.fill(); R(x, y - 18, 62, 4, D("#fffaf0")); P([[x + 62, y - 36], [x + 77, y - 36], [x + 86, y - 21], [x + 86, y - 7], [x + 62, y - 7]], D("#fffaf0")); P([[x + 66, y - 32], [x + 75, y - 32], [x + 81, y - 21], [x + 66, y - 21]], mixCol("#bfe2f5", "#ffd97a", n)); c.font = "19px system-ui"; c.textAlign = "center"; c.fillStyle = "#333"; c.fillText("📦", x + 31, y - 24); for (const q of [15, 70]) { O(x + q, y - 6, 7.4, 7.4, "#1d1f28"); O(x + q, y - 6, 3.2, 3.2, "#b9bfc9"); }
+}
+function drawBau(c, b, x, base, n, t) {
+  const st = stage(b), r = resOf(b); if (!r || st > 3) return; const { R } = burgPen(c), gy = base - GROUND + 4, w = b.w;
+  if (st >= 2) { const px = x + w - 21; c.save(); c.beginPath(); c.rect(px - 11, gy + 10, 22, 42); c.clip(); R(px - 11, gy + 10, 22, 42, mixCol("#ffe9b5", "#ffc861", n)); drawShadow(c, r, px, gy + 53, .29); c.restore(); c.strokeStyle = dk("#fffaf0", n); c.lineWidth = 2; c.strokeRect(px - 11, gy + 10, 22, 42); }
+  if (st >= 3) { c.font = "bold 10px system-ui"; c.textAlign = "center"; const tw = Math.min(w - 8, c.measureText(r.name).width + 16); c.fillStyle = "#fff6d8"; c.strokeStyle = "#c98a1c"; c.lineWidth = 1.6; c.beginPath(); c.roundRect(x + w - 6 - tw, gy - 8, tw, 15, 4); c.fill(); c.stroke(); c.fillStyle = "#5b3a18"; c.fillText(r.name, x + w - 6 - tw / 2, gy + 3.4, w - 16); }
+}
+/* Alle Leute auf der Straße: stehen vor ihrer Tür, gehen ab und zu spazieren oder arbeiten */
+function drawLeute(c, W, cam, base, n, t, hits) {
+  for (const b of houses) { const x = b.x - cam; if (x > W + 170 || x + b.w < -200) continue; const st = b.roofT > 0 ? 3 : stage(b), r = resOf(b); if (!r) continue;
+    const mv = S.move && S.move.b === b ? S.move : null; if (st === 2 || st === 3 || mv) drawVan(c, x + b.w * .3 + (mv ? Math.max(0, mv.t - 2.6) ** 2 * 260 : 0), base + 27, n, t, b.look.awn); if (st < 4) continue;
+    let px = x + b.w - 21, y = base + 7, p = {}; const h = hash(b.id), q = (t + h % 47) % 47, dir = h % 2 ? 1 : -1;
+    if (mv) { const g = Math.min(1, mv.t / 2.6); px += (1 - g) * 70; y = base + 15 - g * 8; p = g < 1 ? { walk: true, box: true } : { wave: true }; }
+    else if (S.talk && S.talk.b === b) p = { talk: S.talk.t > 1.6, work: true, wave: true };
+    else if (!calm() && q < 16) { const g = q / 16; px += dir * 125 * (g < .4 ? g / .4 : g < .6 ? 1 : (1 - g) / .4); y = base + 15; p = g < .4 || g > .6 ? { walk: true } : { work: true }; }
+    else if (!calm() && q > 28 && q < 33) p = { work: true };
+    if (px < -60 || px > W + 60) continue; drawRes(c, r, px, y, .42, t + b.i, p); hits && hits.push({ x: px - 18, y: y - 64, w: 40, h: 68, res: b });
+    if (S.talk && S.talk.b === b && hits) S.talk.at = [px, y - 78]; }
+}
+function drawTalk(c, W) {
+  const a = S.talk; if (!a || !a.at) return; const txt = resOf(a.b).say; c.save(); c.globalAlpha = Math.min(1, a.t * 3); c.font = "bold 14px system-ui"; const w = c.measureText(txt).width + 22, [x, y] = a.at, bx = Math.max(6, Math.min(W - w - 6, x - w / 2)); c.fillStyle = "#fff"; c.strokeStyle = "#23170d"; c.lineWidth = 1.8; c.beginPath(); c.roundRect(bx, y - 27, w, 28, 10); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x, y + 9); c.lineTo(x + 6, y); c.fill(); burgLine(c, [[x - 6, y + 1], [x, y + 9], [x + 6, y + 1]], "#23170d", 1.8); c.fillStyle = "#1f2933"; c.textAlign = "left"; c.fillText(txt, bx + 11, y - 8); c.restore();
+}
+
+/* ---------- Karten: Bewohner, Dekoration, Sammelalbum ---------- */
+const akk = b => ({ Der: "den", Die: "die", Das: "das" })[b.d[1].split(" ")[0]] + b.d[1].slice(3), gross = s => s[0].toUpperCase() + s.slice(1);
+function dekoRow(b, then) { return el("div", { class: "row dekos", role: "group", "aria-label": "Dekoration" }, ...decoOpts(b).map(k => el("button", { type: "button", class: "btn", "aria-pressed": b.look.deco === k, onclick: () => { b = houses.find(x => x.id === b.id) || b; b.look.deco = k; saveHouse(b); tone("licht"); folkBar(); then(); } }, el("span", { class: "shopic" }, DEKO[k][1]), DEKO[k][0]))); }
+function resCard(b, neu, extra) {
+  const r = resOf(b), cv = portrait(r, 120, 150, true); S.por = cv; if (!neu) { S.talk = { b, t: 3.4 }; }
+  card(el("div", { class: "resrow" }, cv, el("div", {}, el("div", { class: "wfr" }, neu ? `${r.name} zieht ein!` : r.name), el("div", { class: "muted" }, `${gross(r.job)}, ${b.d[3]} ${b.d[0]}`), el("p", { class: "satz" }, el("span", { lang: LANG }, FR ? `« ${r.say} »` : `“${r.say}”`), el("br"), el("span", { class: "muted" }, r.de)), extra || null)),
+    el("div", {}, el("b", {}, b.look.deco ? "Dekoration" : "Such dir eine Dekoration aus:"), dekoRow(b, () => resCard(b, neu, extra))),
+    el("div", { class: "row" }, b.look.deco && offen().length ? el("button", { type: "button", class: "btn primary", onclick: nextDeko }, `Nächstes Haus schmücken (${offen().length})`) : null, el("button", { type: "button", class: "btn", onclick: () => design(b) }, "Farben ändern"), el("button", { type: "button", class: "btn", onclick: () => card() }, "Schließen")));
+}
+/* Haus noch nicht fertig: Was passiert als Nächstes? */
+function bauInfo(b) {
+  const st = stage(b), n = b.words.length, g = n - space(b), r = resOf(b), at = q => Math.ceil(n * q / 4), L = [[1, "Blumen am Fenster"], [2, "Der Umzugswagen kommt"], [3, "Der Name steht am Klingelschild"], [4, "Einzug, und du darfst schmücken"]], nx = L.find(l => l[0] > st);
+  return el("div", { class: "resrow" }, portrait(st >= 2 ? r : null, 72, 96, false), el("div", {}, el("b", {}, st >= 3 ? `${r.name} zieht hier bald ein.` : st === 2 ? "Wer zieht hier wohl ein?" : "Hier zieht bald jemand ein."), el("ul", { class: "etappen" }, ...L.map(l => el("li", { class: l[0] <= st ? "da" : l === nx ? "nx" : "" }, `${l[0] <= st ? "✔ " : ""}${l[1]}`, l === nx ? el("span", { class: "muted" }, ` (noch ${at(l[0]) - g} ${at(l[0]) - g === 1 ? "Wort" : "Wörter"})`) : null)))));
+}
+function nextDeko() { const b = offen()[0]; if (!b) return; goTo(b.x + b.w / 2); resCard(b); }
+function album() {
+  const l = houses, da = l.filter(done).length, item = b => { const r = resOf(b), ok = done(b), st = stage(b); return el("button", { type: "button", class: "alb" + (ok ? "" : " zu"), onclick: () => { goTo(b.x + b.w / 2); ok ? resCard(b) : card(el("div", { class: "wfr" }, b.d ? `${b.d[3]} ${b.d[0]}` : "Bauplatz"), b.d ? bauInfo(b) : el("div", {}, `Sobald Wörter aus ${b.unit} sitzen, kannst du hier bauen.`)); $("stStreet").scrollIntoView({ block: "nearest" }); } }, portrait(r, 66, 88, ok), el("b", {}, ok || st >= 3 ? r.name : "???"), el("span", { class: "muted" }, ok ? gross(r.job) : `${b.words.length - space(b)} von ${b.words.length}`)); };
+  card(el("div", { class: "row", style: "justify-content:space-between;margin-top:0" }, el("div", { class: "wfr" }, `Deine Bewohner: ${da} von ${l.length}`), el("button", { type: "button", class: "btn", onclick: () => card() }, "Schließen")), ...[...new Set(l.map(b => b.unit))].reverse().map(u => el("div", {}, el("div", { class: "muted", style: "margin-top:8px" }, u), el("div", { class: "album" }, ...l.filter(b => b.unit === u).map(item)))));
+}
+function folkBar() { const l = houses.filter(done).length, o = offen().length; $("stFolk").textContent = `Bewohner: ${l} von ${houses.length}`; $("stDeko").textContent = o === 1 ? "1 Haus schmücken" : `${o} Häuser schmücken`; $("stDeko").classList.toggle("hidden", !o); }
+/* Für die Burg: wer schon eingezogen ist, die Neuesten zuerst */
+function folk() { if (!sync()) return []; return houses.filter(done).sort((a, b) => ((state.street.h[b.id] || {}).t || 0) - ((state.street.h[a.id] || {}).t || 0)).map(resOf).filter(Boolean); }
 const WALLS = ["#f3dcae", "#e9c9b4", "#f2c9d2", "#d9d3ea", "#bfd6e6", "#cfe0d2", "#fbe6a2", "#e8b9b0"], AWNS = ["#d3303a", "#c8662e", "#c98a1c", "#2f7a55", "#1e7f86", "#2450a4", "#6b4fa0", "#d0567d"];
 const FOLK = FR ? { katze: ["die Katze", "🐈"], hund: ["der Hund", "🐕"], baecker: ["der Bäcker", "🥖"], oma: ["die Oma", "👵"], maler: ["der Maler", "🎨"], kind: ["das Mädchen", "👧"] } : { katze: ["die Katze", "🐈"], hund: ["der Hund", "🐕"], wache: ["der Wachsoldat", "💂"], oma: ["die Oma", "👵"], maler: ["der Maler", "🎨"], kind: ["das Mädchen", "👧"] };
 function drawFolk(c, who, x, y, t) {
@@ -3997,16 +4181,14 @@ function chooseShop(b, then) {
 function design(b) {
   finishAnim(); goTo(b.x + b.w / 2); const dots = (list, key, name) => el("div", { class: "row", role: "group", "aria-label": name }, el("span", { class: "lab" }, name), ...list.map((col, i) => { const x = el("button", { type: "button", class: "dot", style: `background:${col}`, "aria-label": `${name} ${i + 1}`, "aria-pressed": b.look[key] === col, onclick: () => { b.look[key] = col; mark(x); saveHouse(b); } }); return x; })), mark = x => { for (const y of x.parentNode.querySelectorAll("button")) y.setAttribute("aria-pressed", y === x); };
   card(el("div", { class: "wfr" }, done(b) ? `${b.d[1]} umgestalten` : `${b.old ? "Hier leuchtet wieder alles!" : "Alle Fenster sind drin!"} Wie soll ${b.d[1][0].toLowerCase() + b.d[1].slice(1)} aussehen?`), dots(WALLS, "wall", "Wand"), dots(AWNS, "awn", "Markise"),
-    el("div", { class: "row", role: "group", "aria-label": "Bewohner" }, el("span", { class: "lab" }, "Wer zieht ein?"), ...Object.entries(FOLK).map(([k, [n, e]]) => { const x = el("button", { type: "button", class: "btn folk", "aria-pressed": b.look.who === k, onclick: () => { b.look.who = k; mark(x); saveHouse(b); } }, e + " " + n); return x; })),
-    el("button", { type: "button", class: "btn primary", onclick: () => done(b) ? card() : topOut(b) }, done(b) ? "Fertig" : b.old ? "Wieder eröffnen" : "Dach aufsetzen"));
+    el("button", { type: "button", class: "btn primary", onclick: () => done(b) ? resCard(b) : topOut(b) }, done(b) ? "Fertig" : b.old ? "Wieder eröffnen" : "Dach aufsetzen"));
 }
 function topOut(b) {
   if (b.old) { b.open = true; saveHouse(b); landed(b); } else { b.roof = true; saveHouse(b); b.roofT = calm() ? 0 : 1; if (calm()) landed(b); else card(); } tray(); streetInfo();
 }
 function landed(b) {
   tone("dach"); S.party = 3.2; heroSay(SAY.fertig, "froh", 3.4); const sight = PLOTS.find(p => p.kind === "sight" && p.g === b.ui);
-  if (sight && sightDone(sight)) { const s = SIGHTS[sight.ui]; card(el("div", { class: "wfr" }, `Ganz ${sight.unit} ${b.old ? "leuchtet wieder" : "ist gebaut"}!`), el("div", { class: "newhouse" }, `${s[1]} ${b.old ? "erstrahlt wieder" : "steht jetzt in deiner Straße"}.`)); setTimeout(() => goTo(sight.x + 85), calm() ? 0 : 1500); }
-  else card(el("div", { class: "wfr" }, `${b.d[1]} ${b.old ? "hat wieder geöffnet" : "ist fertig"}!`), el("div", {}, S.hand.length ? "Du hast noch Fenster übrig. Such dir den nächsten Bauplatz aus." : "Mit den nächsten Wörtern geht es weiter."));
+  S.move = calm() ? null : { b, t: 0 }; goTo(b.x + b.w / 2); folkBar(); return resCard(b, true, sight && sightDone(sight) ? el("div", {}, el("span", { class: "newhouse" }, `Ganz ${sight.unit} ${b.old ? "leuchtet wieder" : "ist gebaut"}: ${SIGHTS[sight.ui][1]} ${b.old ? "erstrahlt wieder" : "steht jetzt in deiner Straße"}. `), el("button", { type: "button", class: "btn", onclick: () => goTo(sight.x + 85) }, "Ansehen")) : null);
 }
 /* Leiste unter der Straße: Fenster, die noch auf sie warten */
 function tray() {
@@ -4034,12 +4216,13 @@ function drawMark(c, b, x, t) {
 }
 
 /* ---------- Ansicht ---------- */
-const S = { hand: [], sel: null, anim: null, party: 0, quiz: null, cam: 0, to: null, night: 0, nightTo: 0, hx: 330, hto: 330, mood: "", moodT: 0, say: "", sayT: 0, dir: 1, drag: null, hits: [] };
+const S = { hand: [], sel: null, anim: null, party: 0, cam: 0, to: null, night: 0, nightTo: 0, hx: 330, hto: 330, mood: "", moodT: 0, say: "", sayT: 0, dir: 1, drag: null, hits: [] };
 function drawStreet(c, W, H, cam, t, hits, show) {
   const n = S.night, base = BASE; drawSky(c, W, n, cam, t, 262); const { R, O } = burgPen(c);
   R(0, 262, W, base - 262 + 4, mixCol("#b7cfa0", "#2c3f56", n)); R(0, base, W, 22, mixCol("#ded6c6", "#4b4f70", n)); R(0, base, W, 2.4, mixCol("#c2b8a3", "#3a3e5c", n)); R(0, base + 22, W, H - base - 22, mixCol("#8d919b", "#2b2f49", n)); R(0, base + 22, W, 3, mixCol("#6f737d", "#20243b", n));
   for (let x = -(cam % 64); x < W; x += 64) R(x, base + 47, 32, 3.4, mixCol("#f0ead9", "#7d80a0", n)); for (let x = -(cam % 26); x < W; x += 26) burgLine(c, [[x, base + 3], [x - 5, base + 21]], mixCol("#cbc1ad", "#42466a", n), 1);
   for (const p of PLOTS) { const x = p.x - cam; if (x > W + 60 || x + p.w < -90) continue; if (p.kind === "house") { drawHouse(c, p, x, base, n, t, hits); if (hits) drawMark(c, p, x, t); } else if (p.kind === "sight") { drawSight(c, p, x, base, n, t); hits && hits.push({ x, y: base - 200, w: 170, h: 200, sight: p }); } else if (p.kind === "oak") drawTree(c, p, x, base, n, t, hits); else drawExtras(c, p, x, base, n, t); }
+  drawLeute(c, W, cam, base, n, t, hits);
   if (hits && S.anim) { drawAnim(c, cam, n, t, S.dt || 0); show = S.anim ? false : show; }
   if (!FR && show === false) drawTraffic(c, W, base, n, t);
   if (show !== false) {
@@ -4048,7 +4231,7 @@ function drawStreet(c, W, H, cam, t, hits, show) {
     if (!FR && rain(t) > .3) umbrella(c, h + 37, base + 10 - 24, .82); if (!FR) drawTraffic(c, W, base, n, t);
     if (S.sayT > 0) { c.font = "bold 13px system-ui"; const w = c.measureText(S.say).width + 20, bx = Math.max(6, Math.min(W - w - 6, h - w / 2)); c.globalAlpha = Math.min(1, S.sayT * 3); c.fillStyle = "#fff"; c.strokeStyle = "#3a4150"; c.lineWidth = 1.5; c.beginPath(); c.roundRect(bx, base - 86, w, 26, 9); c.fill(); c.stroke(); c.fillStyle = "#20252e"; c.textAlign = "left"; c.fillText(S.say, bx + 10, base - 68.5); c.globalAlpha = 1; }
   }
-  if (!FR) drawRain(c, W, H, t);
+  if (!FR) drawRain(c, W, H, t); if (hits) drawTalk(c, W);
 }
 function heroSay(text, mood, dur = 2.6) { S.say = text; S.sayT = dur; S.mood = mood || ""; S.moodT = mood ? dur : 0; }
 function fitCanvas(cv, h) { const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth || 800; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); } const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, w]; }
@@ -4058,7 +4241,7 @@ function streetFrame(ms) {
   if (!$("tab-strasse").classList.contains("hidden")) {
     const cv = $("stStreet"), [c, W] = fitCanvas(cv, VIEW_H), max = Math.max(0, WORLD - W); S.w = W;
     if (S.to !== null) { const d = Math.max(0, Math.min(max, S.to)) - S.cam; if (calm() || Math.abs(d) < 1) { S.cam += d; S.to = null; } else S.cam += d * Math.min(1, dt * 4.5); } S.cam = Math.max(0, Math.min(max, S.cam));
-    S.night += (S.nightTo - S.night) * (calm() ? 1 : Math.min(1, dt * 2.6)); const hd = S.hto - S.hx; if (Math.abs(hd) > 3) { S.dir = Math.sign(hd); S.hx += calm() ? hd : S.dir * Math.min(Math.abs(hd), dt * Math.max(150, Math.abs(hd) * 1.1)); } S.dt = dt; S.moodT -= dt; S.sayT -= dt; S.party -= dt; for (const b of houses) if (b.roofT > 0) { b.roofT = Math.max(0, b.roofT - dt * 1.5); if (!b.roofT) landed(b); } for (const w of WORDS) if (w.pop > 0) w.pop = calm() ? 0 : w.pop - dt;
+    S.night += (S.nightTo - S.night) * (calm() ? 1 : Math.min(1, dt * 2.6)); const hd = S.hto - S.hx; if (Math.abs(hd) > 3) { S.dir = Math.sign(hd); S.hx += calm() ? hd : S.dir * Math.min(Math.abs(hd), dt * Math.max(150, Math.abs(hd) * 1.1)); } S.dt = dt; if (S.talk && (S.talk.t -= dt) <= 0) S.talk = null; if (S.move && (S.move.t += dt) > 5.4) S.move = null; if (S.por && S.por.isConnected && !calm()) S.por.malen(t, { work: t % 7 > 3.5, wave: t % 7 < 1.6 }); S.moodT -= dt; S.sayT -= dt; S.party -= dt; for (const b of houses) if (b.roofT > 0) { b.roofT = Math.max(0, b.roofT - dt * 1.5); if (!b.roofT) landed(b); } for (const w of WORDS) if (w.pop > 0) w.pop = calm() ? 0 : w.pop - dt;
     S.hits = []; c.clearRect(0, 0, W, VIEW_H); drawStreet(c, W, VIEW_H, S.cam, t, S.hits); if (S.party > 0 && !calm()) { c.globalAlpha = Math.min(1, S.party); for (let i = 0; i < 46; i++) { const q = (3.2 - S.party) * (90 + i * 37 % 90) - 30; c.fillStyle = ["#2450a4", "#fff", "#d3303a", "#ffd24a"][i % 4]; c.fillRect((i * 97) % W + Math.sin(t * 3 + i) * 10, q, 6, 9); } c.globalAlpha = 1; }
   } else if (t - lastMini > .045) {   // kleine Fassung auf der Startseite: zeigt die Baustelle, an der gerade gearbeitet wird
     lastMini = t; const at = $("stMini").getBoundingClientRect(); if (at.bottom > 0 && at.top < innerHeight) {
@@ -4070,50 +4253,46 @@ const kick = () => { if (!loop) loop = requestAnimationFrame(streetFrame); };
 function goTo(x) { S.to = x - S.w / 2; S.hto = x; }
 function streetInfo() {
   const n = WORDS.filter(w => !w.park && lit(w)).length, b = nextHouse(), off = WORDS.filter(w => w.sits && w.off).length, fin = houses.filter(done).length, h = S.hand.length;
-  $("stMiniText").innerHTML = ""; $("stMiniText").append(el("b", {}, h ? (h === 1 ? "1 neues Fenster wartet auf dich" : `${h} neue Fenster warten auf dich`) : !b ? (houses.every(done) ? "Die ganze Straße steht!" : "Welche Wörter weißt du noch? Klopf an!") : !b.d ? "Mit dem nächsten Wort beginnt dein neues Haus" : full(b) ? `${b.d[1]} braucht noch ein Dach` : `Noch ${space(b)} ${space(b) === 1 ? "Wort" : "Wörter"} bis ${b.d[2]}`), el("span", {}, `${n} Fenster leuchten, ${fin} Häuser sind fertig.` + (off ? ` Aufzufrischen: ${off}.` : "")));
-  const part = l => `${l.filter(w => !unklar(w)).length} von ${l.length}`, A = OLD.filter(w => !w.park), P = OLD.filter(w => w.park), open = OLD.some(unklar);
-  $("stOldText").textContent = open ? "Frühere Wörter nachgesehen: " + [A.length ? `${part(A)} aus ${[...new Set(A.map(w => w.unit))].join(", ")}` : "", P.length ? `${part(P)} aus der 5. Klasse` : ""].filter(Boolean).join(", ") + "." : "Alle früheren Wörter sind nachgesehen."; $("stOldBar").classList.toggle("hidden", !OLD.length); $("stOldBtn").classList.toggle("hidden", !open);
+  $("stMiniText").innerHTML = ""; $("stMiniText").append(el("b", {}, h ? (h === 1 ? "1 neues Fenster wartet auf dich" : `${h} neue Fenster warten auf dich`) : !b ? (houses.every(done) ? "Die ganze Straße steht!" : "Hol dir frühere Wörter in der Burg zurück!") : !b.d ? "Mit dem nächsten Wort beginnt dein neues Haus" : full(b) ? `${b.d[1]} braucht noch ein Dach` : `Noch ${space(b)} ${space(b) === 1 ? "Wort" : "Wörter"}, dann zieht ${stage(b) >= 3 ? resOf(b).name + " ein" : "jemand in " + akk(b) + " ein"}`), el("span", {}, `${n} Fenster leuchten, ${fin} Häuser sind fertig.` + (off ? ` Aufzufrischen: ${off}.` : "")));
+  folkBar(); const part = l => `${l.filter(w => w.sits).length} von ${l.length}`, A = OLD.filter(w => !w.park), P = OLD.filter(w => w.park);
+  $("stOldText").textContent = OLD.every(w => w.sits) ? "Alle früheren Wörter sitzen." : "Frühere Wörter, die sitzen: " + [A.length ? `${part(A)} aus ${[...new Set(A.map(w => w.unit))].join(", ")}` : "", P.length ? `${part(P)} aus der 5. Klasse` : ""].filter(Boolean).join(", ") + "."; $("stOldBar").classList.toggle("hidden", !OLD.length);
 }
 function card(...kids) { const p = $("stCard"); p.innerHTML = ""; p.append(...kids.filter(Boolean)); p.classList.toggle("hidden", !kids.length); }
 function showWord(w) {
-  if (unklar(w)) return knock(w.home || w.tree, w); if (w.old && !lit(w)) return card(...solution(w), el("div", { class: "muted" }, w.wait ? "Dieses Fenster wartet unten darauf, dass du es einsetzt." : "In Reparatur: Dieses Wort übst du gerade. Sitzt es, setzt du hier das Fenster ein."));
-  if (!w.off) { card(...solution(w)); heroSay(bare(w).split("/")[0], "froh"); return; }
-  card(...askWord(w, w.park ? "Diese Blüte ist welk. Weißt du das Wort noch?" : "Hier ist das Licht ausgegangen. Weißt du das Wort noch?", (right, help, said) => {
-    recordStat(vocabItem(w.v), right); burgSave(); if (right) { w.off = false; w.pop = 1.4; tone("licht"); showWord(w); heroSay(SAY.super, "froh"); return streetInfo(); }
-    heroSay(SAY.weg, "oh"); card(...solution(w, said), el("div", { style: "margin-top:8px" }, "Schau es dir gut an und versuch es später noch einmal."));
-  }));
+  if (unklar(w)) return oldCard(w.home || w.tree); if (w.old && !lit(w)) return card(...solution(w), el("div", { class: "muted" }, w.wait ? "Dieses Fenster wartet unten darauf, dass du es einsetzt." : "In Reparatur: Dieses Wort übst du gerade. Sitzt es, setzt du hier das Fenster ein."));
+  card(...solution(w), w.off ? el("div", { style: "margin-top:8px" }, w.park ? "Diese Blüte ist welk. Triffst du das Wort in der Burg oder beim Üben, blüht sie wieder." : "Hier ist das Licht ausgegangen. Triffst du das Wort in der Burg oder beim Üben, geht es wieder an.") : null); if (!w.off) heroSay(bare(w).split("/")[0], "froh");
 }
 {
   const cv = $("stStreet"), pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.addEventListener("pointerdown", e => { S.drag = { x: e.clientX, cam: S.cam, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
   cv.addEventListener("pointermove", e => { if (S.drag) { const d = e.clientX - S.drag.x; if (Math.abs(d) > 6) S.drag.moved = true; if (S.drag.moved) { S.to = null; S.cam = S.drag.cam - d; } return; } const [x, y] = pos(e); cv.style.cursor = S.hits.some(h => h.word && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) ? "pointer" : "grab"; });
-  cv.addEventListener("pointerup", e => { const d = S.drag; S.drag = null; if (!d || d.moved) return; const [x, y] = pos(e), inn = h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h, hit = S.hits.find(h => h.word && inn(h)) || S.hits.find(inn); const site = S.hits.find(h => h.b && inn(h)); if (S.quiz) { S.quiz = null; tray(); } if (S.sel && site && !done(site.b) && (fits(S.sel, site.b) || !site.b.old)) { if (fits(S.sel, site.b)) return build(S.sel, site.b); if (!full(site.b)) return card(el("div", {}, `Dieses Fenster gehört zu ${S.sel.unit}. ${S.sel.old ? "Das Haus ist markiert." : "Such dir dort eine Baustelle aus."}`)); } if (S.anim) return; S.hto = S.cam + x; if (!hit) return card(); if (hit.word) return showWord(hit.word); if (hit.tree) return oldCard(hit.tree);
+  cv.addEventListener("pointerup", e => { const d = S.drag; S.drag = null; if (!d || d.moved) return; const [x, y] = pos(e), inn = h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h, hit = S.hits.findLast(h => h.res && inn(h)) || S.hits.find(h => h.word && inn(h)) || S.hits.find(inn); const site = S.hits.find(h => h.b && inn(h)); if (S.sel && site && !done(site.b) && (fits(S.sel, site.b) || !site.b.old)) { if (fits(S.sel, site.b)) return build(S.sel, site.b); if (!full(site.b)) return card(el("div", {}, `Dieses Fenster gehört zu ${S.sel.unit}. ${S.sel.old ? "Das Haus ist markiert." : "Such dir dort eine Baustelle aus."}`)); } if (S.anim) return; if (hit && hit.res) return resCard(hit.res); S.hto = S.cam + x; if (!hit) return card(); if (hit.word) return showWord(hit.word); if (hit.tree) return oldCard(hit.tree);
     if (hit.sight) { const p = hit.sight, left = p.words.filter(w => !lit(w)).length, s = SIGHTS[p.ui]; return card(el("div", { class: "wfr" }, s[0]), el("div", {}, left ? `${s[1]} ${p.old ? "erstrahlt wieder" : "steht"}, sobald alle Wörter aus ${p.unit} sitzen. Es fehlen noch ${left}.` : `Alle ${p.words.length} Wörter aus ${p.unit} sitzen!`)); }
-    const b = hit.b; if (b.old && !full(b)) return oldCard(b); if (full(b)) return done(b) ? card(el("div", { class: "wfr" }, `${b.d[3]} ${b.d[0]}`), el("div", {}, `${b.d[1]} ist fertig. Hier leuchten ${b.words.length} Wörter.`), el("button", { type: "button", class: "btn", onclick: () => design(b) }, "Umgestalten")) : design(b); if (!b.d) return card(el("div", { class: "wfr" }, "Bauplatz"), el("div", {}, `Hier ist Platz für ein Haus mit ${b.words.length} Fenstern. Sobald neue Wörter aus ${b.unit} sitzen, kannst du bauen.`)); return card(el("div", { class: "wfr" }, `${b.d[3]} ${b.d[0]}`), el("div", {}, `Hier fehlen noch ${space(b)} Fenster. Neue bekommst du, wenn Wörter aus ${b.unit} sitzen.`)); });
+    const b = hit.b; if (b.old && !full(b)) return oldCard(b); if (full(b)) return done(b) ? resCard(b) : design(b); if (!b.d) return card(el("div", { class: "wfr" }, "Bauplatz"), el("div", {}, `Hier ist Platz für ein Haus mit ${b.words.length} Fenstern. Sobald neue Wörter aus ${b.unit} sitzen, kannst du bauen.`)); return card(el("div", { class: "wfr" }, `${b.d[3]} ${b.d[0]}`), el("div", {}, `Hier fehlen noch ${space(b)} Fenster. Neue bekommst du, wenn Wörter aus ${b.unit} sitzen.`), bauInfo(b)); });
   cv.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); goTo(S.cam + S.w / 2 + (e.key === "ArrowRight" ? 260 : -260)); } });
   $("stLeft").onclick = () => goTo(S.cam + S.w / 2 - S.w * .7); $("stRight").onclick = () => goTo(S.cam + S.w / 2 + S.w * .7);
   $("stMiniBox").onclick = () => showTab("strasse"); $("stBack").onclick = () => showTab("ueben");
   $("stNight").onclick = () => { S.nightTo = S.nightTo ? 0 : 1; $("stNight").textContent = S.nightTo ? "Tag" : "Abend"; $("stNight").setAttribute("aria-pressed", !!S.nightTo); };
-  $("stOldBtn").onclick = () => { const p = nextOld(); if (p) { knock(p); $("stCard").scrollIntoView({ block: "nearest" }); } };
+  $("stFolk").onclick = () => album(); $("stDeko").onclick = nextDeko;
   const mute = () => { $("stSound").textContent = state.settings.streetSound === false ? "Ton an" : "Ton aus"; }; $("stSound").onclick = () => { state.settings.streetSound = state.settings.streetSound === false; save(); mute(); }; mute();
 }
 /* Startseite: kleine Ansicht mit dem, was als Nächstes kommt */
 function mini() { const ok = sync(); $("stMiniBox").classList.toggle("hidden", !ok); if (ok) { streetInfo(); kick(); } }
 function open() {
-  S.quiz = null; finishAnim(); if (!sync()) return showTab("ueben"); S.w = $("stStreet").clientWidth || 800; card(); tray(); streetInfo();
+  finishAnim(); if (!sync()) return showTab("ueben"); S.w = $("stStreet").clientWidth || 800; card(); tray(); streetInfo();
   const b = (S.sel && siteFor(S.sel)) || nextHouse() || houses.at(-1), x = b ? b.x : 200; S.to = null; S.cam = Math.max(0, x - S.w * .5); S.hx = S.hto = Math.max(60, x - 30); $("stStreet").setAttribute("aria-label", FR ? "Deine Straße in Paris, mit den Pfeiltasten verschieben" : "Deine Straße in London, mit den Pfeiltasten verschieben");
-  if (!state.street.seen) card(el("div", { class: "wfr" }, FR ? "Das ist deine Straße in Paris!" : "Das ist deine Straße in London!"), el("ul", { class: "intro" }, el("li", {}, "Jedes Wort, das sitzt, wird ein Fenster. Du setzt es selbst ein und suchst die Läden aus."), el("li", {}, `Häuser mit geschlossenen Läden${WORDS.some(w => w.park) ? " und Knospen im Park" : ""} sind Wörter von früher. Tippe sie an und sieh nach, welche du noch weißt.`)), el("button", { type: "button", class: "btn primary", onclick: () => { state.street.seen = true; save(); card(); } }, "Los geht's"));
+  if (!state.street.seen) card(el("div", { class: "wfr" }, FR ? "Das ist deine Straße in Paris!" : "Das ist deine Straße in London!"), el("ul", { class: "intro" }, el("li", {}, "Jedes Wort, das sitzt, wird ein Fenster. Du setzt es selbst ein und suchst die Läden aus."), el("li", {}, `Häuser mit geschlossenen Läden${WORDS.some(w => w.park) ? " und Knospen im Park" : ""} sind Wörter von früher. Sie kommen nach und nach in der Burgverteidigung dran.`)), el("button", { type: "button", class: "btn primary", onclick: () => { state.street.seen = true; save(); card(); } }, "Los geht's"));
   kick(); scrollTo(0, 0);
 }
 /* Nach Übung und Burgspiel: Knopf, wenn neue Fenster warten */
-function hint() { if (!sync() || !S.hand.length) return null; const n = S.hand.length; return el("button", { class: "btn", type: "button", onclick: () => showTab("strasse") }, n === 1 ? "🏗 1 neues Fenster für deine Straße" : `🏗 ${n} neue Fenster für deine Straße`); }
+function hint() { if (!sync()) return null; if (!S.hand.length) { const b = nextHouse(); return b && b.d && space(b) <= 3 ? el("button", { class: "btn", type: "button", onclick: () => showTab("strasse") }, `🚚 Noch ${space(b)} ${space(b) === 1 ? "Wort" : "Wörter"}, dann zieht ${stage(b) >= 3 ? resOf(b).name : "jemand"} ein`) : null; } const n = S.hand.length; return el("button", { class: "btn", type: "button", onclick: () => showTab("strasse") }, n === 1 ? "🏗 1 neues Fenster für deine Straße" : `🏗 ${n} neue Fenster für deine Straße`); }
 /* Straßen zweier Geräte zusammenlegen: das zuerst eingesetzte Fenster und die zuletzt geänderte Fassade gewinnen */
 function merge(inc) {
   if (!inc || !inc.w) return; const a = state.street; if (!a) { state.street = inc; return; }
   const io = inc.ot || 0, ao = a.ot || 0; if (io > ao || (io === ao && (inc.t < a.t || (inc.t === a.t && String(inc.old) > String(a.old))))) { a.old = inc.old; if (io) a.ot = io; } a.t = Math.min(a.t, inc.t); if (inc.seen) a.seen = true; for (const [k, p] of Object.entries(inc.w)) if (!a.w[k] || p[1] < a.w[k][1]) a.w[k] = p;
   for (const [k, h] of Object.entries(inc.h)) { const m = a.h[k], x = !m || h.t > m.t ? { ...h } : m; if (m && (m.roof || h.roof)) x.roof = true; if (m && (m.open || h.open)) x.open = true; a.h[k] = x; }
 }
-return { mini, open, hint, merge };
+return { mini, open, hint, merge, folk, drawRes };
 })();
 
 /* ============================================================
