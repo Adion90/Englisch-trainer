@@ -159,6 +159,16 @@
   .wins, .shops { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .win { font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; min-width: 104px; max-width: 190px; padding: 10px 12px 8px; background: #fff; border: 2px solid var(--line); border-radius: 10px; cursor: pointer; } .win[aria-pressed=true] { border-color: #c98a1c; background: #fff1cd; }
   .win .pane { width: 26px; height: 34px; margin-bottom: 6px; border: 3px solid #8a5a30; background: linear-gradient(#8a5a30,#8a5a30) center/2px 100% no-repeat, linear-gradient(#8a5a30,#8a5a30) 0 34%/100% 2px no-repeat, #ffd566; } .shops .btn { display: flex; flex-direction: column; align-items: center; min-width: 130px; } .shopic { font-size: 2rem; line-height: 1.3; }
   #tab-strasse .lab { min-width: 112px; } #tab-strasse .dot { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #9aa5b3; cursor: pointer; padding: 0; } #tab-strasse .dot[aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink); } #tab-strasse .folk { padding: 7px 12px; } #tab-strasse .folk[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  /* Verben-Turm */
+  .vtgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .vtcard { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 0 10px; overflow: hidden; display: flex; flex-direction: column; align-items: center; cursor: pointer; } .vtcard:hover { border-color: var(--accent); } .vtcard b { font-size: 1.15rem; margin-top: 8px; } .vtcard small { color: #5d6975; } .vtcard.zu .vtmini { opacity: .55; } .vtcard.due { border: 2px solid var(--warn); }
+  .vtmini { display: block; width: 100%; height: auto; aspect-ratio: 180 / 104; background: #141b3c; } .vtcard .bstars, .vtstars { float: none; color: #b27800; letter-spacing: 2px; }
+  #vtPlay { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; } #vtCanvas { width: 100%; height: 470px; border-radius: 12px; border: 1px solid var(--line); } #vtPanel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; min-height: 470px; min-width: 0; }
+  .vthead { margin: 0; font-size: 1.5rem; } .vthead .muted { font-weight: 400; font-size: 1rem; margin-left: 6px; } .vtdo { margin: 4px 0 10px; font-weight: 600; } .vttip { background: #fff8e8; border-radius: 8px; padding: 8px 12px; margin: 10px 0; } .vtsol { font-size: 1.4rem; margin: 0 0 6px; } .vtsol b { color: var(--ok); }
+  .vttab { margin: 0 0 12px; } .vtrow { display: grid; grid-template-columns: 92px minmax(0, 1fr) 150px; gap: 10px; align-items: center; min-height: 42px; padding: 2px 8px; border-bottom: 1px solid var(--line); font-size: 1.1rem; } .vtwer { text-align: right; } .vtform { font-weight: 700; color: #6b7684; } .vtde { font-size: .92rem; color: #5d6975; } .vtrow.got .vtform { color: var(--ink); } .vtrow.miss .vtform { color: #a35f00; } .vtrow.now { background: var(--accent-soft); border-radius: 8px; }
+  .vtin { display: flex; gap: 6px; } .vtin input { flex: 1; min-width: 0; width: 100%; font-size: 1.15rem; } .vttiles { display: flex; flex-wrap: wrap; gap: 8px; } .vttiles .btn { font-size: 1.15rem; min-width: 92px; } #vtPanel .accents { margin-bottom: 10px; }
+  @media (max-width: 720px) { #vtPlay { grid-template-columns: 1fr; gap: 10px; } #vtCanvas { height: 230px; } #vtPanel { padding: 12px; min-height: 0; } .vtrow { grid-template-columns: 78px minmax(0, 1fr) 96px; gap: 8px; padding: 2px 4px; } .vtde { font-size: .82rem; } }
+  @media (max-width: 480px) { #vtCanvas { height: 165px; } .vtrow.now .vtin, .vtrow.now .vtde { grid-column: 2 / 4; } .vtrow.now { padding: 8px 4px; gap: 4px 8px; } .vtgrid { grid-template-columns: 1fr 1fr; } .vttiles .btn { min-width: 84px; } }
   /* Abgleich */
   #syncNote { background: #fff8e8; border: 1px solid #ecd9a8; border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; } #syncNote.hidden { display: none; }
   .syform { display: grid; gap: 12px; max-width: 520px; margin: 0 0 14px; } .syform label { display: grid; gap: 4px; } .syform input:not([type=checkbox]) { width: 100%; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); } .syform .sycheck { grid-template-columns: auto 1fr; gap: 10px; align-items: start; } .syform small { display: block; } .symsg { margin: 0; min-height: 1.5em; }
@@ -197,6 +207,7 @@
       <div class="bigbtns">
         <button class="big bigmain" id="goToday">▶ Heute üben<small id="todayInfo"></small></button>
         <button class="big" id="goBurg">🏰 Burg verteidigen<small>Vokabelspiel: tippen und treffen</small></button>
+        <button class="big only-fr" id="goVerben">🗼 Verben-Turm<small id="verbenInfo"></small></button>
         <button class="big" id="goStory">📖 Geschichte<small>ein zusammenhängender Text</small></button>
         <button class="big" id="goMistakes">🔁 Fehler wiederholen<small id="mistakeInfo"></small></button>
         <button class="big" id="goExam">📝 Probe-Schulaufgabe<small id="examInfo"></small></button>
@@ -219,6 +230,13 @@
     </div>
   </section>
 
+
+  <!-- VERBEN-TURM (Französisch) -->
+  <section id="tab-verben" class="hidden">
+    <div class="sthead"><h2>🗼 Verben-Turm</h2><span class="row"><button class="btn" id="vtSound" type="button">Ton aus</button><button class="btn" id="vtBack" type="button">← Zurück</button></span></div>
+    <div id="vtMenu"></div>
+    <div id="vtPlay" class="hidden"><canvas id="vtCanvas" role="img" aria-label="Mr Croissant klettert auf den Eiffelturm"></canvas><div id="vtPanel"></div></div>
+  </section>
 
   <!-- MEINE STRASSE -->
   <section id="tab-strasse" class="hidden">
@@ -425,6 +443,7 @@
         <li><b>Für die Tochter:</b> Startseite <b>🏠 Üben</b> – „Heute üben“, „Geschichte“, „Fehler wiederholen“ oder „Probe-Schulaufgabe“. Mehr muss sie nicht einstellen.</li>
         <li><b>🏰 Burg:</b> Vokabelspiel ohne Zeitdruck mit 30 Wörtern pro Spiel. Die Wörter werden jedes Mal neu ausgelost: aus der aktuellen Unit und nur solche, die noch nicht sitzen. Sind dort weniger als 30 übrig, kommen Wörter aus der Unit davor dazu. Bis zu 10 der 30 sind ältere Wörter: zuerst solche, die aus der vorigen Unit noch offen sind, dann Auffrischungen. Was sitzt, wird nach 7 Tagen wieder abgefragt, danach in immer größeren Abständen. Was im Unterricht noch nicht dran war, unter <b>Eltern → Vokabeln → ☑ Auswahl</b> abwählen. Eine Vokabel <b>sitzt</b>, wenn sie dreimal in Folge richtig war, egal ob im Spiel oder in einer Übung. Wörter aus älteren Units sitzen im Spiel sofort, wenn der allererste Versuch stimmt und die Wortliste vorher nicht angesehen wurde. Ab 2000 Punkten gibt es ein 2-Minuten-Bonusspiel ohne Vokabeln, höchstens einmal pro Spiel.</li>
         <li><b>🏘 Meine Straße</b> (oben auf der Startseite): Jedes Wort, das sitzt, wird ein Fenster, das sie selbst einsetzt. Häuser mit geschlossenen Läden und Knospen im Park sind Wörter aus früheren Units, die noch nicht sitzen. Sie kommen nach und nach in der Burgverteidigung dran, erst die 6., dann die 5. Klasse: gleich gewusst sitzt sofort, sonst zählt dreimal in Folge. Ist ein Haus fertig, zieht ein Bewohner ein. Geht irgendwo das Licht aus, war das Wort zuletzt falsch.</li>
+        <li class="only-fr"><b>🗼 Verben-Turm:</b> Hier konjugiert sie ein Verb immer durch alle sechs Formen. 1. Etage: Formen zuordnen, 2. Etage: schreiben mit erstem Buchstaben, Spitze: auswendig. Die Spitze zählt nur ohne Fehler, nach drei fehlerfreien Durchgängen hintereinander sitzt das Verb und wird später aufgefrischt. Was sie an der Spitze falsch macht, kommt auch bei „Fehler wiederholen“.</li>
         <li><b>Für Eltern:</b> unter <b>⚙ Eltern → Einstellungen</b> einmal „Wo ist sie gerade?“ wählen. Das stellt Grammatik-Themen und Vokabel-Units passend ein. Hinweise, Übungslänge und Zeit für die Probe-Schulaufgabe stehen direkt darunter.</li>
         <li><b>Probe-Schulaufgabe:</b> standardmäßig 40 Aufgaben in 45 Minuten, aufgebaut wie eine Schulaufgabe (A Vokabeln mit deutschem Wort, B Grammatik, C Text ohne Hinweise), Note als Richtwert (ab 90 % eine 1, ab 77 % eine 2, ab 63 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Wer sie ohne Abgabe verlässt, bekommt im Fortschritt „abgebrochen“.</li>
         <li><b>Sprache:</b> Oben links zwischen Englisch und Französisch wählen. Vokabeln, Fortschritt, Einstellungen und Bestenlisten sind getrennt; das Passwort und die Sicherungsdatei gelten für beide.</li>
@@ -2071,7 +2090,7 @@ function parseStory(txt) {
    ============================================================ */
 const ELTERN_TABS = ["eltern", "vokabeln", "kiauftrag", "hilfe"];
 function showTab(name) {
-  const main = ELTERN_TABS.includes(name) ? "eltern" : name === "strasse" ? "ueben" : name;
+  const main = ELTERN_TABS.includes(name) ? "eltern" : name === "strasse" || name === "verben" ? "ueben" : name;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === main));
   document.querySelectorAll("#subnav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   $("subnav").classList.toggle("hidden", main !== "eltern");
@@ -2080,6 +2099,7 @@ function showTab(name) {
   if (name === "eltern") renderVocabInfo();
   if (name === "ueben") renderStart();
   if (name === "strasse") STREET.open();
+  if (name === "verben") VERBEN.open();
   if (name === "burg") { if (G) burgRun(); else burgMenu(); }
   burgTune();
 }
@@ -2247,6 +2267,7 @@ function renderStart() {
   $("startNote").classList.toggle("hidden", !empty);
   $("startNote").textContent = VAULT && state.vaultVersion !== VAULT.v ? "🔒 Die französischen Vokabeln sind noch nicht freigeschaltet (⚙ Eltern → Vokabeln)." : "Die französischen Vokabeln kommen bald. Bis dahin geht es hier nur mit Englisch weiter (Auswahl oben links).";
   for (const id of ["goToday", "goBurg", "goExam"]) $(id).disabled = empty;
+  if (FR) $("verbenInfo").textContent = VERBEN.info();
   $("goStory").disabled = !allStories().length;
   const m = mistakeItems(999).length;
   $("mistakeInfo").textContent = m ? `${m} Sätze/Wörter, die noch nicht sitzen` : "gerade keine offenen Fehler 👏";
@@ -2270,6 +2291,7 @@ $("goMistakes").addEventListener("click", () => {
   if (items.length) showExercise(shuffle(items), "Fehler wiederholen");
 });
 $("goExam").addEventListener("click", startExam);
+$("goVerben").addEventListener("click", () => showTab("verben"));
 
 /* ---------- Probe-Schulaufgabe ---------- */
 // Richtwert: übliche Prozent-Staffel (Schulen setzen eigene Schlüssel fest)
@@ -4300,6 +4322,193 @@ return { mini, open, hint, merge, folk, drawRes };
    Ablauf: Datei holen → entschlüsseln → mit dem eigenen Stand zusammenlegen → nur bei Änderungen zurückschreiben.
    Der Zugangsschlüssel steht nur im Browser (Eintrag gl-abgleich), nie im Lernstand und nie in der Sicherungsdatei.
    ============================================================ */
+/* ============================================================
+   VERBEN-TURM   Nur Französisch: Mr Croissant klettert auf den Eiffelturm, mit jeder richtigen Form ein Stück.
+   1. Etage: Formen zuordnen, 2. Etage: schreiben mit erstem Buchstaben, Spitze: alle sechs Formen auswendig.
+   Gespeichert wird nur in state.stats: „k1:“/„k2:“ + Verb = Etage geschafft, „k:“ + Verb = auswendig (derselbe Eintrag wie beim Thema „Konjugieren“).
+   ============================================================ */
+const VERBEN = (() => {
+  // Grundform | deutsch | Unité | deutsche Formen | Merksatz
+  const LIST = `être|sein|2|bin, bist, ist, sind, seid, sind|Hier ist fast jede Form anders. Achtung bei vous: êtes hat kein -ez.
+acheter|kaufen|3|kaufe, kaufst, kauft, kaufen, kauft, kaufen|Hörst du die Endung nicht, steht è: j'achète. Bei nous und vous hörst du sie, dann bleibt es beim e ohne Akzent.
+préférer|lieber mögen|3|mag lieber, magst lieber, mag lieber, mögen lieber, mögt lieber, mögen lieber|Hörst du die Endung nicht, wird aus dem zweiten é ein è: je préfère. Bei nous und vous bleiben beide é.
+avoir|haben|3|habe, hast, hat, haben, habt, haben|Nicht verwechseln: ils ont heißt „sie haben“, ils sont heißt „sie sind“.
+manger|essen|3|esse, isst, isst, essen, esst, essen|Nur nous ist besonders: Das e in mangeons sorgt dafür, dass das g weich klingt.
+aller|gehen, fahren|4|gehe, gehst, geht, gehen, geht, gehen|Nur nous und vous fangen wie aller mit all- an. Alle anderen Formen fangen mit v- an.
+commencer|anfangen|4|fange an, fängst an, fängt an, fangen an, fangt an, fangen an|Nur nous ist besonders: Das ç in commençons sorgt dafür, dass es wie ein s klingt.
+faire|machen, tun|4|mache, machst, macht, machen, macht, machen|Vous faites hat kein -ez. Und ils font reimt sich auf ont, sont und vont.
+prendre|nehmen|5|nehme, nimmst, nimmt, nehmen, nehmt, nehmen|Bei nous, vous und ils verschwindet das d. Ils prennent hat zwei n.
+attendre|warten|6|warte, wartest, wartet, warten, wartet, warten|Bei il und elle kommt nichts mehr hinter das d: il attend. So gehen auch entendre, perdre, répondre und descendre.
+dire|sagen|6|sage, sagst, sagt, sagen, sagt, sagen|Vous dites hat kein -ez, genau wie vous êtes und vous faites.
+lire|lesen|7|lese, liest, liest, lesen, lest, lesen|Bei nous, vous und ils kommt ein s dazu: nous lisons.
+écrire|schreiben|7|schreibe, schreibst, schreibt, schreiben, schreibt, schreiben|Bei nous, vous und ils kommt ein v dazu: nous écrivons.
+pouvoir|können|7|kann, kannst, kann, können, könnt, können|Bei je und tu steht am Ende ein x. Nur nous und vous haben ou, alle anderen haben eu.
+vouloir|wollen|7|will, willst, will, wollen, wollt, wollen|Geht genau wie pouvoir: x bei je und tu, ou nur bei nous und vous.`.split("\n").map(l => { const [inf, de, unit, d, tip] = l.split("|"); return { inf, de, unit: +unit, d: d.split(", "), tip }; });
+  const WER = ["je", "tu", "il/elle/on", "nous", "vous", "ils/elles"], ICH = ["ich", "du", "er/sie/man", "wir", "ihr", "sie"];
+  const OWN = [/^j(?:e |')/, /^tu /, /^(?:il\/elle\/on|il|elle|on) /, /^nous /, /^vous /, /^(?:ils\/elles|ils|elles) /];
+  const NAME = ["", "1. Etage", "2. Etage", "Spitze"], AUFGABE = ["", "Formen zuordnen", "Schreiben, der erste Buchstabe hilft", "Alle sechs Formen auswendig"];
+  const forms = v => frConj(v.inf).p, wer = (v, i) => i ? WER[i] : /^[aeiouh]/.test(plain(forms(v)[0])) ? "j'" : "je";
+  const ganz = (v, i) => wer(v, i) + (wer(v, i) === "j'" ? "" : " ") + forms(v)[i];
+  const top = v => statOf("k:" + v.inf), passed = k => { const s = statOf(k); return !!s && s.r > 0; };
+  /* Höchste geschaffte Etage: 0 bis 3 */
+  const level = v => passed("k:" + v.inf) ? 3 : passed("k2:" + v.inf) ? 2 : passed("k1:" + v.inf) ? 1 : 0;
+  let R = null, loop = 0, last = 0, mark = null;
+  const A = { h: 0, to: 0, sky: 0, skyTo: 0, mood: "", moodT: 0, say: "", fx: [], lit: 0 };
+
+  /* Alle Verben: die aus dem Buch, dazu unregelmäßige aus eigenen Vokabellisten */
+  function verbs() {
+    const have = new Map(); for (const v of activeVocab()) for (const { w, noun } of frHeads(v.en)) if (!noun && !have.has(w[0])) have.set(w[0], v.de);
+    const own = [...have].filter(([w]) => FR_VERBS[w] && !LIST.some(v => v.inf === w)).map(([inf, de]) => ({ inf, de: de.split(",")[0].trim(), unit: 0, d: null, tip: "" }));
+    return [...LIST, ...own].map(v => ({ ...v, open: have.has(v.inf) }));
+  }
+  /* Vorschlag: erst Auffrischen, dann Angefangenes, dann Neues */
+  function next(l) {
+    const o = l.filter(v => v.open); return o.find(v => isDue(top(v))) || o.find(v => level(v) > 0 && level(v) < 3) || o.find(v => !level(v)) || o.filter(v => !sits(top(v))).sort((a, b) => top(a).t - top(b).t)[0] || null;
+  }
+  const goal = v => Math.min(3, level(v) + 1);
+  function info() { const o = verbs().filter(v => v.open), n = o.filter(v => level(v) === 3).length; return n ? `${n} von ${o.length} Türmen leuchten ganz` : "Verben konjugieren und hochklettern"; }
+  const btn = (text, fn, main) => { const b = el("button", { type: "button", class: "btn" + (main ? " primary" : ""), onclick: fn }, text); if (main) setTimeout(() => b.isConnected && b.focus({ preventScroll: true }), 30); return b; };
+  const put = (...kids) => { const p = $("vtPanel"); p.innerHTML = ""; p.append(...kids.filter(Boolean)); };
+  const stars = v => { const s = top(v); return s ? burgStars(Math.min(3, s.streak)) : ""; };
+
+  /* ---------- Übersicht ---------- */
+  function menu() {
+    R = null; $("vtPlay").classList.add("hidden"); $("vtMenu").classList.remove("hidden"); $("vtBack").textContent = "← Zurück";
+    const l = verbs(), n = next(l), box = $("vtMenu"), card = v => {
+      const lv = level(v), due = v.open && isDue(top(v)), cv = el("canvas", { class: "vtmini", "aria-hidden": "true" });
+      const text = due ? "Auffrischen!" : lv === 3 ? sits(top(v)) ? "Sitzt!" : "Spitze erreicht" : lv ? `${lv}. Etage geschafft` : v.open ? "Noch dunkel" : `Kommt in Unité ${v.unit}`;
+      const b = el("button", { type: "button", class: "vtcard" + (v.open ? "" : " zu") + (due ? " due" : ""), onclick: () => start(v) }, cv, el("b", { lang: "fr" }, v.inf), el("span", {}, v.de), el("small", {}, text), lv === 3 ? el("span", { class: "bstars", role: "img", "aria-label": `${Math.min(3, top(v).streak)} von 3 Sternen` }, stars(v)) : null);
+      b._cv = cv; b._lv = lv; return b;
+    };
+    const open = l.filter(v => v.open).map(card), zu = l.filter(v => !v.open).map(card); box.innerHTML = "";
+    box.append(el("div", { class: "card" }, el("p", { style: "margin-top:0" }, "Jedes Verb ist ein Eiffelturm. Mit jeder richtigen Form klettert Mr Croissant ein Stück höher. Oben kannst du das Verb auswendig."),
+      n ? btn(isDue(top(n)) ? `🗼 ${n.inf} auffrischen` : `🗼 ${level(n) === 3 ? "Noch einmal" : level(n) ? "Weiter" : "Los"} mit ${n.inf}`, () => start(n), true) : open.length ? el("p", { class: "fbgood" }, "Alle deine Verben sitzen. Stark!") : null),
+      open.length ? el("div", { class: "vtgrid" }, ...open) : null,
+      ...(zu.length ? [el("h3", {}, "Kommt noch"), el("p", { class: "muted" }, "Diese Verben hattet ihr wahrscheinlich noch nicht. Du darfst sie trotzdem schon üben."), el("div", { class: "vtgrid" }, ...zu)] : []));
+    for (const b of [...open, ...zu]) mini(b._cv, b._lv);
+  }
+  function mini(cv, lv) {
+    const dpr = Math.min(2, devicePixelRatio || 1); cv.width = 180 * dpr; cv.height = 104 * dpr; const c = cv.getContext("2d"); c.scale(dpr, dpr);
+    sky(c, 180, 104, 1, lv); tower(c, 90, 99, 80, lv === 3 ? 1 : [0, 37, 67][lv] / 130, 1, 0);
+  }
+
+  /* ---------- Vor dem Klettern: Tabelle ansehen ---------- */
+  function start(v, lv) {
+    lv = lv || goal(v); R = { v, lv, phase: "look", got: {}, miss: {} };
+    $("vtMenu").classList.add("hidden"); $("vtPlay").classList.remove("hidden"); $("vtBack").textContent = "← Alle Verben";
+    Object.assign(A, { h: lv - 1, to: lv - 1, skyTo: [0, 0, .5, 1][lv], mood: "", say: "", fx: [], lit: level(v) });
+    const mix = lv === 3 && sits(top(v));
+    put(head(), el("p", { class: "vtdo" }, `${NAME[lv]}: ${AUFGABE[lv]}`), table(true), v.tip ? el("p", { class: "vttip" }, el("b", {}, "Merke: "), v.tip) : null,
+      el("p", { class: "muted" }, lv === 1 ? "Lies die sechs Formen einmal laut. Dann wird die Tabelle zugedeckt." : mix ? "Du kannst das Verb schon. Deshalb kommen die Personen heute durcheinander." : "Schau dir die Formen noch einmal an. Dann wird die Tabelle zugedeckt."),
+      el("div", { class: "row" }, btn("Zudecken und losklettern", go, true), ...[1, 2, 3].filter(n => n !== lv && n <= goal(v)).map(n => btn(NAME[n], () => start(v, n)))));
+    run(); const r = $("vtPlay").getBoundingClientRect(); if (r.top < 0) $("vtPlay").scrollIntoView({ block: "start" });
+  }
+  const head = () => el("h2", { class: "vthead" }, el("span", { lang: "fr" }, R.v.inf), el("span", { class: "muted" }, ` ${R.v.de}`));
+  /* Die Tabelle ist das Spielfeld: gelöste Formen bleiben stehen, die gefragte Zeile ist offen */
+  function table(all, field) {
+    const v = R.v, f = forms(v);
+    return el("div", { class: "vttab" }, ...WER.map((_, i) => {
+      const now = !all && R.now === i, got = all || R.got[i], miss = R.miss[i];
+      return el("div", { class: "vtrow" + (now ? " now" : got ? miss && !all ? " miss" : " got" : "") }, el("span", { class: "vtwer", lang: "fr" }, wer(v, i)),
+        now && field ? field : el("span", { class: "vtform", lang: "fr" }, got ? f[i] : now ? "?" : "·····"), el("span", { class: "vtde" }, v.d && (all || now || got) ? `${ICH[i]} ${v.d[i].replace(/^(\S+) (an)$/, "$1 … $2")}` : ICH[i]));
+    }));
+  }
+
+  /* ---------- Klettern ---------- */
+  function go() {
+    const mix = R.lv === 3 && sits(top(R.v)); R.phase = "play"; R.got = {}; R.miss = {}; R.first = {}; R.hint = {};
+    R.queue = mix ? shuffle([0, 1, 2, 3, 4, 5]) : [0, 1, 2, 3, 4, 5]; R.tiles = shuffle([...new Set(forms(R.v))]); ask();
+  }
+  function ask(note) {
+    R.now = R.queue[0]; R.locked = false; const v = R.v, i = R.now, f = forms(v)[i]; let field = null, below = null;
+    if (R.lv === 1) below = el("div", { class: "vttiles", role: "group", "aria-label": "Formen zur Auswahl" }, ...R.tiles.map(t => el("button", { type: "button", class: "btn", lang: "fr", onclick: () => answer(t) }, t)));
+    else {
+      const inp = el("input", { type: "text", id: "vtInput", lang: "fr", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", "aria-label": `Form von ${v.inf} für ${WER[i]}`, placeholder: R.lv === 2 && f.length > 2 ? f[0] + " …" : "" });
+      field = el("form", { class: "vtin", onsubmit: e => { e.preventDefault(); answer(inp.value); } }, inp, el("button", { type: "submit", class: "btn primary" }, "Los"));
+      below = el("div", {}, accentBar(() => $("vtInput")), btn("Weiß ich nicht", () => answer(null)));
+    }
+    put(head(), el("p", { class: "vtdo" }, R.again ? "Diese Form noch einmal:" : `${NAME[R.lv]}: ${AUFGABE[R.lv]}`), table(false, field), below, el("p", { class: "bmsg " + (note ? "good" : ""), id: "vtMsg", "aria-live": "polite" }, note || ""));
+    const inp = $("vtInput"); if (inp) inp.focus({ preventScroll: innerWidth > 720 });
+  }
+  /* Woher kommt die falsche Form? */
+  function why(n) {
+    const v = R.v, f = forms(v).map(norm), i = f.indexOf(n); if (i >= 0) return `„${forms(v)[i]}“ gehört zu ${f.flatMap((x, k) => x === n ? [WER[k]] : []).join(" und ")}.`;
+    const o = LIST.find(x => x.inf !== v.inf && forms(x).map(norm).includes(n)); return o ? `„${n}“ kommt von ${o.inf} (${o.de}).` : "";
+  }
+  function answer(input) {
+    if (!R || R.phase !== "play" || R.locked) return; const i = R.now, f = forms(R.v)[i], n = norm(input === null ? "" : input).replace(OWN[i], ""); if (input !== null && !n) return;
+    const right = n === norm(f);
+    if (!right && input !== null && R.lv > 1 && plain(n) === plain(norm(f)) && !R.hint[i]) { R.hint[i] = true; const m = $("vtMsg"); m.className = "bmsg warn"; m.textContent = "Fast! Achte auf den Akzent."; $("vtInput").focus(); return; }
+    R.queue.shift(); R.got[i] = true;
+    if (right) { delete R.miss[i]; A.to += 1 / 6; mood("froh", 1.1); burgBeep("power"); if (R.queue.length) return ask(`Richtig: ${ganz(R.v, i)}`); return finish(); }
+    R.miss[i] = true; R.first[i] = true; R.locked = true; A.h = Math.max(R.lv - 1, A.h - .05); mood("oh", 2.4, CROI_SAYS.oh); burgBeep("miss"); const w = input === null ? "" : why(n); R.now = -1;
+    put(head(), el("p", { class: "vtdo" }, input === null ? "Kein Problem, so heißt es:" : "Leider nicht. Richtig ist:"), el("p", { class: "vtsol" }, el("b", { lang: "fr" }, ganz(R.v, i)), R.v.d ? ` ${ICH[i]} ${R.v.d[i]}` : ""), w ? el("p", {}, w) : null, table(false), btn("Weiter", () => {
+      if (R.queue.length) return ask(); finish(); }, true));
+  }
+  function finish() {
+    const wrong = Object.keys(R.miss).map(Number), v = R.v;
+    // Unten wird Falsches so lange wiederholt, bis es stimmt. An der Spitze zählt nur ein fehlerfreier Durchgang.
+    if (wrong.length && R.lv < 3) { R.again = true; for (const i of wrong) { delete R.got[i]; delete R.miss[i]; } R.queue = shuffle(wrong); return ask(); }
+    R.again = false; R.phase = "end"; R.now = -1; const errs = Object.keys(R.first).length;
+    if (R.lv === 3) recordStat(frKonjItems([{ en: v.inf, de: v.de }], "Konjugieren").find(x => x.key === "k:" + v.inf), !errs);
+    else recordStat({ key: `k${R.lv}:${v.inf}`, text: `${v.inf} (${NAME[R.lv]} im Verben-Turm)`, tag: "Verben-Turm" }, true);
+    burgSave(); const l = verbs(), n = next(l.filter(x => x.inf !== v.inf));
+    if (R.lv === 3 && errs) {
+      mood("oh", 3, ["Presque!"]);
+      return put(head(), el("p", { class: "vtdo" }, `${6 - errs} von 6 Formen. Fast oben!`), el("p", {}, `Zur Spitze ${errs === 1 ? "fehlt nur noch" : "fehlen noch"}: `, el("b", { lang: "fr" }, Object.keys(R.first).map(i => ganz(v, +i)).join(", "))), table(true), v.tip ? el("p", { class: "vttip" }, el("b", {}, "Merke: "), v.tip) : null,
+        el("div", { class: "row" }, btn("Noch ein Versuch", () => start(v, 3), true), btn("Alle Verben", menu)));
+    }
+    A.to = R.lv; A.lit = Math.max(A.lit, R.lv); mood("froh", 6, CROI_SAYS.froh); burgBeep("win"); party(R.lv === 3 ? 90 : 30); const s = top(v), k = R.lv === 3 ? Math.min(3, s.streak) : 0;
+    put(head(), el("p", { class: "vtdo" }, R.lv === 3 ? "Du bist ganz oben!" : `${NAME[R.lv]} geschafft!`), R.lv === 3 ? el("p", {}, el("span", { class: "vtstars" }, burgStars(k)), k === 3 ? ` ${v.inf} sitzt! In ein paar Tagen wird es noch einmal aufgefrischt.` : ` Noch ${3 - k} Mal ohne Fehler, dann sitzt ${v.inf}.`) : null,
+      table(true), el("div", { class: "row" }, R.lv < 3 ? btn(R.lv === 1 ? "Weiter zur 2. Etage" : "Weiter zur Spitze", () => start(v, R.lv + 1), true) : n ? btn(`Nächstes Verb: ${n.inf}`, () => start(n), true) : null, R.lv === 3 && k < 3 ? btn("Noch einmal", () => start(v, 3)) : null, btn("Alle Verben", menu)));
+  }
+
+  /* ---------- Zeichnen ---------- */
+  const H = 430, BODEN = 412, TURM = 330, lerp = (a, b, q) => a + (b - a) * q;
+  function mood(m, t, say) { A.mood = m; A.moodT = t; A.say = say ? say[Math.floor(Math.random() * say.length)] : ""; }
+  function party(n) { if (calm()) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, s = 40 + Math.random() * 130; A.fx.push({ x: (i % 3 - 1) * 70, y: 70 + (i % 3) * 26, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 + Math.random() * 1.4, hue: [44, 210, 350][i % 3] }); } }
+  const mix = (a, b, q) => "#" + [1, 3, 5].map(i => Math.round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), q)).toString(16).padStart(2, "0")).join("");
+  const at = (cols, q) => q < .5 ? mix(cols[0], cols[1], q * 2) : mix(cols[1], cols[2], q * 2 - 1);
+  /* q: 0 Tag, .5 Abend, 1 Nacht */
+  function sky(c, W, h, q, seed, t = 0) {
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, at(["#9fd0f2", "#6f7fc0", "#141b3c"], q)); g.addColorStop(1, at(["#e9f5fb", "#f8c79a", "#3a4677"], q)); c.fillStyle = g; c.fillRect(0, 0, W, h);
+    const n = Math.max(0, q * 2 - 1); if (n) for (let i = 0; i < 40; i++) { c.globalAlpha = n * (.5 + .5 * Math.sin(t * 1.5 + i * 2.1 + seed)); c.fillStyle = "#fff6d8"; c.fillRect((i * 97 + seed * 31) % W, (i * 53 + seed * 17) % (h * .62), h > 200 ? 2 : 1, h > 200 ? 2 : 1); } c.globalAlpha = 1;
+    const k = h / H; for (let i = 0, x = -10 * k; x < W; i++) { const w = (34 + i * 17 % 22) * k, y = (58 + i * 31 % 34) * k, b = h - 18 * k; c.fillStyle = at(["#b9c8d8", "#8d82a5", "#232c55"], q); c.fillRect(x, b - y, w + 1, y); c.fillStyle = at(["#93a5ba", "#6f668f", "#1a2145"], q); c.beginPath(); c.moveTo(x, b - y); c.lineTo(x + 5 * k, b - y - 10 * k); c.lineTo(x + w - 5 * k, b - y - 10 * k); c.lineTo(x + w, b - y); c.fill();
+      for (let r = 0; r < 4; r++) for (let s = 0; s < 3; s++) { c.fillStyle = q > .3 && (i * 7 + r * 5 + s * 3) % 4 ? "#ffd97a" : at(["#dfe9f2", "#a79bb8", "#2f3966"], q); c.fillRect(x + (7 + s * 10) * k, b - y + (8 + r * 15) * k, 4 * k, 7 * k); } x += w; }
+    c.fillStyle = at(["#8fbf7f", "#77906f", "#24384a"], q); c.fillRect(0, h - 18 * k, W, 18 * k);
+  }
+  /* part: bis zu welcher Höhe (0 bis 1) der Turm leuchtet */
+  function tower(c, x, base, h, part, q, t) {
+    burgEiffel(c, x, base, h, at(["#8d7a69", "#6b5a58", "#4b5176"], q), q > .8 ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.4)"); if (part <= 0) return;
+    c.save(); c.beginPath(); c.rect(x - h, base - h * (part >= 1 ? 1.3 : part), h * 2, h * 1.4); c.clip(); c.shadowColor = "#ffb52e"; c.shadowBlur = h / 14; burgEiffel(c, x, base, h, at(["#c58a3a", "#e39a35", "#f2b13e"], q), "#fff0b8"); c.restore();
+    if (part >= 1) { const g = c.createRadialGradient(x, base - h * 1.03, 0, x, base - h * 1.03, h * .16); g.addColorStop(0, "rgba(255,246,205,.95)"); g.addColorStop(1, "rgba(255,246,205,0)"); c.fillStyle = g; c.fillRect(x - h * .2, base - h * 1.2, h * .4, h * .36); }
+  }
+  const hoch = l => { const s = [0, 37, 67.6, 117.6], i = Math.min(2, Math.floor(l)); return lerp(s[i], s[i + 1], Math.min(1, l - i)) * TURM / 130; };
+  function frame(ms) {
+    loop = 0; const cv = $("vtCanvas"); if (!R || $("tab-verben").classList.contains("hidden") || !cv.clientWidth) return;
+    const t = ms / 1000, dt = Math.min(.05, t - last || 0), still = calm(); last = t; loop = requestAnimationFrame(frame);
+    const climb = A.to - A.h > .004; A.h = still ? A.to : climb ? Math.min(A.to, A.h + dt * .3) : A.to; A.sky = still ? A.skyTo : A.sky + (A.skyTo - A.sky) * Math.min(1, dt * 1.6); if ((A.moodT -= dt) <= 0) { A.mood = ""; A.say = ""; }
+    const dpr = Math.min(2, devicePixelRatio || 1), k = cv.clientHeight / H, W = cv.clientWidth / k, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const c = cv.getContext("2d"), x = W / 2, oldK = burgK; c.setTransform(k * dpr, 0, 0, k * dpr, 0, 0); sky(c, W, H, A.sky, 3, still ? 0 : t);
+    tower(c, x, BODEN, TURM, A.lit >= 3 ? 1 : hoch(Math.max(A.lit, Math.min(2.99, A.h))) / TURM, A.sky, t);
+    if (A.lit >= 3 && !still) for (let i = 0; i < 26; i++) if (Math.sin(t * 7 + i * 4.7) > .75) { const y = (i * 37 % 112) / 130, b = Math.max(3, 31 * (1 - y * 1.25) ** 2) * TURM / 130; c.fillStyle = "#fffbe6"; c.beginPath(); c.arc(x + Math.sin(i * 9) * b, BODEN - y * TURM, 2.2, 0, 7); c.fill(); }
+    // Nächstes Ziel: Fähnchen
+    const zy = BODEN - hoch(R.lv); if (R.phase !== "end" || A.lit < R.lv) { const fx = x + [0, 50, 31, 15][R.lv]; burgLine(c, [[fx, zy], [fx, zy - 30]], "#5b4636", 2.4); const wv = still ? 0 : Math.sin(t * 4) * 2; ["#2f55b5", "#ffffff", "#d8382f"].forEach((col, i) => { c.fillStyle = col; c.fillRect(fx + 1 + i * 7, zy - 30 + wv * i / 2, 7, 13); }); }
+    // Seil und Mr Croissant
+    const y = BODEN - hoch(A.h), m = A.mood, jump = m === "froh" && !climb && !still ? Math.abs(Math.sin(t * 9)) * 9 : 0, a = Math.sin(t * 11) * 16; let left = [-54, -20], right = [54, -20];
+    if (climb && !still) { left = [-20, -62 + a]; right = [20, -62 - a]; burgLine(c, [[x, y - 56], [x, BODEN - hoch(R.lv)]], "#5b4636", 2); } else if (m === "froh") { left = [-52, -46]; right = [52, -46]; } else if (m === "oh") { left = [-28, -26]; right = [28, -26]; }
+    burgK = k * dpr; burgCroissant(c, x, y + 2, .56, { t, still, mood: m, left, right, hop: jump }); burgK = oldK;
+    if (A.say) { c.font = "bold 16px system-ui, sans-serif"; const bw = c.measureText(A.say).width + 20, bx = x + 36, by = y - 62; c.fillStyle = "#fff"; c.strokeStyle = "#3a4150"; c.lineWidth = 1.5; c.beginPath(); c.roundRect(Math.min(bx, W - bw - 4), by - 15, bw, 27, 10); c.fill(); c.stroke(); c.fillStyle = "#20252e"; c.textAlign = "left"; c.fillText(A.say, Math.min(bx, W - bw - 4) + 10, by + 4); }
+    A.fx = A.fx.filter(p => (p.life -= dt) > 0); for (const p of A.fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 45 * dt; c.globalAlpha = Math.min(1, p.life); c.fillStyle = `hsl(${p.hue} 95% 68%)`; c.beginPath(); c.arc(x + p.x, p.y, 3, 0, 7); c.fill(); } c.globalAlpha = 1;
+  }
+  const run = () => { if (!loop) loop = requestAnimationFrame(frame); };
+  function open() {
+    $("vtBack").onclick = () => R ? menu() : showTab("ueben"); const mute = () => { $("vtSound").textContent = burgSet().sound ? "Ton aus" : "Ton an"; }; mute(); $("vtSound").onclick = () => { burgSet().sound = !burgSet().sound; save(); mute(); };
+    if (R && R.phase === "play") run(); else menu();
+  }
+  return { open, info };
+})();
+
 const SYNC = (() => {
   const CFG = "gl-abgleich", FILE = "stand.bin", API = "https://api.github.com/repos/", GAP = 60e3;
   const FAIL = {
